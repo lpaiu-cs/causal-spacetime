@@ -111,7 +111,11 @@ def test_wave_fixture_agreement():
             expected = fixture.sol.sol(u)[0]
             assert np.max(abs(geometry.primitive(u) - expected)) < 1e-12
             assert (
-                abs(geometry.volume - np.pi * fixture.segment(-0.5, 0.5, 2)[0]) < 1e-11
+                abs(
+                    geometry.volume
+                    - geometry.volume_factor * np.pi * fixture.segment(-0.5, 0.5, 2)[0]
+                )
+                < 1e-11
             )
     finally:
         sys.path.remove(path)
@@ -1036,17 +1040,19 @@ def test_neutral_whittle_preserves_narrowband_signal_without_z3_ceiling():
 
 
 def test_warped_background_volume_nec_and_order():
-    wg = WaveGeometry(4.0, "warped_background", 1.0 / 64.0)
     grid = np.linspace(-0.5, 0.5, 501)
-    a_vals = wg._focus_a(grid)
-    assert np.all(a_vals > 0.4)
-    # Check smooth concave focusing (R_uu = -2 a''/a > 0) everywhere on [-0.5, 0.5].
     h = 1e-4
-    a_plus = wg._focus_a(grid[1:-1] + h)
-    a_minus = wg._focus_a(grid[1:-1] - h)
-    dda = (a_plus - 2.0 * a_vals[1:-1] + a_minus) / (h * h)
-    assert np.all(-2.0 * dda / a_vals[1:-1] > 2.0)
+    for q_val in (1.0, 4.0):
+        wg_q = WaveGeometry(q_val, "warped_background", 1.0 / 64.0)
+        a_vals = wg_q._focus_a(grid)
+        assert np.all(a_vals > 0.4)
+        # Concave focusing (R_uu = -2 a''/a > 2.0) everywhere on [-0.5, 0.5].
+        a_plus = wg_q._focus_a(grid[1:-1] + h)
+        a_minus = wg_q._focus_a(grid[1:-1] - h)
+        dda = (a_plus - 2.0 * a_vals[1:-1] + a_minus) / (h * h)
+        assert np.all(-2.0 * dda / a_vals[1:-1] > 2.0)
 
+    wg = WaveGeometry(4.0, "warped_background", 1.0 / 64.0)
     pts = wg.sprinkle(4000, np.random.default_rng(785_000), "cpu")
     oracle_cpu = OrderOracle(wg, pts[:200], "cpu")
     fw_c, _ = oracle_cpu.query(np.arange(100), np.arange(100, 200))
@@ -1065,6 +1071,208 @@ def test_warped_background_volume_nec_and_order():
 
     cp = pytest.importorskip("cupy")
     pts_g = wg.sprinkle(500, np.random.default_rng(785_001), "gpu")
+    fw_gpu, bw_gpu = OrderOracle(wg, pts_g, "gpu").query(
+        np.arange(100), np.arange(100, 500)
+    )
+    fw_ref, bw_ref = OrderOracle(wg, pts_g, "cpu").query(
+        np.arange(100), np.arange(100, 500)
+    )
+    cp.get_default_memory_pool().free_all_blocks()
+    assert np.array_equal(fw_gpu, fw_ref) and np.array_equal(bw_gpu, bw_ref)
+
+
+def test_circular_wave_physical_volume_carries_cosh2beta_factor():
+    from scipy.integrate import quad
+
+    # At q=1, lam=0.5 (r=2): cosh(2*beta) = sqrt(1 + 4*q*lam^2) = sqrt(2).
+    wg = WaveGeometry(1.0, "circular_wave", 0.5)
+    assert np.isclose(wg.volume_factor, np.sqrt(2.0), rtol=1e-12)
+    assert np.isclose(
+        wg.volume, wg.volume_factor * np.pi * float(wg.cdf.prefix[-1]), rtol=1e-12
+    )
+    full = wg.interval_volume(PAST, FUTURE)
+    assert np.isclose(full, wg.volume, rtol=1e-6)
+    mid = np.array([0.0, 0.5, 0.02, -0.01])
+    sub = wg.interval_volume(PAST, mid)
+    sub_expected = quad(
+        lambda u: wg.volume_factor * float(wg.slice_density(u)), -0.5, 0.0
+    )[0]
+    dy = mid[2:] - PAST[2:]
+    margin = float(
+        mid[1] - PAST[1] - 0.5 * dy @ np.linalg.inv(wg.matrix(-0.5, 0.0)) @ dy
+    )
+    # Check interval_volume against independent integration of sqrt(|det g|).
+    sub_exact = quad(
+        lambda u: float(
+            np.pi
+            * margin**2
+            * wg.volume_factor
+            * (np.cos(u) ** 2)
+            * np.sqrt(
+                np.linalg.det(wg.matrix(-0.5, u))
+                * np.linalg.det(wg.matrix(u, 0.0))
+                / np.linalg.det(wg.matrix(-0.5, 0.0))
+            )
+        ),
+        -0.5,
+        0.0,
+    )[0]
+    assert sub_expected > 0.0
+    assert np.isclose(sub, sub_exact, rtol=1e-6)
+    pop = wg.population(mid[None], np.empty((0, 4)), np.empty((0, 4)))
+    assert np.isclose(pop[0, 0], sub_exact / wg.volume, rtol=1e-6)
+
+
+def test_whittle_converged_rejects_failed_fallback_start(monkeypatch):
+    import subspacing_observer as sub_obs
+    from scipy.optimize import OptimizeResult
+
+    rng = np.random.default_rng(211)
+    n_pts = 1200
+    u = rng.uniform(-0.35, 0.35, n_pts)
+    v = u + rng.uniform(0.3, 0.6, n_pts)
+    pts = np.column_stack((u, v, rng.normal(0, 0.08, (n_pts, 2))))
+    early = np.array([[-0.30, 0.10, 0.05, 0.02], [-0.28, 0.12, -0.04, 0.05]])
+    late = np.array([[0.30, 0.90, 0.04, -0.02], [0.28, 0.88, -0.05, 0.04]])
+    model = BackgroundModel(4.0)
+    cal = Calibration(4.0, early, late, 0.0, 1.0, 0)
+    shear = model.shear_response(pts, early, late)
+    jac = np.empty((n_pts, shear.shape[1], 4))
+    jac[:, 0, :] = model.interval(PAST, pts, True)[2]
+    jac[:, 1, :] = model.interval(pts, FUTURE, True)[1]
+    for idx, anchor in enumerate(early):
+        jac[:, idx + 2, :] = model.interval(anchor, pts, True)[2]
+    for idx, anchor in enumerate(late):
+        jac[:, idx + 2 + len(early), :] = model.interval(pts, anchor, True)[1]
+    perp = tangent_project(shear, jac)
+    # Inject both w^-1 and w^-2 red background so the global minimum is interior 2D.
+    noise = rng.normal(0, 0.012, n_pts) + 1j * rng.normal(0, 0.012, n_pts)
+    f_band = np.arange(24.0, 165.0, 8.0)
+    low_modes = sum(
+        (0.003 * (60.0 / fk) + 0.008 * (30.0 / fk) ** 2)
+        * np.exp(1j * fk * u + 1j * rng.uniform(0, 2 * np.pi))
+        for fk in f_band
+    )
+    residual = perp * (noise + low_modes)[:, None]
+    freqs = np.arange(24.0, 193.0, 4.0)
+
+    real_sp = spectrum(pts, residual, jac, cal, freqs)
+    assert real_sp["whittle_converged"] is True
+    assert real_sp["c1_estimate"] > 0.0 and real_sp["c2_steep_estimate"] > 0.0
+    var_shot = max(real_sp["shot_sd"] ** 2, 1e-30)
+    ok_pt = np.array(
+        [
+            np.log(real_sp["c1_estimate"] ** 2 / var_shot),
+            np.log(real_sp["c2_steep_estimate"] ** 2 / var_shot),
+        ]
+    )
+    subopt_pt = ok_pt + np.array([0.05, 0.05])
+    calls = {"n": 0}
+
+    def mixed_minimize(fun, x0, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            val, grad = fun(subopt_pt)
+            return OptimizeResult(
+                x=subopt_pt,
+                fun=float(val),
+                jac=grad,
+                success=True,
+                status=0,
+                message="converged suboptimal start",
+            )
+        # Subsequent starts fail at a strictly lower objective (ok_pt): must be ignored.
+        val, grad = fun(ok_pt)
+        return OptimizeResult(
+            x=ok_pt,
+            fun=float(val),
+            jac=grad,
+            success=False,
+            status=2,
+            message="abnormal termination at lower objective",
+        )
+
+    monkeypatch.setattr(sub_obs, "minimize", mixed_minimize)
+    sp_mixed = spectrum(pts, residual, jac, cal, freqs)
+    assert sp_mixed["whittle_converged"] is True
+    assert sp_mixed["whittle_n_2d_ok"] == 1
+    assert np.isclose(
+        sp_mixed["c1_estimate"],
+        real_sp["c1_estimate"] * np.exp(0.025),
+        rtol=1e-6,
+    )
+
+    def all_fail_minimize(fun, x0, **kwargs):
+        val, grad = fun(ok_pt)
+        return OptimizeResult(
+            x=ok_pt,
+            fun=float(val),
+            jac=grad,
+            success=False,
+            status=2,
+            message="all 2D starts failed",
+        )
+
+    monkeypatch.setattr(sub_obs, "minimize", all_fail_minimize)
+    sp_fail = spectrum(pts, residual, jac, cal, freqs)
+    assert sp_fail["whittle_n_2d_ok"] == 0
+    assert sp_fail["whittle_converged"] is False
+    assert sp_fail["whittle_selected_grad_inf"] < 1e-5
+
+
+def test_sheared_background_weyl_nec_quad_and_gpu_parity():
+    from scipy.integrate import quad
+
+    wg = WaveGeometry(4.0, "sheared_background", 1.0 / 64.0)
+    grid = np.linspace(-0.5, 0.5, 501)
+    s1, s2, theta0 = wg.shear
+    beta_p = s1 + 2.0 * s2 * grid
+    beta_pp = np.full_like(grid, 2.0 * s2)
+    r_uu = 2.0 * (wg.q - beta_p**2)
+    weyl_tidal = 2.0 * (beta_pp - 2.0 * wg.k * np.tan(wg.k * grid) * beta_p)
+    assert np.all(r_uu > 7.9)
+    assert np.max(np.abs(weyl_tidal)) > 0.5
+    assert np.isclose(wg.volume, wg.interval_volume(PAST, FUTURE), rtol=1e-6)
+
+    # Compare WaveGeometry.matrix against independent quad of gamma^{-1}(u).
+    rot = np.array(
+        [[np.cos(theta0), -np.sin(theta0)], [np.sin(theta0), np.cos(theta0)]]
+    )
+    for u1, u2 in ((-0.41, 0.19), (-0.12, 0.44)):
+        got = wg.matrix(u1, u2)
+        expected = np.zeros((2, 2))
+        for i in range(2):
+            for j in range(2):
+
+                def entry(w, ii=i, jj=j):
+                    bw = float(s1 * w + s2 * w * w)
+                    ginv = (
+                        rot
+                        @ np.diag([np.exp(-2.0 * bw), np.exp(2.0 * bw)])
+                        @ rot.T
+                        / (np.cos(wg.k * w) ** 2)
+                    )
+                    return float(ginv[ii, jj])
+
+                expected[i, j] = quad(entry, u1, u2, epsabs=1e-12, epsrel=1e-12)[0]
+        assert np.allclose(got, expected, atol=1e-11, rtol=1e-11)
+
+    pts = wg.sprinkle(3000, np.random.default_rng(787_100), "cpu")
+    oracle_cpu = OrderOracle(wg, pts[:200], "cpu")
+    fw_c, _ = oracle_cpu.query(np.arange(100), np.arange(100, 200))
+    for i in range(20):
+        u1, v1, y1 = pts[i, 0], pts[i, 1], pts[i, 2:]
+        u2, v2, y2 = pts[100 + i, 0], pts[100 + i, 1], pts[100 + i, 2:]
+        if u2 > u1:
+            mat = wg.matrix(u1, u2)
+            dy = y2 - y1
+            expected = bool((v2 - v1) >= 0.5 * float(dy @ np.linalg.inv(mat) @ dy))
+        else:
+            expected = False
+        assert bool(fw_c[i, i]) == expected
+
+    cp = pytest.importorskip("cupy")
+    pts_g = wg.sprinkle(500, np.random.default_rng(787_101), "gpu")
     fw_gpu, bw_gpu = OrderOracle(wg, pts_g, "gpu").query(
         np.arange(100), np.arange(100, 500)
     )

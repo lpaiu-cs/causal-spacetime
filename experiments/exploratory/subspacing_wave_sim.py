@@ -95,18 +95,40 @@ class PanelPrimitive:
 
 
 class WaveGeometry:
-    def __init__(self, q, mode="background", lam=1 / 64, phi=0.37, warp=(0.18, -0.30)):
+    def __init__(
+        self,
+        q,
+        mode="background",
+        lam=1 / 64,
+        phi=0.37,
+        warp=(0.18, -0.30),
+        shear=(0.08, 0.03, 0.42),
+    ):
         if not (0 <= q < np.pi**2 and 0 < lam < np.inf and np.isfinite(phi)):
             raise ValueError("require 0 <= q < pi^2 and lambda > 0")
-        if mode not in {"background", "circular_wave", "warped_background"}:
+        if mode not in {
+            "background",
+            "circular_wave",
+            "warped_background",
+            "sheared_background",
+        }:
             raise ValueError("unknown geometry")
         self.q, self.k, self.lam, self.mode = q, np.sqrt(q), lam, mode
         self.warp = tuple(float(v) for v in warp)
-        self.factor = (
-            2 * lam * np.sqrt(q) / np.sqrt(1 + 4 * q * lam**2) * np.exp(1j * phi)
-            if mode == "circular_wave"
-            else 0j
-        )
+        self.shear = tuple(float(v) for v in shear)
+        if mode == "circular_wave":
+            self.factor = (
+                2 * lam * np.sqrt(q) / np.sqrt(1 + 4 * q * lam**2) * np.exp(1j * phi)
+            )
+            # Rosen-Brinkmann sqrt(|det g|) has cosh(2*beta) = sqrt(1 + 4*q*lam^2);
+            # it cancels in cdf/sprinkling (fixed-N stays invariant) and scales volume.
+            self.volume_factor = float(np.sqrt(1.0 + 4.0 * q * lam**2))
+        elif mode == "sheared_background":
+            self.factor = 1.0 + 0j
+            self.volume_factor = 1.0
+        else:
+            self.factor = 0j
+            self.volume_factor = 1.0
         panels = max(256, int(np.ceil(16 / lam)))
         if mode == "warped_background":
             grid = np.linspace(-0.5, 0.5, 2001)
@@ -119,13 +141,27 @@ class WaveGeometry:
                 max(512, panels),
             )
             self.primitive = self.m_prim
+        elif mode == "sheared_background":
+            # gamma(u) = a(u)^2 R(theta0) diag(exp(2*beta), exp(-2*beta)) R(theta0)^T
+            # gives constant det = a(u)^4 and smooth non-oscillatory Weyl shear.
+            self.m_prim = PanelPrimitive(
+                lambda u: (
+                    np.cosh(2.0 * self._shear_beta(u)) / np.cos(self.k * u) ** 2
+                ).astype(np.complex128),
+                max(512, panels),
+            )
+            self.primitive = PanelPrimitive(
+                lambda u: np.exp(1j * 2.0 * self.shear[2])
+                * (np.sinh(2.0 * self._shear_beta(u)) / np.cos(self.k * u) ** 2),
+                max(512, panels),
+            )
         else:
             self.m_prim = None
             self.primitive = PanelPrimitive(
                 lambda u: np.exp(1j * u / lam) / np.cos(self.k * u) ** 2, panels
             )
         self.cdf = PanelPrimitive(self.slice_density, max(2048, panels))
-        self.volume = float(np.pi * self.cdf.prefix[-1])
+        self.volume = float(np.pi * self.cdf.prefix[-1] * self.volume_factor)
 
     def _focus_a(self, u):
         u = np.asarray(u, dtype=float)
@@ -135,8 +171,13 @@ class WaveGeometry:
         d1, d2 = self.warp
         return base * (1.0 + d1 * u + d2 * (u**2 - 1.0 / 12.0))
 
+    def _shear_beta(self, u):
+        u = np.asarray(u, dtype=float)
+        s1, s2, _ = self.shear
+        return s1 * u + s2 * (u**2)
+
     def m(self, u):
-        if self.mode == "warped_background":
+        if self.m_prim is not None:
             return np.asarray(self.m_prim(u).real, dtype=float)
         return np.tan(self.k * np.asarray(u)) / self.k if self.q else np.asarray(u)
 
@@ -146,12 +187,15 @@ class WaveGeometry:
             dm = self.m(end) - self.m(start)
             z = np.zeros_like(dm)
             return np.stack((dm, z, z, dm), axis=-1).reshape(dm.shape + (2, 2))
-        # The sinc identity avoids cancellation for adjacent events.
-        dm = (
-            (end - start)
-            * np.sinc(self.k * (end - start) / np.pi)
-            / (np.cos(self.k * start) * np.cos(self.k * end))
-        )
+        if self.mode == "sheared_background":
+            dm = self.m(end) - self.m(start)
+        else:
+            # The sinc identity avoids cancellation for adjacent events.
+            dm = (
+                (end - start)
+                * np.sinc(self.k * (end - start) / np.pi)
+                / (np.cos(self.k * start) * np.cos(self.k * end))
+            )
         beta = self.factor * (self.primitive(end) - self.primitive(start))
         return np.stack(
             (dm - beta.real, -beta.imag, -beta.imag, dm + beta.real), axis=-1
@@ -214,9 +258,10 @@ class WaveGeometry:
             return prefix[j]+v;
         }
         extern "C" __global__ void sprinkle(const double* random, double* out,
-            long long n, double q, double factor_re, double factor_im, int warped,
+            long long n, double q, double factor_re, double factor_im, int has_m_prim,
             const double* cdf, const double* cc, int nc, int sc,
-            const complex<double>* pp, const complex<double>* pc, int np, int sp) {
+            const complex<double>* pp, const complex<double>* pc, int np, int sp,
+            const complex<double>* mp, const complex<double>* mc, int nm, int sm) {
             long long i=(long long)blockDim.x*blockIdx.x+threadIdx.x;
             if(i>=n) return;
             double target=random[4*i]*cdf[nc]; int lo=0, hi=nc;
@@ -232,17 +277,19 @@ class WaveGeometry:
             }
             double u=-.5+(j+(x+1)/2)/nc, k=sqrt(q);
             double ml, mr;
-            complex<double> beta(0.0, 0.0), right(0.0, 0.0);
-            if (warped) {
-                ml = primitive_at(u, pc, pp, np, sp).real();
-                mr = pp[np].real() - ml;
+            if (has_m_prim) {
+                ml = primitive_at(u, mc, mp, nm, sm).real();
+                mr = mp[nm].real() - ml;
             } else {
                 double half=q>0?tan(k/2)/k:.5, m=q>0?tan(k*u)/k:u;
                 ml=m+half; mr=half-m;
-                complex<double> factor(factor_re,factor_im);
-                beta=factor*primitive_at(u,pc,pp,np,sp);
-                complex<double> end=factor*pp[np];
-                right=end-beta;
+            }
+            complex<double> beta(0.0, 0.0), right(0.0, 0.0);
+            if (factor_re != 0.0 || factor_im != 0.0) {
+                complex<double> factor(factor_re, factor_im);
+                beta = factor * primitive_at(u, pc, pp, np, sp);
+                complex<double> end = factor * pp[np];
+                right = end - beta;
             }
             double dl=ml*ml-norm(beta), dr=mr*mr-norm(right);
             double l00=(ml+beta.real())/dl, l01=beta.imag()/dl, l11=(ml-beta.real())/dl;
@@ -261,6 +308,7 @@ class WaveGeometry:
         }""",
             "sprinkle",
         )
+        m_src = self.m_prim if self.m_prim is not None else self.primitive
         out = cp.empty((n, 4), dtype=cp.float64)
         kernel(
             ((n + 255) // 256,),
@@ -272,7 +320,7 @@ class WaveGeometry:
                 np.float64(self.q),
                 np.float64(self.factor.real),
                 np.float64(self.factor.imag),
-                np.int32(1 if self.mode == "warped_background" else 0),
+                np.int32(1 if self.m_prim is not None else 0),
                 cp.asarray(self.cdf.prefix),
                 cp.asarray(self.cdf.coeff),
                 np.int32(self.cdf.panels),
@@ -281,12 +329,16 @@ class WaveGeometry:
                 cp.asarray(self.primitive.coeff),
                 np.int32(self.primitive.panels),
                 np.int32(self.primitive.coeff.shape[1]),
+                cp.asarray(m_src.prefix),
+                cp.asarray(m_src.coeff),
+                np.int32(m_src.panels),
+                np.int32(m_src.coeff.shape[1]),
             ),
         )
         return cp.asnumpy(out)[rng.permutation(n)]
 
     def interval_volume(self, first, second, degree=96):
-        """Continuum truth oracle; integrates a^2 sqrt(det L det R / det M)."""
+        """Continuum oracle integrating sqrt(|det g|) sqrt(det L det R / det M)."""
         first, second = np.broadcast_arrays(first, second)
         length = second[..., 0] - first[..., 0]
         nodes, weights = legendre.leggauss(degree)
@@ -308,7 +360,14 @@ class WaveGeometry:
                 0,
             )
         )
-        return np.pi * np.maximum(margin, 0) ** 2 * length / 2 * (density @ weights)
+        return (
+            np.pi
+            * np.maximum(margin, 0) ** 2
+            * length
+            / 2
+            * (density @ weights)
+            * self.volume_factor
+        )
 
     def population(self, points, early, late, degree=96):
         start = np.array([-0.5, 0, 0, 0])
@@ -346,7 +405,7 @@ class OrderOracle:
             )
             m = (
                 geometry.m_prim.gpu(u).real
-                if geometry.mode == "warped_background"
+                if geometry.m_prim is not None
                 else (cp.tan(geometry.k * u) / geometry.k if geometry.q else u)
             )
             self._data = cp.column_stack((device_points, m, beta.real, beta.imag))
@@ -487,7 +546,11 @@ class OrderOracle:
             self._mask_kernel = fused_mod.get_function("build_anchor_masks")
             self._fused_counts_kernel = fused_mod.get_function("fused_counts_split")
         else:
-            beta = geometry.factor * geometry.primitive(points[:, 0])
+            beta = (
+                geometry.factor * geometry.primitive(points[:, 0])
+                if geometry.factor
+                else np.zeros(len(points), dtype=np.complex128)
+            )
             self._data = np.column_stack(
                 (points, geometry.m(points[:, 0]), beta.real, beta.imag)
             )

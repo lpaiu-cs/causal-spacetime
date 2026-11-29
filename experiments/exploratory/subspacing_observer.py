@@ -990,6 +990,8 @@ def spectrum(points, residual, jac, calibration, frequencies):
         c1_abs = 0.0
         c2_abs = 0.0
         whittle_converged = True
+        n_2d_ok = 0
+        selected_grad_inf = 0.0
     else:
         a0 = max(var_shot, 1e-30)
         w2 = np.maximum(frequencies**2, 1.0)
@@ -1051,8 +1053,9 @@ def spectrum(points, residual, jac, calibration, frequencies):
             options={"xatol": 1e-12},
         )
         c1_only = float(np.exp(opt1.x))
-        if whittle_value(c1_only, 0.0) < best_val:
-            best_val, best_c1, best_c2 = whittle_value(c1_only, 0.0), c1_only, 0.0
+        v1 = whittle_value(c1_only, 0.0)
+        if v1 < best_val:
+            best_val, best_c1, best_c2 = v1, c1_only, 0.0
             whittle_converged = bool(opt1.success)
 
         opt2 = minimize_scalar(
@@ -1062,8 +1065,9 @@ def spectrum(points, residual, jac, calibration, frequencies):
             options={"xatol": 1e-12},
         )
         c2_only = float(np.exp(opt2.x))
-        if whittle_value(0.0, c2_only) < best_val:
-            best_val, best_c1, best_c2 = whittle_value(0.0, c2_only), 0.0, c2_only
+        v2 = whittle_value(0.0, c2_only)
+        if v2 < best_val:
+            best_val, best_c1, best_c2 = v2, 0.0, c2_only
             whittle_converged = bool(opt2.success)
 
         lo1, uhi1 = float(np.log(1e-8)), float(np.log(hi1))
@@ -1082,8 +1086,9 @@ def spectrum(points, residual, jac, calibration, frequencies):
             (s1_med - 4.0, max(lo2, float(np.log(max(c2_only, 1e-6))))),
             (float(np.log(max(c1_only, 1e-6))), max(lo2, s2_med - 4.0)),
         )
-        any_2d_ok = False
-        best_from_2d = False
+        best2_ok: tuple[float, float, float] | None = None
+        best2_fail: tuple[float, float, float] | None = None
+        n_2d_ok = 0
         for st1, st2 in starts_2d:
             x0 = np.array([np.clip(st1, lo1, uhi1), np.clip(st2, lo2, uhi2)])
             fit2 = minimize(
@@ -1094,19 +1099,40 @@ def spectrum(points, residual, jac, calibration, frequencies):
                 bounds=[(lo1, uhi1), (lo2, uhi2)],
                 options={"ftol": 1e-13, "gtol": 1e-11},
             )
-            any_2d_ok = any_2d_ok or bool(fit2.success)
             cand1, cand2 = float(np.exp(fit2.x[0])), float(np.exp(fit2.x[1]))
             cand_v = whittle_value(cand1, cand2)
-            if cand_v < best_val and (fit2.success or any_2d_ok):
-                best_val, best_c1, best_c2 = cand_v, cand1, cand2
-                best_from_2d = bool(fit2.success)
-        if best_from_2d:
-            whittle_converged = True
-        elif not any_2d_ok and best_c1 > 0 and best_c2 > 0:
+            if fit2.success:
+                n_2d_ok += 1
+                if best2_ok is None or cand_v < best2_ok[0]:
+                    best2_ok = (cand_v, cand1, cand2)
+            elif best2_fail is None or cand_v < best2_fail[0]:
+                best2_fail = (cand_v, cand1, cand2)
+        if best2_ok is not None:
+            if best2_ok[0] < best_val:
+                best_val, best_c1, best_c2 = best2_ok
+                whittle_converged = True
+        elif best2_fail is not None and best2_fail[0] < best_val:
+            best_val, best_c1, best_c2 = best2_fail
             whittle_converged = False
 
         c1_abs = a0 * best_c1
         c2_abs = a0 * best_c2
+        selected_grad_inf = 0.0
+        if best_c1 > 0.0 and best_c2 > 0.0:
+            _, sel_grad = whittle_log_obj_grad(
+                np.array([np.log(best_c1), np.log(best_c2)])
+            )
+            # Account for box bounds in log coordinates when measuring KKT stationarity.
+            kkt_g = sel_grad.copy()
+            if abs(np.log(best_c1) - lo1) <= 1e-9 and kkt_g[0] > 0.0:
+                kkt_g[0] = 0.0
+            if abs(np.log(best_c1) - uhi1) <= 1e-9 and kkt_g[0] < 0.0:
+                kkt_g[0] = 0.0
+            if abs(np.log(best_c2) - lo2) <= 1e-9 and kkt_g[1] > 0.0:
+                kkt_g[1] = 0.0
+            if abs(np.log(best_c2) - uhi2) <= 1e-9 and kkt_g[1] < 0.0:
+                kkt_g[1] = 0.0
+            selected_grad_inf = float(np.max(np.abs(kkt_g)))
     inv_w2 = 1.0 / np.maximum(frequencies**2, 1.0)
     sigma_bg = np.sqrt(
         np.maximum(var_shot + c1_abs * inv_w2 + c2_abs * (inv_w2**2), 1e-30)
@@ -1153,6 +1179,8 @@ def spectrum(points, residual, jac, calibration, frequencies):
         "c1_estimate": float(np.sqrt(c1_abs)),
         "c2_steep_estimate": float(np.sqrt(c2_abs)),
         "whittle_converged": whittle_converged,
+        "whittle_selected_grad_inf": selected_grad_inf,
+        "whittle_n_2d_ok": int(n_2d_ok),
         "score": score,
         "score_neg": score_neg,
         "amplitude_pos": amplitude_pos,
