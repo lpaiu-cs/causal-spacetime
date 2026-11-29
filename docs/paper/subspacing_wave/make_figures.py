@@ -121,7 +121,7 @@ def make_fig1():
         ax_b,
         "b",
         "exponent $\\alpha = \\log N / \\log r$",
-        "phase coherence $|\\langle e^{i(\\hat{u}-u)/\\bar\\lambda}\\rangle|$",
+        "phase coherence $|\\langle e^{i(\\hat{u}-u)/\\bar\\lambda_u}\\rangle|$",
         xlog=False,
         ylog=False,
     )
@@ -187,7 +187,7 @@ def make_fig2():
     _style(
         ax_a,
         "a",
-        "reduced wavenumber $r = 1/\\bar\\lambda$ ($T=\\sqrt{2}$)",
+        "reduced wavenumber $r = 1/\\bar\\lambda_u$ ($T=\\sqrt{2}$)",
         "Weyl ratio $\\sqrt{\\widehat E^2}/(\\sqrt{2}C_{\\mathrm{peak}})$",
         xlog=True,
         ylog=False,
@@ -235,8 +235,8 @@ def make_fig2():
     _style(
         ax_b,
         "b",
-        "reduced wavenumber $r = 1/\\bar\\lambda$",
-        "Weyl ratio (5th-deg. jet)",
+        "reduced wavenumber $r = 1/\\bar\\lambda_u$",
+        "reduced Weyl ratio (5th-deg.)",
         xlog=True,
         ylog=False,
     )
@@ -517,8 +517,8 @@ def make_fig3():
     ax_b.text(
         0.001,
         -1.08,
-        "Mw4, Mw1: FP 0/18 each ($\\hat q{-}q = +0.431, +0.552$)",
-        fontsize=5.2,
+        "Mw4, Mw1: FP 0/18 ($\\hat q{-}q=+0.43,+0.55$); shear$\\dagger$: FP 2/18",
+        fontsize=4.9,
         color=TEAL,
         va="center",
     )

@@ -21,7 +21,7 @@
 \newcommand{\lphys}{\ell_{\mathrm{phys}}}
 \newcommand{\doi}[1]{\url{https://doi.org/#1}}
 \title{Detecting rapidly oscillating gravitational waves from causal order:\\
-sub-reduced-wavelength calibration, matched crossover, and phase-decoherence limits}
+blind calibration, matched crossover, and phase-decoherence limits}
 \author{Juneyoung Kim\thanks{Corresponding author. E-mail: \texttt{lpaiu.cs@gmail.com}}\\
 \small Independent researcher, Seoul, Republic of Korea}
 \date{}
@@ -29,28 +29,29 @@ sub-reduced-wavelength calibration, matched crossover, and phase-decoherence lim
 \maketitle
 
 \begin{abstract}
-In a physical-volume sprinkling of $N$ events over a four-dimensional Alexandrov
-diamond ($T = \sqrt{2}$ flat proper duration, volume $\pi/6$), the mean discreteness
-spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ exceeds the reduced coordinate
-wavelength $\lbar = 1/r$ (full period $2\pi\lbar$) whenever $r \gtrsim N^{1/4}$, i.e.,
-$\lbar = N^{-1/\alpha_{\lbar}}$ with $\alpha_{\lbar} < 4$. Asymptotic theorems isolate
-an order-only detectability bracket $\alpha \in (4/3, 2)$ for circular vacuum plane
-waves, whereas computations in the constructive $\alpha > 2$ proof are infeasible at
-finite $N$, and local fifth-degree Weyl jets collapse when $\lbar \ll T$. Here we
-construct a blind, model-based spectral detector acting on order-only data through
-hierarchical $10{+}10$ order-ring calibration, Neyman-projected spin-2 shear
-correlation, and an asymptotically neutral $\mathrm{C}^1$ Gamma--Whittle background
-estimator ($\tau = 3.0$). Across three preregistered held-out GPU campaigns
-(\texttt{S1}, \texttt{S2}, and primary \texttt{S3}; $368$ runs at $N \le 2^{23}$ in
-\texttt{S3}), all $28/28$ \texttt{S3} gates pass: pooled false positives are $2/56$ on
-matched $q=4$ controls, $1/32$ at $q=1$, and $0/36$ on misspecified non-wave curved
-nulls; sub-discreteness wave detections reach $152/156$ ($97.4\%$) down to
-$\alpha_{\lbar}=3.14$ ($\lbar/\lphys=0.361$, full period $2.27\,\lphys$), with $154/156$
-frequency locks within $\pm 8$ bins and mean focusing error $|\hat{q}-q| \le 0.0122$.
-On identical $(q=1, N=2^{23})$ geometry, the Weyl jet collapses from $0.922$ ($r=2$)
-to $0.030$ ($r=32$), where spectral detection reaches $21/24$ ($24/24$ at $r=48$),
-while exploratory known-$q$ diagnostics link the $\alpha \to 2^+$ frontier to
-triangulation phase decoherence.
+In a physical-volume sprinkling of $N$ events in a 4D Alexandrov diamond
+($T = \sqrt{2}$, flat volume $\pi/6$), the mean spacing
+$\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ exceeds the reduced coordinate
+wavelength $\lbar_u = 1/r$ (full cycle $2\pi\lbar_u$; rest-frame reduced scale
+$\lbar_{\mathrm{rest}} = \sqrt{2}/r$) for $r \gtrsim N^{1/4}$ ($\alpha_{\lbar} < 4$,
+$\lbar_u = N^{-1/\alpha_{\lbar}}$). Asymptotic bounds isolate a $(4/3, 2)$ bracket
+for circular vacuum waves, while $\alpha > 2$ existence tests are infeasible
+at finite $N$ and fifth-degree Weyl jets collapse once $\lbar_u \ll T$. Here we
+build a blind, model-based spectral detector acting on causal order alone via $10{+}10$
+order-ring calibration, unweighted Neyman-projected spin-2 correlation, and an
+asymptotically neutral $\mathrm{C}^1$ Gamma--Whittle background estimator ($\tau = 3.0$).
+Across preregistered GPU campaigns (\texttt{S1}, \texttt{S2}, primary \texttt{S3};
+$368$ runs, $N \le 2^{23}$), all $28/28$ \texttt{S3} gates pass ($27$ CI gates plus
+\texttt{G0}, verified by $163/163$ post-\texttt{R3} converged-only replays,
+$|\nabla_{\mathrm{KKT}}|_\infty \le 4.71\times 10^{-7}$):
+null false positives are $2/56$ ($q=4$), $1/32$ ($q=1$), $0/36$ isotropic warped,
+and $2/18$ post-\texttt{R3} spin-2 sheared ($Z_{\max}=2.081$). Wave detections
+reach $152/156$ down to $\lbar_u/\lphys=0.361$ ($88/92$ at rest-frame
+$\lbar_{\mathrm{rest}}/\lphys \le 0.851$, down to $0.511$, full cycle $3.21\,\lphys$).
+Against the reduced ($2048$-pool, one-start, unshared-covariance) Weyl baseline at
+$(q=1, N=2^{23})$, $R_{\text{Weyl}}$ drops from $0.922$ ($r=2$) to $0.030$ ($r=32$),
+where spectral detection reaches $21/24$ ($24/24$ at $r=48$), and diagnostics link
+the $\alpha \to 2^+$ frontier to triangulation phase decoherence.
 \end{abstract}
 
 \noindent\textbf{Keywords} Causal sets $\cdot$ Gravitational waves $\cdot$
@@ -64,8 +65,9 @@ encodes the Lorentzian geometry above the discreteness length
 $\ell = \rho^{-1/4}$ \cite{zeeman,hkm,malament,blms,surya}. Building on analytic
 curvature and geodesic-deviation formulations \cite{madsen,ib}, recent
 finite-density experiments show that fifth-degree polynomial expansions of
-interval clocks can detect all ten components of the linearized vacuum Weyl
-tensor on long-wavelength exact plane waves ($r \ll T^{-1}$) and achieve static
+interval clocks can detect all ten components of the Weyl tensor on
+long-wavelength and half-cycle ($\omega T \le \pi$) exact vacuum plane-wave benchmarks
+matching linearized predictions at small amplitude, and achieve static
 and orbital tidal field detection with parity ordering on Schwarzschild and
 circular-orbit backgrounds (requiring $N \sim 4.2 \times 10^6$ events for
 detection versus $\sim 1.7 \times 10^7$ on periodic wave benchmarks, without
@@ -73,33 +75,36 @@ exact-volume accuracy certification) \cite{weylnote}. Because these local jet
 estimators expand the signed squared geodesic interval $\sigma(x,y)$ in a
 fixed Taylor polynomial across an Alexandrov diamond $I(p,q)$ of proper time
 $T$, however, they require curvature to vary mildly on the scale of $T$: when a
-gravitational wave oscillates rapidly inside $I(p,q)$ ($\lbar \ll T$), the
+gravitational wave oscillates rapidly inside $I(p,q)$ ($\lbar_u \ll T$), the
 Taylor approximation breaks down and interval counts average out the oscillatory
 tidal strain.
 
 A foundational question therefore arises: can purely causal order data
 detect a coherent gravitational wave when both $N$ is far below local Taylor
-sampling thresholds and the reduced coordinate wavelength $\lbar = 1/r$ drops below
+sampling thresholds and the reduced wavelength $\lbar_u = 1/r$ (or rest-frame
+$\lbar_{\mathrm{rest}} = \sqrt{2}/r$) drops below
 the mean physical element spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$? In our
 coordinates on $[-\tfrac12,\tfrac12]\times[0,1]$, a flat Alexandrov diamond has
 proper duration $T = \sqrt{2}$ and Euclidean-$4$ volume $V_0 = \pi/6 \approx 0.5236$,
-while the circular carrier phase is $ru + \phi = u/\lbar + \phi$, so $\lbar = 1/r$
-is the \emph{reduced coordinate wavelength} and a full coordinate period spans
-$\lambda_{\mathrm{full}} = 2\pi\lbar = 2\pi/r$ ($\sqrt{2}\,\lambda_{\mathrm{full}}$ in
-rest-frame proper time). Writing the scaling relation in terms of the reduced scale
-$\lbar = N^{-1/\alpha_{\lbar}}$ ($N = r^{\alpha_{\lbar}}$), sub-reduced-wavelength waves
-have $\alpha_{\lbar} < 4$. As proved in the companion theoretical proofs summarized in
+while the circular carrier phase is $ru + \phi = u/\lbar_u + \phi$, so $\lbar_u = 1/r$
+is the \emph{reduced coordinate wavelength}, one full coordinate period spans
+$\lambda_{\mathrm{full}} = 2\pi\lbar_u = 2\pi/r$, and rest-frame proper scales carry
+an additional factor of $\sqrt{2}$ ($\lbar_{\mathrm{rest}} = \sqrt{2}/r$,
+full cycle $\sqrt{2}\lambda_{\mathrm{full}}$). Writing the scaling relation in terms
+of the reduced coordinate scale $\lbar_u = N^{-1/\alpha_{\lbar}}$ ($N = r^{\alpha_{\lbar}}$),
+waves with $\lbar_u < \lphys$ satisfy $\alpha_{\lbar} < 4$ (and we report both
+$\lbar_u/\lphys$ and $\lbar_{\mathrm{rest}}/\lphys$ explicitly). As summarized in
 Appendix~\ref{app:theorems}, no causal-order test can distinguish an exact circularly
 polarized vacuum plane wave from a non-oscillatory focusing control for any fixed
 $\alpha < 4/3$, whereas granting exact event coordinates lowers the separation
-threshold to $\alpha > 1$ \cite{oraclebarrier}. Conversely, a regularized
-Gram--Fourier construction achieves asymptotic distinguishability for every fixed
-$\alpha > 2 + 2/K$ (hence every fixed $\alpha > 2$) as $\lbar \to 0$
+threshold to $\alpha > 1$ \cite{oraclebarrier}. Conversely, for known $0 < q \le 1$,
+a regularized Gram--Fourier construction achieves asymptotic distinguishability for every
+fixed $\alpha > 2 + 2/K$ (hence every fixed $\alpha > 2$) as $\lbar_u \to 0$
 \cite{gramfourier}. That existence construction, however, is computationally
 infeasible at realistic event counts: its anchor-triplet selection probability is
 $\sim 7\times 10^{-38}$, longitudinal localization requires $n_{\text{ref}} \approx 2\times 10^6$
 reference events merely to place errors inside the window ($\operatorname{sd}(\hat{u}) \approx 74.5/\sqrt{n_{\text{ref}}}$
-at $q=1$), and its bound drops below noise only around $\lbar \sim 10^{-40}$.
+at $q=1$), and its bound drops below noise only around $\lbar_u \sim 10^{-40}$.
 
 This paper bridges the regime between unexecutable asymptotic existence theorems
 and finite-$N$ local curvature jets. First, in Section~\ref{sec:diagnostics} we summarize
@@ -113,11 +118,14 @@ $q$ or wavelength). Across three sequential preregistered GPU campaigns (\texttt
 and fix both low-frequency null over-rejection (\texttt{S1} $\to$ \texttt{S2}) and a
 sharp derivative spike in \texttt{S2}'s square-root Huber cutoff that artificially
 compressed wave peaks near $Z_{\max} \approx 3.0$. Under \texttt{S3}'s asymptotically
-neutral $\mathrm{C}^1$ Fisher-consistent Whittle loss ($\tau = 3.0$), all $28/28$
-two-sided $95\%$ confidence-interval gates pass across $368$ held-out runs up to
-$N = 2^{23}$ events, including $0/36$ false positives on misspecified curved non-wave
-controls ($a_w(u) \neq \cos(\sqrt{q}\,u)$) and a matched $(q=1, N=2^{23})$ crossover
-demonstrating complementarity with fifth-degree Weyl jets.
+neutral $\mathrm{C}^1$ Fisher-consistent Whittle loss ($\tau = 3.0$), all $28/28$ gates
+pass across $368$ held-out runs up to $N = 2^{23}$ events ($27$ two-sided $95\%$ CI gates
+plus convergence/scale gate \texttt{G0}, verified by post-\texttt{R3} replay of all
+$163$ interior/boundary Whittle fits), including $0/36$ false positives on misspecified
+isotropic warped nulls ($a_w(u) \neq \cos(\sqrt{q}\,u)$), a post-\texttt{R3} exploratory
+probe of non-oscillatory spin-2 sheared nulls ($2/18$ borderline triggers, mean
+$Z_{\max} = 2.081$), and a matched $(q=1, N=2^{23})$ crossover against the reduced
+($2048$-pool, one-start, unshared-covariance) fifth-degree Weyl jet baseline.
 
 Throughout this work we use natural units $c=1$, avoid defining spatial or
 temporal intervals through coordinate velocities, and distinguish strictly
@@ -169,14 +177,33 @@ $\gamma_w(u) = a_w(u)^2 I_2$,
 \end{equation}
 which breaks both $u$-parity and exact $\cos(\sqrt{q}\,u)$ focusing while remaining
 conformally flat ($C_{abcd} \equiv 0$) and satisfying the Null Energy Condition
-($R_{uu} = -2 a_w''/a_w > 2.44 > 0$ across $[-\tfrac12,\tfrac12]$ for $q \in \{1,4\}$).
+($R_{uu} = -2 a_w''/a_w > 2.17 > 0$ across $[-\tfrac12,\tfrac12]$ for $q=1$,
+and $> 2.44$ for $q=4$). To test a non-oscillatory spacetime that \emph{does}
+carry nonzero spin-2 Weyl curvature, we also evaluate post-\texttt{R3} an
+exploratory sheared control (\texttt{sheared\_background}) with
+\begin{equation}
+ \gamma_s(u) = a(u)^2\,R(\theta_0)\,\operatorname{diag}\!\bigl(e^{2\beta_s(u)},
+ e^{-2\beta_s(u)}\bigr)\,R(\theta_0)^T,
+ \qquad \beta_s(u) = 0.08\,u + 0.03\,u^2,\quad \theta_0 = 0.42\text{ rad},
+ \label{eq:sheared}
+\end{equation}
+which preserves constant determinant density $\sqrt{|\det g_s|} = a(u)^2$, satisfies
+the Null Energy Condition ($R_{uu} = 2(q - \beta_s'^2) \in [7.9758, 7.9950] > 0$
+at $q=4$), and generates smooth trace-free spin-2 Weyl tidal curvature
+$|2(\beta_s'' - 2\sqrt{q}\tan(\sqrt{q}\,u)\beta_s')| \in [0.00133, 1.2505]$ across
+$[-\tfrac12,\tfrac12]$ with zero narrowband carrier.
 
-Rescaling transverse coordinates to $y = x/\sqrt{\cosh(2\beta)}$ preserves the
+Rescaling transverse coordinates to $y = x/\sqrt{\cosh(2\beta)}$ for \eqref{eq:circular}
+(with unit rescaling for \eqref{eq:warped} and \eqref{eq:sheared}) preserves the
 diamond endpoints $p_- = (-\tfrac12, 0, 0)$ and $p_+ = (\tfrac12, 1, 0)$ (flat-limit
 proper duration $T = \sqrt{2}$, flat volume $V_0 = \pi/6$) while making the exact
 causal order $X \preceq_{\lbar} Y$ on $S$ algebraic in a 1D integral along $u$:
-defining $M(u_1,u_2) := m(u_1,u_2) I_2 + E_{\lbar}(u_1,u_2)$ (or replacing $\cos(\sqrt{q}w)$
-with $a_w(w)$ for \eqref{eq:warped}), for $u_1 < u_2$,
+defining $M(u_1,u_2) := m(u_1,u_2) I_2 + E_{\lbar}(u_1,u_2)$ (or replacing $\cos^{-2}(\sqrt{q}\,w)$
+with $a_w(w)^{-2}$ for \eqref{eq:warped}, and replacing $m, E_{\lbar}$ with
+$m_s = \int\cosh(2\beta_s)a^{-2}\,\dd w$ and
+$E_s = -\int\sinh(2\beta_s)\,T(2\theta_0)\,a^{-2}\,\dd w$ via
+$\gamma_s(u)^{-1} = a(u)^{-2}[\cosh(2\beta_s)I_2 - \sinh(2\beta_s)T(2\theta_0)]$
+for \eqref{eq:sheared}), for $u_1 < u_2$,
 \begin{equation}
  X \preceq_{\lbar} Y \iff \Delta v \ge \tfrac12 \Delta y^T
  M(u_1,u_2)^{-1} \Delta y,
@@ -191,12 +218,21 @@ and
  \qquad T(\psi) = \begin{pmatrix}\cos\psi & \sin\psi\\ \sin\psi & -\cos\psi\end{pmatrix}.
  \label{eq:Elam}
 \end{align}
-Because the physical volume density $\sqrt{|\det g|} = \cosh(2\beta)\,a(u)^2$ in $(u,v,y)$
-coordinates is independent of $y$ and strictly positive on $[-\tfrac12, \tfrac12]$,
-physical-volume Poisson sprinkling $X_1,\dots,X_N$ conditioned on $N$ is executed
-without rejection by Gauss quadrature CDF inversion of the slice measure
-$\pi\,a(u)^2 \det(M(-1/2,u)^{-1} + M(u,1/2)^{-1})^{-1/2}$, yielding curved physical
-diamond volumes $V_{\mathrm{phys}} \approx 0.7521$ at $q=4$ and $0.5621$ at $q=1$.
+Because the physical volume density in $(u,v,y)$ coordinates is
+$\sqrt{|\det g|} = \cosh(2\beta)\,a(u)^2$ ($\cosh(2\beta) = \sqrt{1+4q\lbar^2}$
+for \eqref{eq:circular}, and $a_w(u)^2$ or $a(u)^2$ for controls), independent of $y$
+and strictly positive on $[-\tfrac12, \tfrac12]$, physical-volume Poisson sprinkling
+$X_1,\dots,X_N$ conditioned on $N$ is executed without rejection by Gauss quadrature CDF
+inversion of the slice measure $\pi\sqrt{|\det g|}$ times
+$\det\bigl(M(-1/2,u)^{-1}$ $+ M(u,1/2)^{-1}\bigr)^{-1/2}$. The constant factor $\cosh(2\beta)$ cancels
+in normalized slice probabilities and volume ratios $V(I)/V_{\mathrm{phys}}$ (leaving
+fixed-$N$ causal-order realizations identical) while scaling curved physical volumes:
+at $q=4$, $V_{\mathrm{phys}}$ equals $0.7521$ (background), $0.7536$ (\texttt{W1}),
+$0.7927$ (\texttt{M\_warp\_q4}), and $0.7516$ (\texttt{M\_shear\_q4}); at $q=1$,
+$V_{\mathrm{phys}}$ equals $0.5622$ (background), $0.5632$ ($r=32$), $0.5374$ ($r=2$), and
+$0.5870$ (\texttt{M\_warp\_q1}). An earlier revision omitted $\cosh(2\beta)$ from
+reported physical volumes at long waves ($0.3800$ vs.\ $0.5374$ at $q=1,r=2$, verified by
+a post-\texttt{R3} unit test).
 
 \subsection{The asymptotic \texorpdfstring{$(4/3, 2)$}{(4/3, 2)} resolution bracket}
 Integrating \eqref{eq:Elam} by parts shows $e_{\lbar} = t|G| \le O(\lbar^2)$ on intervals
@@ -212,8 +248,8 @@ partial order satisfies Theorem~\ref{thm:bound43}: for every fixed $K \ge 1$ and
 \end{equation}
 Hence $\TV(P_{N,\lbar}, P_{N,0}) \to 0$ whenever $N = O(\lbar^{-\alpha})$ with
 $\alpha < 4/3$, whereas exact event coordinates detect waves once $N\lbar \to \infty$
-($\alpha > 1$, Proposition~\ref{prop:oracle}). On the upper side, a regularized
-Gram--Fourier construction establishes asymptotic separation for every fixed
+($\alpha > 1$, Proposition~\ref{prop:oracle}). On the upper side, for known $0 < q \le 1$,
+a regularized Gram--Fourier construction establishes asymptotic separation for every fixed
 $\alpha > 2 + 2/K$ (Theorem~\ref{thm:gramfourier}), leaving $(4/3, 2)$ as an open
 asymptotic bracket whose finite-$N$ onset requires eliminating all $O(10^{-38})$
 triple-anchor dependencies.
@@ -231,39 +267,44 @@ $\lambda_{\min}^\perp$ of $H = J_c^T J_c$ normalized by the median positive eige
 $\lambda_{\mathrm{med}}$ (recognizing that $H$ is a smoothed margin Hessian, not Fisher
 information of discrete relations). In $1+1$ dimensions, the order-preserving map group of a
 diamond is the infinite-dimensional product of monotone tip-fixing null reparametrizations
-$(a, b) \mapsto (f(a), g(b))$; removing only the $2$ global dilation and boost generators
-provides a fixed finite-mode projection baseline against removing the $7$ tip-preserving
-conformal generators ($15$-dimensional conformal group minus $8$ tip constraints) in $3+1$
-dimensions (Fig.~\ref{fig:structure}a). In $1+1$ dimensions, $\lambda_{\min}^\perp / \lambda_{\mathrm{med}}$
-decays monotonically with log--log slopes $-0.235$ ($\eta=0.05$, from $0.0204$ to $0.0131$),
-$-0.531$ ($0.1095 \to 0.0375$), and $-1.008$ ($0.0484 \to 0.0062$), while raw unnormalized
-slopes are $+0.752$, $+0.468$, and $+0.005$. In $3+1$ dimensions, the normalized gap sits
-one to two orders of magnitude smaller across every tested $N$ ($9.1\times 10^{-5} \to 1.68\times 10^{-3}$
-at fixed $\eta$, $+1.300$ normalized / $+2.683$ raw; $1.36\times 10^{-2} \to 8.43\times 10^{-3}$
-at quarter $\eta$, $-0.300$ normalized / $+0.835$ raw; and $1.08\times 10^{-3} \to 2.66\times 10^{-4}$
-at half $\eta$, $-0.901$ normalized / $+0.242$ raw). Thus, $4$D cone systems remain far
-closer to near-degenerate directions than finite-mode-projected $2$D systems across these
-accessible sizes, though shrinking smoothing scales yield negative normalized slopes in
-both dimensions and single-seed slopes do not certify asymptotic scaling laws.
+$(a, b) \mapsto (f(a), g(b))$; removing only the $2$ global tip-fixing
+$\mathrm{PSL}(2,\mathbb{R})\times\mathrm{PSL}(2,\mathbb{R})$ conformal generators
+($a(1-a)\partial_a$ and $b(1-b)\partial_b$) provides a fixed finite-mode projection baseline
+against removing the $7$ tip-preserving conformal generators ($15$-dimensional conformal group
+minus $8$ tip constraints) in $3+1$ dimensions (Fig.~\ref{fig:structure}a). In $1+1$ dimensions,
+$\lambda_{\min}^\perp / \lambda_{\mathrm{med}}$ decays monotonically with log--log slopes
+$-0.235$ ($\eta=0.05$, from $0.0204$ to $0.0131$), $-0.531$ ($0.1095 \to 0.0375$), and
+$-1.008$ ($0.0484 \to 0.0062$), while raw unnormalized slopes are $+0.752$, $+0.468$, and
+$+0.005$. In $3+1$ dimensions, the normalized gap is smaller across every tested $(N,\eta)$ cell
+by factors ranging from $4.45\times$ ($\eta=0.5N^{-1/4}, N=1024$: $8.43\times 10^{-3}$ vs.\ $0.0375$)
+and $7.80\times$ ($\eta=0.05, N=1024$: $1.68\times 10^{-3}$ vs.\ $0.0131$) to $23.4\times$
+($\eta=N^{-1/2}, N=1024$: $2.66\times 10^{-4}$ vs.\ $0.0062$) and $223\times$ ($\eta=0.05, N=128$:
+$9.15\times 10^{-5}$ vs.\ $0.0204$; raw log--log slopes $+2.683$, $+0.835$, and $+0.242$). Thus,
+$4$D cone systems remain closer to near-degenerate directions than finite-mode-projected $2$D
+systems across these accessible sizes, though shrinking smoothing scales yield negative normalized
+slopes in both dimensions and single-seed slopes do not certify asymptotic scaling laws.
 
 Second, to inspect triangulation breakdown near $\alpha \approx 2$ within our own
 pipeline, we ran an exploratory known-$q$ ($q=4, N=2^{20}$, pre-escalation) study
-measuring truth-referenced phase coherence $|\langle e^{i(\hat{u}-u)/\lbar}\rangle|$
+measuring truth-referenced phase coherence $|\langle e^{i(\hat{u}-u)/\lbar_u}\rangle|$
 across eight independent runs at each $r \in \{64, 128, 256, 512, 1024\}$
 ($\alpha_{\lbar} = 3.33 \to 2.00$, Fig.~\ref{fig:structure}b). At $r = 128$ ($\alpha_{\lbar} = 2.86$),
-aggregate RMS longitudinal jitter reaches $\sigma(\hat{u})/\lbar = 2.31$ yet phase
+aggregate RMS longitudinal jitter reaches $\sigma(\hat{u})/\lbar_u = 2.31$ yet phase
 coherence remains high ($0.808$ overall; $0.837$--$0.945$ excluding one calibration trap)
 because shared low-order drift shifts $\hat{u}$ smoothly. At $r = 512$ ($\alpha_{\lbar} = 2.22$),
 single-start traps on $3/8$ realizations inflate aggregate jitter to $21.79$ (directly
 motivating progressive escalation in Section~\ref{sec:detector}) while the $5/8$ well-calibrated
 runs fall to $0.028$--$0.307$; at $r = 1024$ ($\alpha_{\lbar} = 2.00$, $0/8$ traps), jitter
 settles to $4.28$ ($2.77$--$6.78$) and phase coherence decays to $0.051$ (sequence
-$0.726 \to 0.808 \to 0.458 \to 0.088 \to 0.051$). Across $4$ replica pairs per $\alpha$
-using truth-aided phase-transport scores ($|\text{mean}| \le 1.9\times 10^{-7}$) and a
-known-$q$ local pair correlator ($N=2^{18}, r=512$), no signal emerged near $\alpha \approx 2$.
-These single-pipeline observations show quantitatively why \emph{single-event longitudinal
-triangulation} loses wave-phase lock below $\alpha \approx 2.5$ once jitter exceeds $\lbar$,
-without excluding non-triangulation observables below $\alpha=2$.
+$0.726 \to 0.808 \to 0.458 \to 0.088 \to 0.051$). Across $4$ replica pairs per cell at
+$\alpha_{\lbar}=2.00$, truth-aided phase-transport scores likewise stay consistent with noise
+($\max|\text{mean}| = 3.00\times 10^{-7}$, $\mathrm{SE}=2.97\times 10^{-7}$ for same-minus-background
+and $-1.52\times 10^{-7}$, $\mathrm{SE}=7.19\times 10^{-8}$, $z=-2.12$ for same-minus-orthogonal at
+$N=2^{18}, r=512$; $\max|\text{mean}| = 2.54\times 10^{-9}$, with same score $1.11\times 10^{-9}$,
+$\mathrm{SE}=2.19\times 10^{-9}$ at $N=2^{20}, r=1024$, while exact-coordinate background offsets
+read $-1.42\times 10^{-8}$, $z=-3.37$). These single-pipeline observations show quantitatively why
+\emph{single-event longitudinal triangulation} loses wave-phase lock below $\alpha \approx 2.5$ once
+jitter exceeds $\lbar_u$, without excluding non-triangulation observables below $\alpha=2$.
 
 \begin{figure}[t]
 \centering
@@ -321,9 +362,9 @@ $J_n = \partial \mu_n / \partial X_n$.
 Weighted by a smooth compact window $W_n$ over $(u,v,|y|^2)$, we project both $r_n$ and the
 circular spin-2 shear symbol $s_{n,a}(\hat{q})$ into the orthogonal complement of $J_n$ and
 remove the anchor-and-$q$ nuisance space $J_\theta$ via relative truncated SVD
-($s_k > 10^{-7} s_0$). Because residuals are weighted uniformly under the window $W_n$, this
-is equivalent to an unweighted $W$-inner-product Neyman $C(\alpha)$ score against all
-first-order calibration and focusing perturbations:
+($s_k > 10^{-7} s_0$). Because residuals are weighted uniformly by the spatial window
+$W_n$ rather than inverse-variance GLSE weights, this yields an unweighted $W$-inner-product
+Neyman $C(\alpha)$ score against all first-order calibration and focusing perturbations:
 \begin{equation}
  s_{n,a}(\hat{q}) = -\sigma_a\,\frac{\alpha(\Delta u_{n,a}; \hat{q})}{\gamma(\hat{q})}
  \,\frac{\kappa_{n,a}}{(\Delta m_{n,a})^2}\,\frac{(\Delta y^1_{n,a} - i\Delta y^2_{n,a})^2}{\cos^2(\sqrt{\hat{q}}\,\hat{u}_n)},
@@ -341,7 +382,7 @@ $\hat{\sigma}_{\text{shot}}^2 = \sum_n |z_n|^2$:
 \begin{align}
  \mu_{\text{bg}}(\omega; c_1, c_2) &= \hat{\sigma}_{\text{shot}}^2 + \frac{c_1}{\max(\omega^2,1)} + \frac{c_2}{\max(\omega^4,1)}, \nonumber \\
  \mathcal{L}(c_1,c_2) &= \sum_{\omega \in \Omega}\!\left[
-   \ln\!\left(\frac{\mu_{\text{bg}}(\omega)}{\hat{\sigma}_{\text{shot}}^2}\right)
+   b\,\ln\!\left(\frac{\mu_{\text{bg}}(\omega)}{\hat{\sigma}_{\text{shot}}^2}\right)
    + \psi\!\left(\frac{P(\omega)}{\mu_{\text{bg}}(\omega)}\right)
  \right],
  \label{eq:whittle}
@@ -366,54 +407,76 @@ cusp with an \emph{asymptotically neutral $\mathrm{C}^1$ Fisher-consistent Whitt
  b = \frac{1 - (2\tau + 1)e^{-2\tau}}{1 - e^{-2\tau}} \approx 0.98509,
  \label{eq:neutral_c1}
 \end{equation}
-with $\tau = 3.0$, fitted via $4$-start analytic-gradient \texttt{L-BFGS-B} with mandatory \texttt{whittle\_converged}
-status auditing. Because $\psi$ is $\mathrm{C}^1$ everywhere ($b \approx 0.98509$ enforces
-$\mathbb{E}[\psi'(E)E] = 1$ for unit-mean exponential noise, so null scaling is Fisher-consistent)
-and $b - \rho\psi'(\rho) = -(\tau - b)\tau/\rho \to 0^-$ at large $\rho$, strong narrowband peaks
-neither collapse $c_2 \to 0$ (unlike unbounded Cauchy redescending weights) nor inflate
-background power into a $Z_{\max} \approx 3.0$ shelf (reducing $[2.85, 3.00)$ clustering on waves
-from $76/180$ in \texttt{S2} to $2/204$ in \texttt{S3}). We stress that $Z_{\max}$ is an
-empirically calibrated extreme statistic over $59$ dependent frequency bins rather than a
-Gaussian tail probability or $p$-value; its cutoff $Z_{\mathrm{th}} = 2.50$ was locked pre-data on
+with $\tau = 3.0$, fitted via $4$-start analytic-gradient \texttt{L-BFGS-B}. Because $\psi$
+is $\mathrm{C}^1$ everywhere, under unit-mean $\mathrm{Gamma}(2,2)$ null power $E =
+P(\omega)/\mu_{\mathrm{bg}}(\omega)$ (the two-chirality average of independent complex circular
+Gaussians, with density $4E e^{-2E}$), exact cancellation gives $\mathbb{E}[\psi'(E)E] = b
+\approx 0.98509$, rendering the stationary score equation $\partial_{c_j}\mathcal{L} \propto
+\sum_\omega [b - E\psi'(E)]/\mu_{\mathrm{bg}} = 0$ Fisher-consistent for the noise scale;
+simultaneously, $b - \rho\psi'(\rho) = -(\tau - b)\tau/\rho \to 0^-$ at large $\rho$ prevents
+narrowband wave outliers from either collapsing $\hat{c}_2 \to 0$ or clamping $Z_{\max}$
+near $3.0$ (reducing $[2.85, 3.00)$ clustering on waves from $76/180$ in \texttt{S2} to
+$2/204$ in \texttt{S3}). Because $\mathcal{L}$ sums across $59$ overlapping Fourier bins
+(a composite pseudo-likelihood ignoring inter-bin correlation), $Z_{\max}$ is treated strictly
+as an empirically calibrated extreme statistic rather than an analytic Gaussian or
+$\mathrm{Gamma}$ tail probability: its cutoff $Z_{\mathrm{th}} = 2.50$ was locked pre-data on
 $42$ disjoint Neutral-$\mathrm{C}^1$ exploratory nulls (archived in
 \nolinkurl{data/exploratory_s3_neutral_pilot.json}: $0/42 \ge 2.50$, max $2.342$, LF pile-up
-$1/42 = 2.4\%$). Wavenumber locking is assessed via the preregistered $|\hat{\omega}_{\text{peak}}-r| \le 8$
-tolerance ($5/59$ bins, $8.47\%$ chance), while exact single-bin equality ($\hat{\omega}_{\text{peak}}=r$)
+$1/42 = 2.4\%$). Post-\texttt{R3} inspection revealed a latent multi-start bug in the frozen
+\texttt{whittle\_converged} flag where a failed 2D start could overwrite an earlier converged
+start without clearing \texttt{whittle\_converged}. We fixed \texttt{subspacing\_observer.py}
+to isolate converged candidates and return converged-start counts plus KKT gradient norms, and
+replayed all $163/328$ \texttt{S3} runs having $\hat{c}_1 > 0$ or $\hat{c}_2 = 0$: all
+$163/163$ converged ($\ge 3/4$ starts each; $158$ had $4/4$ and $5$ had $3/4$), max KKT
+$|\nabla_{\mathrm{KKT}}\mathcal{L}|_\infty = 4.71\times 10^{-7}$, max $|\Delta Z_{\max}| =
+1.12\times 10^{-7}$, and $0/163$ detection, lock, or convergence status changed
+(\nolinkurl{data/s3_whittle_and_shear_audit.json}). Wavenumber locking is assessed via the
+preregistered $|\hat{\omega}_{\text{peak}}-r| \le 8$ tolerance ($5$ of $59$ bins, $8.47\%$
+under uniform bin choice; empirical non-uniform null overlap spans $0/28$ on \texttt{N23} at
+$r=96$ to $5/28$ on \texttt{N22} at $r=64$), while exact equality ($\hat{\omega}_{\text{peak}}=r$)
 is reported separately.
 
 \section{Crossover and sequential confirmatory results}\label{sec:results}
-\subsection{Matched-\texorpdfstring{$(q,N)$}{(q,N)} crossover against fifth-degree Weyl jets}
+\subsection{Matched-\texorpdfstring{$(q,N)$}{(q,N)} crossover against reduced Weyl jets}
 To evaluate local Weyl jets and order spectroscopy on a common geometry and density, \texttt{S3}
 includes matched held-out arms at $q = 1.0, N = 2^{23}$ alongside $q = 0.25, N = 2^{21}$
-continuity benchmarks (Fig.~\ref{fig:crossover}). In the noise-free continuum limit ($64$
-landmarks, $1010$--$1044$ clocks across $r \in [0.1, 64]$, Fig.~\ref{fig:crossover}a), the
-fifth-degree electric recovery ratio $R_{\text{Weyl}} = \sqrt{\widehat{E}^2}/(\sqrt{2}C_{\text{peak}})$
-stays near $1$ at long waves ($0.998 \to 0.772$ over $r = 0.1 \to 4.0$ at $q=0.01$; $0.945 \to 0.685$
-at $q=0.25$) and collapses above $r \ge 16$ ($0.0225$ at $r=16$, $0.0018$ at $r=32$ for $q=0.01$).
+continuity benchmarks (Fig.~\ref{fig:crossover}). For these crossover baselines, the Weyl jet runs
+use the reduced single-diamond protocol of \nolinkurl{intrinsic\_weyl\_joint} ($2048$-landmark pool
+with \texttt{design='two'}, one optimizer start, and without shared-event covariance weighting or
+multi-window stitching from \cite{weylnote}) and track the fifth-degree narrowband electric amplitude
+ratio $R_{\text{Weyl}} = \sqrt{\widehat{E}^2}/(\sqrt{2}C_{\text{peak}})$ rather than the full
+ten-component $Q$-test. In the noise-free continuum limit ($64$ landmarks, $1010$--$1044$ clocks across
+$r \in [0.1, 64]$, Fig.~\ref{fig:crossover}a), $R_{\text{Weyl}}$ stays near $1$ at long waves
+($0.998 \to 0.772$ over $r = 0.1 \to 4.0$ at $q=0.01$; $0.945 \to 0.685$ at $q=0.25$) and
+collapses above $r \ge 16$ ($0.0225$ at $r=16$, $0.0018$ at $r=32$ for $q=0.01$).
 
-At identical finite parameters $(q=1.0, N=2^{23})$ in \texttt{S3}, the Weyl jet recovers
+At identical finite parameters $(q=1.0, N=2^{23})$ in \texttt{S3}, the reduced Weyl jet recovers
 $R_{\text{Weyl}} = 0.9216$ ($n=12$, $95\%$ CI $[0.8560, 0.9872]$, gate \texttt{G8a}) at $r=2$
-before collapsing thirtyfold to $0.0296$ ($95\%$ CI $[0.0198, 0.0394]$, \texttt{G8b}) at $r=32$;
+(large strain $t=0.707$, dimensionless midpoint curvature $T^2 C_{\mathrm{peak}}=5.66$) before
+collapsing thirtyfold to $0.0296$ ($95\%$ CI $[0.0198, 0.0394]$, \texttt{G8b}) at $r=32$
+($t=0.0624$, $T^2 C_{\mathrm{peak}}=64.1$);
 on that exact same spacetime and density, the blind Neutral-$\mathrm{C}^1$ spectral detector
 achieves $21/24$ detections ($Z_{\max}=3.978\,[3.58, 4.38]$, $20/24$ locks within $\pm 8$,
 Welch separation $+1.962\,[+1.555, +2.369]$ over matched $X_{\mathrm{null}}(q=1,2^{23})$,
 \texttt{G8c}) at $r=32$ and $24/24$ detections ($Z_{\max}=4.372\,[3.91, 4.83]$, $23/24$ locks,
-sep $+2.355$, \texttt{G8d}) at $r=48$ (and $16/16$ at $r=32$ under \texttt{S1}, whereas
-\texttt{S2}'s cusp temporarily dropped $(q=1, r=32)$ below high-confidence pilot power).
-At lower strain ($q=0.25, N=2^{21}$), \texttt{S3} Weyl jets similarly fall from
+sep $+2.355$, \texttt{G8d}) at $r=48$ ($t=0.0416$, $T^2 C_{\mathrm{peak}}=96.1$; compared with
+$16/16$ at $r=32$ under \texttt{S1}, whereas \texttt{S2}'s cusp temporarily dropped $(q=1, r=32)$
+below high-confidence pilot power).
+At lower strain ($q=0.25, N=2^{21}$), reduced \texttt{S3} Weyl jets similarly fall from
 $0.7740\,[0.7303, 0.8177]$ ($r=4$, \texttt{G9a}) to $0.0115\,[0.0092, 0.0137]$ ($r=32$,
 \texttt{G9b}), whereas exploratory $q=0.25, N=2^{22}$ spectral scouts remain near null level
 ($Z \approx 2.0$--$2.6$ across $r=4\dots 128$, shown transparently in Fig.~\ref{fig:crossover}b)
-because strain scales as $t \propto \sqrt{q}$. Note also that because $\Omega$ starts at
-$\omega = 24$, spectral exclusion below $r = 24$ ($r \in \{4,8\}$) reflects bandpass construction
-and low-mode absorption rather than a statistical null at $r \ge 24$.
+because strain scales as $t \propto \sqrt{q}$ ($t=0.0312$ at $r=32$). Note also that because
+$\Omega$ starts at $\omega = 24$, spectral exclusion below $r = 24$ ($r \in \{4,8\}$) falls
+outside the scanned spectral band rather than representing an in-band statistical null.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=119mm]{Fig2.pdf}
-\caption{Wavelength crossover between fifth-degree Weyl jets and blind order spectroscopy.
+\caption{Wavelength crossover between reduced fifth-degree Weyl jets ($2048$-pool single-start
+\nolinkurl{intrinsic\_weyl\_joint}) and blind order spectroscopy.
 \textbf{a} Continuum fifth-degree Weyl ratio $R_{\text{Weyl}}$ vs.\ reduced wavenumber
-$r = 1/\lbar$ ($T=\sqrt{2}$) for $q \in \{0.01, 0.25\}$ and fixed crest $C_0 = 0.5$
+$r = 1/\lbar_u$ ($T=\sqrt{2}$) for $q \in \{0.01, 0.25\}$ and fixed crest $C_0 = 0.5$
 (shaded crossover band $r \in [16, 48]$). \textbf{b} Finite-$N$ matched \texttt{S3} Weyl
 recovery at $q=1, N=2^{23}$ ($r=2, 32$, $n=12$, filled amber diamonds) and $q=0.25, N=2^{21}$
 (hollow diamonds / exploratory dashed curve) against blind \texttt{S3} spectral peaks ($Z_{\max}$,
@@ -448,69 +511,92 @@ carries $\approx 98.7\%$ normal-$t$ power rather than $>99.9\%$. Both still exce
 Under the smooth Neutral-$\mathrm{C}^1$ ($\tau=3.0$) loss in untouched seeds
 \texttt{53\_000\_000..53\_800\_027} ($105.9$ min on RTX 5090), every optimization converged
 ($328/328$ \texttt{whittle\_converged}, $c_{\mathrm{ref}}>0$, gate \texttt{G0}) and all $28/28$
-gates passed simultaneously (Tables~\ref{tab:s3confirmatory}--\ref{tab:wave_peaks},
-Fig.~\ref{fig:confirmatory}).
+gates ($27$ two-sided $95\%$ CI gates plus \texttt{G0}) passed simultaneously
+(Tables~\ref{tab:s3confirmatory}--\ref{tab:wave_peaks}, Fig.~\ref{fig:confirmatory}).
 \end{itemize}
 
 Across \texttt{S3} nulls, pooled \texttt{N22+N23} FPR is $2/56$ ($3.57\%$, $95\%$ Wilson CI
 $[0.010, 0.121]$, \texttt{G1}) with $2/56$ LF peaks at $\omega \le 32$ (\texttt{G1b}) and
 mean calibration residual $4.36\times 10^{-5}\,[4.08, 4.64]\times 10^{-5}$ (\texttt{G2a});
 matched $X_{\mathrm{null}}(q=1,2^{23})$ has $1/32$ FPR (\texttt{G1q}), and misspecified
-curved non-wave nulls (\texttt{M\_warp\_q4}, \texttt{M\_warp\_q1}) yield \textbf{$0/36$ false
+isotropic curved non-wave nulls (\texttt{M\_warp\_q4}, \texttt{M\_warp\_q1}) yield \textbf{$0/36$ false
 positives} ($95\%$ CI $[0.000, 0.096]$, \texttt{G1m}), even as broken $u$-parity pushes blind
 $\hat{q} - q$ to $+0.431$ and $+0.552$ (absorbed cleanly by Neyman projection). Across all
-$124$ null runs in \texttt{S3}, false positives are $3/124$ ($2.42\%$, CI $[0.008, 0.069]$)
-and LF pile-up is $4/124$ ($3.23\%$). Across the sub-reduced-wavelength ladder \texttt{W1}--\texttt{W4},
+$124$ preregistered null runs in \texttt{S3}, false positives are $3/124$ ($2.42\%$, CI $[0.008, 0.069]$)
+and LF pile-up is $4/124$ ($3.23\%$). In a post-\texttt{R3} exploratory probe on non-oscillatory
+spin-2 sheared nulls (\texttt{M\_shear\_q4}, $q=4, N=2^{22}, n=18$, Table~\ref{tab:s3confirmatory}),
+$2/18$ borderline realizations cross $Z_{\mathrm{th}}$ ($11.1\%$, Wilson CI $[0.031, 0.328]$, at
+$Z=2.579, \hat{\omega}=136$ and $Z=2.592, \hat{\omega}=200$) with $0/18$ LF pile-up, mean
+$Z_{\max}=2.081\,[1.959, 2.203]$, mean $|\hat{q}-q|=0.0166\,[0.0104, 0.0228]$, and $18/18$
+converged fits.
+
+Across the \texttt{W1}--\texttt{W4} ladder ($t=0.0624 \to 0.0250$, $T^2 C_{\mathrm{peak}} = 256.5 \to 640.2$),
 detections reach $32/32$ (\texttt{W1}), $32/32$ Poisson random-phase (\texttt{W1p}), $32/32$
-(\texttt{W2}), $31/32$ (\texttt{W3}), and $25/28$ at the new frontier \texttt{W4} ($r=160,
-N=2^{23}$, $\alpha_{\lbar}=3.14$, $\lbar/\lphys = 0.361$, full cycle $2.27\,\lphys$), totaling
-$152/156$ ($97.4\%$) primary detections ($197/204 = 96.6\%$ across all $7$ wave arms) with
-$154/156$ ($98.7\%$) $\pm 8$-bin frequency locks ($197/204$ overall, $78/204$ exact equality).
-Notice also how the Neutral-$\mathrm{C}^1$ objective resolves \texttt{S2}'s clamp: only $2/204$
-wave runs fall in $[2.85, 3.00)$, \texttt{W1} rises from $3.24 \to 6.48$, \texttt{W2} reaches
-$8.08$ (max $13.68$), and blind signed focusing bias $\hat{q}-q$ stays within $[-0.0059, +0.0045]$
-across all standard null and wave arms (with $|\hat{q}-q| \le 0.0122$ mean on \texttt{W1}--\texttt{W4}).
-Independent clean-room auditing (\nolinkurl{check_subspacing_s3_confirmatory.py}) verified
-$0$ AST leaks, $0/4{,}224$ \texttt{scipy.integrate.quad} order discrepancies across all $8$
-\texttt{S3} geometries including \texttt{warped\_background} (max err $1.67\times 10^{-15}$),
-exact per-row job/seed binding, derived-field recomputation, and $14/14$ exact ($0.0$ diff)
-GPU replays across all $12$ subspacing + $2$ Weyl arms.
+(\texttt{W2}), $31/32$ (\texttt{W3}), and $25/28$ at \texttt{W4} ($r=160, N=2^{23},
+\alpha_{\lbar}=3.14$), totaling $152/156$ ($97.4\%$) across $\lbar_u/\lphys \in [0.361, 0.759] < 1$
+and $88/92$ ($95.7\%$) across the rest-frame sub-reduced-wavelength rung subset \texttt{W2}--\texttt{W4}
+($\lbar_{\mathrm{rest}}/\lphys \in [0.511, 0.851] < 1$, full rest-frame cycle down to $3.21\,\lphys$,
+vs.\ $1.073$ for \texttt{W1}). Exploratory pre-freeze scouts at $r=192$
+(\nolinkurl{data/exploratory_s3_neutral_pilot.json}) show finite-$N$ onset right above \texttt{W4}:
+at $N=2^{23}$ (\texttt{W\_r192\_23}, $\lbar_{\mathrm{rest}}/\lphys=0.425$), detections drop to $2/4$
+($Z_{\max} \in [1.615, 4.984]$, $3/4$ $\pm 8$ locks) before recovering to $2/2$ ($Z_{\max}=4.441, 5.259$)
+when doubling events to $N=2^{24}$. Across all $7$ \texttt{S3} wave arms, detections reach $197/204$
+($96.6\%$) with $197/204$ $\pm 8$-bin locks ($78/204$ exact equality; note positive offsets at low-$r$
+Table~\ref{tab:wave_peaks}: $154/156$ locks on \texttt{W1}--\texttt{W4}). Only $2/204$ \texttt{S3} wave
+runs fall in $[2.85, 3.00)$ (down from $76/180$ in \texttt{S2}), \texttt{W1} climbs from $3.24 \to 6.48$,
+\texttt{W2} reaches $8.08$ (max $13.68$), and blind signed focusing bias $\hat{q}-q$ stays within
+$[-0.0059, +0.0045]$ across all standard null and wave arms. Across the $328$ \texttt{S3} subspacing fits,
+boundary hits ($\hat{c}_1=0$ or $\hat{c}_2=0$) account for $165/328$ ($\hat{c}_1=0$) and $6/328$
+($\hat{c}_2=0$, including one \texttt{N23} FP at $Z_{\max}=3.252$), with $157/328$ strict interior fits
+and arm-mean $(\hat{c}_1,\hat{c}_2)$ spanning $(0.0000$--$0.0017,\ 0.1254$--$0.3549)$; replaying all
+$163$ $\hat{c}_1>0$ or $\hat{c}_2=0$ runs under the fixed post-\texttt{R3} optimizer changed $0/163$
+decisions (\nolinkurl{data/s3_whittle_and_shear_audit.json}). Shared-driver automated auditing
+(\nolinkurl{check_subspacing_s3_confirmatory.py}) verified $0$ forbidden oracle AST imports,
+$0/4{,}224$ \texttt{scipy.integrate.quad} order discrepancies across all $8$ \texttt{S3} geometries
+(max error $1.67\times 10^{-15}$; plus $0/32$, $1.33\times 10^{-15}$ on post-\texttt{R3}
+\texttt{sheared\_background}), exact $368$-row job/seed binding, derived-field recomputation, and
+exact ($0.0$ diff) first-seed GPU replays across all $12$ subspacing arms and $2$ of $4$ Weyl arms
+(\texttt{X\_weyl\_q1\_r2}, \texttt{X\_weyl\_q1\_r32}).
 
 \begin{table}[t]
 \centering
-\caption{Audited \texttt{S3} confirmatory arms ($368$ held-out runs, \texttt{0be0673} $\to$ \texttt{b1c1f58} $\to$ \texttt{05794da}, $Z_{\text{th}} = 2.50$, two-sided $95\%$ CIs). All $28/28$ gates pass. Physical scales use $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ from actual sprinkled volumes.}
+\caption{Audited \texttt{S3} confirmatory arms ($368$ held-out runs, \texttt{0be0673} $\to$ \texttt{b1c1f58} $\to$ \texttt{05794da}, $Z_{\text{th}} = 2.50$, two-sided $95\%$ CIs) plus post-\texttt{R3} exploratory \texttt{M\_shear\_q4}$^{\dagger}$. All $28/28$ \texttt{S3} gates pass. Physical scales use $\cosh(2\beta)$-corrected $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$; null $(V_{\mathrm{phys}}, \lphys)$ are $(0.7521, 0.0206)$, $(0.7521, 0.0173)$, $(0.5622, 0.0161)$, $(0.7927, 0.0209)$, $(0.5870, 0.0193)$, and $(0.7516, 0.0206)^{\dagger}$. Weyl rows use the reduced $2048$-pool one-start protocol.}
 \label{tab:s3confirmatory}
 \scriptsize
-\setlength{\tabcolsep}{2.1pt}
-\begin{tabular}{@{}lccccccc@{}}
+\setlength{\tabcolsep}{1.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Arm ($q, r, N$) & $\alpha_{\lbar}$ & $\lbar/\lphys$ ($\lambda_{\mathrm{f}}/\lphys$) & $n$ & Det. & Lock (ex.) & $Z_{\max}$ / $R_{\text{Weyl}}$ [$95\%$ CI] & $|\hat{q}-q|$ ($\hat{q}-q$) \\
+Arm & $\alpha_{\lbar}$ & $\lbar_u/\lphys$ & $\lbar_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$ & Det. / Lock & $Z_{\max}$ / $R_{\text{Weyl}}$ & $|\hat{q}-q|$ \\
+($q, r, N$) & & ($\lambda_{\mathrm{f}}/\lphys$) & ($\lambda_{\mathrm{f}}/\lphys$) & ($T^2 C_{\mathrm{pk}}$) & & (exact) & [$95\%$ CI] & ($\hat{q}-q$) \\
 \midrule
-\texttt{N22} ($4, -, 2^{22}$) & -- & 0.759 (4.77) & 28 & 0/28 & 5/28 (0) & 1.997 [1.934, 2.060] & 0.0167 ($-0.0059$) \\
-\texttt{N23} ($4, -, 2^{23}$) & -- & 0.602 (3.78) & 28 & 2/28 & 0/28 (0) & 2.107 [1.981, 2.233] & 0.0087 ($-0.0019$) \\
-\texttt{X\_null\_q1\_23} ($1, -, 2^{23}$) & -- & 1.295 (8.14) & 32 & 1/32 & 2/32 (0) & 2.016 [1.942, 2.091] & 0.0157 ($+0.0018$) \\
-\texttt{M\_warp\_q4} (warp $4, -, 2^{22}$) & -- & 0.749 (4.71) & 18 & 0/18 & 1/18 (0) & 1.915 [1.844, 1.986] & 0.4311 ($+0.4311$) \\
-\texttt{M\_warp\_q1} (warp $1, -, 2^{22}$) & -- & 1.616 (10.15) & 18 & 0/18 & 1/18 (0) & 1.970 [1.865, 2.076] & 0.5524 ($+0.5524$) \\
+\texttt{N22} ($4, -, 2^{22}$) & -- & -- & -- & -- & 28 & 0/28 / -- & 1.997 [1.934, 2.060] & 0.0167 ($-0.0059$) \\
+\texttt{N23} ($4, -, 2^{23}$) & -- & -- & -- & -- & 28 & 2/28 / -- & 2.107 [1.981, 2.233] & 0.0087 ($-0.0019$) \\
+\texttt{X\_null\_q1\_23} ($1, -, 2^{23}$) & -- & -- & -- & -- & 32 & 1/32 / -- & 2.016 [1.942, 2.091] & 0.0157 ($+0.0018$) \\
+\texttt{M\_warp\_q4} (warp $4, -, 2^{22}$) & -- & -- & -- & -- & 18 & 0/18 / -- & 1.915 [1.844, 1.986] & 0.4311 ($+0.4311$) \\
+\texttt{M\_warp\_q1} (warp $1, -, 2^{22}$) & -- & -- & -- & -- & 18 & 0/18 / -- & 1.970 [1.865, 2.076] & 0.5524 ($+0.5524$) \\
+\texttt{M\_shear\_q4}$^{\dagger}$ (shear $4, -, 2^{22}$) & -- & -- & -- & -- & 18 & 2/18 / -- & 2.081 [1.959, 2.203] & 0.0166 ($-0.0049$) \\
 \midrule
-\texttt{W1} ($4, 64, 2^{22}$) & 3.67 & 0.759 (4.77) & 32 & 32/32 & 32/32 (7) & 6.476 [5.719, 7.234] & 0.0107 ($+0.0032$) \\
-\texttt{W1p} ($4, 64, \text{Pois}, \phi$) & 3.67 & 0.759 (4.77) & 32 & 32/32 & 32/32 (5) & 5.945 [5.367, 6.524] & 0.0122 ($-0.0007$) \\
-\texttt{W2} ($4, 96, 2^{23}$) & 3.49 & 0.602 (3.78) & 32 & 32/32 & 32/32 (21) & 8.084 [7.172, 8.995] & 0.0093 ($-0.0008$) \\
-\texttt{W3} ($4, 128, 2^{23}$) & 3.29 & 0.451 (2.84) & 32 & 31/32 & 32/32 (29) & 5.755 [5.307, 6.203] & 0.0078 ($+0.0005$) \\
-\texttt{W4} ($4, 160, 2^{23}$) & 3.14 & 0.361 (2.27) & 28 & 25/28 & 26/28 (16) & 4.180 [3.659, 4.701] & 0.0099 ($-0.0008$) \\
+\texttt{W1} ($4, 64, 2^{22}$) & 3.67 & 0.759 (4.77) & 1.073 (6.74) & 0.062 (256.5) & 32 & 32/32 / 32 (7) & 6.476 [5.719, 7.234] & 0.0107 ($+0.0032$) \\
+\texttt{W1p} ($4, 64, \text{Pois}, \phi$) & 3.67 & 0.759 (4.77) & 1.073 (6.74) & 0.062 (256.5) & 32 & 32/32 / 32 (5) & 5.945 [5.367, 6.524] & 0.0122 ($-0.0007$) \\
+\texttt{W2} ($4, 96, 2^{23}$) & 3.49 & 0.602 (3.78) & 0.851 (5.35) & 0.042 (384.3) & 32 & 32/32 / 32 (21) & 8.084 [7.172, 8.995] & 0.0093 ($-0.0008$) \\
+\texttt{W3} ($4, 128, 2^{23}$) & 3.29 & 0.451 (2.84) & 0.638 (4.01) & 0.031 (512.2) & 32 & 31/32 / 32 (29) & 5.755 [5.307, 6.203] & 0.0078 ($+0.0005$) \\
+\texttt{W4} ($4, 160, 2^{23}$) & 3.14 & 0.361 (2.27) & 0.511 (3.21) & 0.025 (640.2) & 28 & 25/28 / 26 (16) & 4.180 [3.659, 4.701] & 0.0099 ($-0.0008$) \\
 \midrule
-\texttt{X\_sub\_q1\_r32} ($1, 32, 2^{23}$) & 4.60 & 1.942 (12.20) & 24 & 21/24 & 20/24 (0) & 3.978 [3.577, 4.380] & 0.0183 ($+0.0045$) \\
-\texttt{X\_sub\_q1\_r48} ($1, 48, 2^{23}$) & 4.12 & 1.295 (8.14) & 24 & 24/24 & 23/24 (0) & 4.372 [3.911, 4.832] & 0.0114 ($+0.0036$) \\
-\texttt{X\_weyl\_q1\_r2} ($1, 2, 2^{23}$) & -- & 31.08 (195.3) & 12 & -- & -- & 0.922 [0.856, 0.987] & -- \\
-\texttt{X\_weyl\_q1\_r32} ($1, 32, 2^{23}$) & -- & 1.942 (12.20) & 12 & -- & -- & 0.030 [0.020, 0.039] & -- \\
-\texttt{X\_weyl\_q025\_r4} ($0.25, 4, 2^{21}$) & -- & 11.49 (72.2) & 8 & -- & -- & 0.774 [0.730, 0.818] & -- \\
-\texttt{X\_weyl\_q025\_r32} ($0.25, 32, 2^{21}$) & -- & 1.436 (9.02) & 8 & -- & -- & 0.0115 [0.0092, 0.0137] & -- \\
+\texttt{X\_sub\_q1\_r32} ($1, 32, 2^{23}$) & 4.60 & 1.941 (12.20) & 2.745 (17.25) & 0.062 (64.1) & 24 & 21/24 / 20 (0) & 3.978 [3.577, 4.380] & 0.0183 ($+0.0045$) \\
+\texttt{X\_sub\_q1\_r48} ($1, 48, 2^{23}$) & 4.12 & 1.295 (8.13) & 1.831 (11.50) & 0.042 (96.1) & 24 & 24/24 / 23 (0) & 4.372 [3.911, 4.832] & 0.0114 ($+0.0036$) \\
+\texttt{X\_weyl\_q1\_r2} ($1, 2, 2^{23}$) & -- & 31.43 (197.5) & 44.45 (279.3) & 0.707 (5.66) & 12 & -- & 0.922 [0.856, 0.987] & -- \\
+\texttt{X\_weyl\_q1\_r32} ($1, 32, 2^{23}$) & -- & 1.941 (12.20) & 2.745 (17.25) & 0.062 (64.1) & 12 & -- & 0.030 [0.020, 0.039] & -- \\
+\texttt{X\_weyl\_q025\_r4} ($0.25, 4, 2^{21}$) & -- & 11.15 (70.06) & 15.77 (99.08) & 0.243 (4.12) & 8 & -- & 0.774 [0.730, 0.818] & -- \\
+\texttt{X\_weyl\_q025\_r32} ($0.25, 32, 2^{21}$) & -- & 1.392 (8.75) & 1.969 (12.37) & 0.031 (32.0) & 8 & -- & 0.0115 [0.0092, 0.0137] & -- \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{\texttt{S3} peak-frequency distributions across all $7$ wave arms and sequential comparison across \texttt{S1}, \texttt{S2}, and \texttt{S3}. Low-$r$ peaks systematically lead $r$ by one $4$-bin grid step due to low-frequency regularization and envelope weighting, centering on $r$ at $r \ge 96$.}
+\caption{\texttt{S3} peak-frequency distributions across all $7$ wave arms and sequential comparison across \texttt{S1}, \texttt{S2}, and \texttt{S3}. Empirically, peaks at $r \in \{32, 48, 64\}$ exhibit positive finite-band offsets ($+4$ to $+12$ bins at $r=32, 48$; $0$ to $+8$ at $r=64$), centering on $r$ for $r \ge 96$.}
 \label{tab:wave_peaks}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -549,29 +635,33 @@ bin) counts against preregistered bounds ($0.025, 0.035$).}
 First, our anchor calibration and triangulation template explicitly assume the one-parameter
 circular Rosen focusing class \eqref{eq:mfunc} with $q \in (0, \pi^2)$, and test stationary
 monochromatic waves rather than wavepackets or general Petrov-D black-hole perturbations. While
-\texttt{S3} establishes robustness against smooth $u$-warped isotropic backgrounds \eqref{eq:warped}
-($0/36$ false positives), extending the blind order-ring initializer to multi-parameter backgrounds
-remains open.
+\texttt{S3} establishes $0/36$ false positives on smooth $u$-warped isotropic backgrounds
+\eqref{eq:warped} and post-\texttt{R3} exploratory tests on non-oscillatory spin-2 sheared nulls
+\eqref{eq:sheared} yield $2/18$ borderline triggers (mean $Z_{\max}=2.081\,[1.959, 2.203]$),
+extending the blind order-ring initializer to multi-parameter backgrounds remains open.
 
-Second, unlike local fifth-degree Weyl jets \cite{weylnote}, the spectral statistic $Z_{\max}$
+Second, unlike full-protocol fifth-degree Weyl jets \cite{weylnote}, the spectral statistic $Z_{\max}$
 establishes narrowband spin-2 oscillatory presence, chirality-invariant wavenumber estimation,
 and focusing scalar $q$ rather than reconstructing all ten pointwise Weyl tensor components.
 Operational coverage spans long waves via Weyl jets ($r \lesssim 4$) and rapidly oscillating
 monochromatic waves via order spectroscopy ($r \ge 32$).
 
-Third, within $N \le 2^{23}$ events, confirmed sub-reduced-wavelength detection reaches down to
-$\alpha_{\lbar} = 3.14$ (\texttt{W4}, $\lbar/\lphys = 0.361$, full cycle $2.27\,\lphys$), leaving
-the interval $4/3 < \alpha \lesssim 3$ quantitatively open at larger event counts. Exploratory
-diagnostics (Sect.~\ref{sec:diagnostics}) point toward triangulation jitter $\sigma(\hat{u})/\lbar > 1$
+Third, within $N \le 2^{23}$ events, confirmed detections reach down to
+$\alpha_{\lbar} = 3.14$ (\texttt{W4}, $\lbar_u/\lphys = 0.361$, rest-frame
+$\lbar_{\mathrm{rest}}/\lphys = 0.511$, full rest-frame cycle $3.21\,\lphys$, with
+exploratory $r=192$ at $N=2^{23}$ rolling over to $2/4$ before recovering to $2/2$ at
+$N=2^{24}$), leaving $4/3 < \alpha \lesssim 3$ quantitatively open at larger event counts. Exploratory
+diagnostics (Sect.~\ref{sec:diagnostics}) point toward triangulation jitter $\sigma(\hat{u})/\lbar_u > 1$
 as the single-pipeline barrier near $\alpha \approx 2$, indicating that probing closer to $\alpha = 2$
 will likely require relational observables beyond global single-event triangulation.
 
 \appendix
-\section{Asymptotic \texorpdfstring{$(4/3, 2)$}{(4/3, 2)} proofs and auxiliary lemmas}\label{app:theorems}
-To make this manuscript self-contained, we summarize the exact asymptotic results supporting
-Sect.~\ref{sec:geometry} (full technical proofs and machine checks are archived in
-\nolinkurl{docs/paper/paper_a/order_wave_energy/}; these derivations underwent independent
-fresh-context AI audits and await formal human peer refereeing).
+\section{Summary of asymptotic \texorpdfstring{$(4/3, 2)$}{(4/3, 2)} statements and references}\label{app:theorems}
+For reference, we summarize the asymptotic theorem statements supporting
+Sect.~\ref{sec:geometry} without reproducing their proofs inline (full proofs and machine checks
+are archived in \nolinkurl{docs/paper/paper_a/order_wave_energy/}; except for
+\cite{oraclebarrier}, whose repository file notes that independent audit remains pending, those
+notes underwent fresh-context AI consistency checks, and all proofs await formal human peer refereeing).
 
 \begin{proposition}[Exact Rosen causal order and vacuum family \cite{wavecausal}]\label{prop:order}
 Let $g = -2\,\dd u\,\dd v + \gamma_{\lbar}(u)_{ij}\,\dd x^i \dd x^j$ on
@@ -625,12 +715,14 @@ They wrote and refactored CUDA kernels, simulation drivers, unit tests, and veri
 compiled statistical tables, drafted technical notes and manuscript sections, and performed
 pre-submission consistency audits. The author conceived the study, directed all protocol and
 architectural decisions, froze pre-registered hypotheses and CI gates prior to data generation,
-and assumes full responsibility for the final content.\par}
+assumes full responsibility for the final content, and notes that all mathematical proofs and
+empirical claims await formal human peer refereeing.\par}
 
 \paragraph{Data and Code Availability.}
 {\emergencystretch 2em
 All source code, unit tests, preregistration documents, figure-generating inputs
-(\nolinkurl{docs/paper/subspacing_wave/data/}), frozen manifests, and machine-verified
+(\nolinkurl{docs/paper/subspacing_wave/data/}, including post-\texttt{R3}
+\nolinkurl{s3_whittle_and_shear_audit.json}), frozen manifests, and machine-verified
 check receipts are archived at \url{https://github.com/lpaiu-cs/causal-spacetime} on branch
 \texttt{codex/subspacing-order-detector}. Sequential provenance spans commits
 \texttt{4c0fc16} (\texttt{P1}) $\to$ \texttt{f88d637} (\texttt{F1}) $\to$ \texttt{36e551a} (\texttt{R1}, \texttt{S1}),
