@@ -1,4 +1,7 @@
-"""Numerical check of the orders used in appendix_convergence.tex.
+"""Numerical check of the orders in the archived appendix_convergence.tex note.
+
+Note: appendix_convergence.tex is an archived supplementary derivation excluded from
+the standalone single-file journal manuscript note.tex (which claims no theorem).
 
 Deterministic, CPU only, a few seconds. Exact rotating vacuum plane waves
 stand in for a general vacuum spacetime, and exact interval volumes for

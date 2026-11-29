@@ -95,29 +95,57 @@ class PanelPrimitive:
 
 
 class WaveGeometry:
-    def __init__(self, q, mode="background", lam=1 / 64, phi=0.37):
+    def __init__(self, q, mode="background", lam=1 / 64, phi=0.37, warp=(0.18, -0.30)):
         if not (0 <= q < np.pi**2 and 0 < lam < np.inf and np.isfinite(phi)):
             raise ValueError("require 0 <= q < pi^2 and lambda > 0")
-        if mode not in {"background", "circular_wave"}:
+        if mode not in {"background", "circular_wave", "warped_background"}:
             raise ValueError("unknown geometry")
         self.q, self.k, self.lam, self.mode = q, np.sqrt(q), lam, mode
+        self.warp = tuple(float(v) for v in warp)
         self.factor = (
             2 * lam * np.sqrt(q) / np.sqrt(1 + 4 * q * lam**2) * np.exp(1j * phi)
             if mode == "circular_wave"
             else 0j
         )
         panels = max(256, int(np.ceil(16 / lam)))
-        self.primitive = PanelPrimitive(
-            lambda u: np.exp(1j * u / lam) / np.cos(self.k * u) ** 2, panels
-        )
+        if mode == "warped_background":
+            grid = np.linspace(-0.5, 0.5, 2001)
+            if np.any(self._focus_a(grid) <= 1e-6):
+                raise ValueError(
+                    "warped_background focusing scale factor must stay positive"
+                )
+            self.m_prim = PanelPrimitive(
+                lambda u: (1.0 / (self._focus_a(u) ** 2)).astype(np.complex128),
+                max(512, panels),
+            )
+            self.primitive = self.m_prim
+        else:
+            self.m_prim = None
+            self.primitive = PanelPrimitive(
+                lambda u: np.exp(1j * u / lam) / np.cos(self.k * u) ** 2, panels
+            )
         self.cdf = PanelPrimitive(self.slice_density, max(2048, panels))
         self.volume = float(np.pi * self.cdf.prefix[-1])
 
+    def _focus_a(self, u):
+        u = np.asarray(u, dtype=float)
+        base = np.cos(self.k * u) if self.q else np.ones_like(u)
+        if self.mode != "warped_background":
+            return base
+        d1, d2 = self.warp
+        return base * (1.0 + d1 * u + d2 * (u**2 - 1.0 / 12.0))
+
     def m(self, u):
+        if self.mode == "warped_background":
+            return np.asarray(self.m_prim(u).real, dtype=float)
         return np.tan(self.k * np.asarray(u)) / self.k if self.q else np.asarray(u)
 
     def matrix(self, start, end):
         start, end = np.broadcast_arrays(start, end)
+        if self.mode == "warped_background":
+            dm = self.m(end) - self.m(start)
+            z = np.zeros_like(dm)
+            return np.stack((dm, z, z, dm), axis=-1).reshape(dm.shape + (2, 2))
         # The sinc identity avoids cancellation for adjacent events.
         dm = (
             (end - start)
@@ -132,7 +160,7 @@ class WaveGeometry:
     def slice_density(self, u):
         left, right = self.matrix(-0.5, u), self.matrix(u, 0.5)
         det = np.linalg.det(left) * np.linalg.det(right) / np.linalg.det(left + right)
-        return np.cos(self.k * u) ** 2 * np.sqrt(np.maximum(det, 0))
+        return (self._focus_a(u) ** 2) * np.sqrt(np.maximum(det, 0))
 
     def sprinkle(self, n, rng, backend="cpu"):
         """Zero rejection, physical-volume iid sampling; final independent shuffle."""
@@ -186,7 +214,7 @@ class WaveGeometry:
             return prefix[j]+v;
         }
         extern "C" __global__ void sprinkle(const double* random, double* out,
-            long long n, double q, double factor_re, double factor_im,
+            long long n, double q, double factor_re, double factor_im, int warped,
             const double* cdf, const double* cc, int nc, int sc,
             const complex<double>* pp, const complex<double>* pc, int np, int sp) {
             long long i=(long long)blockDim.x*blockIdx.x+threadIdx.x;
@@ -203,11 +231,19 @@ class WaveGeometry:
                 x=fmin(upper,fmax(lower,x-e/fmax(d,1e-300)));
             }
             double u=-.5+(j+(x+1)/2)/nc, k=sqrt(q);
-            double half=q>0?tan(k/2)/k:.5, m=q>0?tan(k*u)/k:u;
-            double ml=m+half, mr=half-m;
-            complex<double> factor(factor_re,factor_im);
-            complex<double> beta=factor*primitive_at(u,pc,pp,np,sp);
-            complex<double> end=factor*pp[np], right=end-beta;
+            double ml, mr;
+            complex<double> beta(0.0, 0.0), right(0.0, 0.0);
+            if (warped) {
+                ml = primitive_at(u, pc, pp, np, sp).real();
+                mr = pp[np].real() - ml;
+            } else {
+                double half=q>0?tan(k/2)/k:.5, m=q>0?tan(k*u)/k:u;
+                ml=m+half; mr=half-m;
+                complex<double> factor(factor_re,factor_im);
+                beta=factor*primitive_at(u,pc,pp,np,sp);
+                complex<double> end=factor*pp[np];
+                right=end-beta;
+            }
             double dl=ml*ml-norm(beta), dr=mr*mr-norm(right);
             double l00=(ml+beta.real())/dl, l01=beta.imag()/dl, l11=(ml-beta.real())/dl;
             double r00=(mr+right.real())/dr, r01=right.imag()/dr;
@@ -236,6 +272,7 @@ class WaveGeometry:
                 np.float64(self.q),
                 np.float64(self.factor.real),
                 np.float64(self.factor.imag),
+                np.int32(1 if self.mode == "warped_background" else 0),
                 cp.asarray(self.cdf.prefix),
                 cp.asarray(self.cdf.coeff),
                 np.int32(self.cdf.panels),
@@ -263,7 +300,7 @@ class WaveGeometry:
             - first[..., 1]
             - 0.5 * np.einsum("...i,...ij,...j->...", dy, np.linalg.inv(whole), dy)
         )
-        density = np.cos(self.k * u) ** 2 * np.sqrt(
+        density = (self._focus_a(u) ** 2) * np.sqrt(
             np.maximum(
                 np.linalg.det(left)
                 * np.linalg.det(right)
@@ -307,7 +344,11 @@ class OrderOracle:
                 if geometry.factor
                 else cp.zeros(len(points), dtype=cp.complex128)
             )
-            m = cp.tan(geometry.k * u) / geometry.k if geometry.q else u
+            m = (
+                geometry.m_prim.gpu(u).real
+                if geometry.mode == "warped_background"
+                else (cp.tan(geometry.k * u) / geometry.k if geometry.q else u)
+            )
             self._data = cp.column_stack((device_points, m, beta.real, beta.imag))
             self._kernel = cp.RawKernel(
                 r"""

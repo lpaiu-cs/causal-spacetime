@@ -983,3 +983,93 @@ def test_huber_whittle_w4_tail_and_scale_invariance():
     assert scaled["c2_steep_estimate"] == pytest.approx(
         3.7 * spec["c2_steep_estimate"], rel=1e-9
     )
+
+
+def test_neutral_whittle_preserves_narrowband_signal_without_z3_ceiling():
+    rng = np.random.default_rng(109)
+    n_pts = 1800
+    u = rng.uniform(-0.35, 0.35, n_pts)
+    v = u + rng.uniform(0.3, 0.6, n_pts)
+    pts = np.column_stack((u, v, rng.normal(0, 0.08, (n_pts, 2))))
+    early = np.array(
+        [
+            [-0.30, 0.10, 0.05, 0.02],
+            [-0.28, 0.12, -0.04, 0.05],
+            [-0.32, 0.08, 0.02, -0.05],
+            [-0.25, 0.14, -0.05, -0.02],
+            [-0.27, 0.11, 0.06, 0.01],
+        ]
+    )
+    late = np.array(
+        [
+            [0.30, 0.90, 0.04, -0.02],
+            [0.28, 0.88, -0.05, 0.04],
+            [0.32, 0.92, 0.01, 0.05],
+            [0.26, 0.86, -0.03, -0.05],
+            [0.27, 0.89, 0.05, -0.01],
+        ]
+    )
+    model = BackgroundModel(4.0)
+    cal = Calibration(4.0, early, late, 0.0, 1.0, 0)
+    shear = model.shear_response(pts, early, late)
+    jac = np.empty((n_pts, shear.shape[1], 4))
+    jac[:, 0, :] = model.interval(PAST, pts, True)[2]
+    jac[:, 1, :] = model.interval(pts, FUTURE, True)[1]
+    for idx, anchor in enumerate(early):
+        jac[:, idx + 2, :] = model.interval(anchor, pts, True)[2]
+    for idx, anchor in enumerate(late):
+        jac[:, idx + 2 + len(early), :] = model.interval(pts, anchor, True)[1]
+    perp = tangent_project(shear, jac)
+    noise = rng.normal(0, 0.015, n_pts) + 1j * rng.normal(0, 0.015, n_pts)
+    # Inject a complex chiral narrowband wave at r=64 across increasing amplitudes.
+    sig1 = 0.008 * np.exp(1j * 64.0 * u)
+    sig2 = 0.025 * np.exp(1j * 64.0 * u)
+    freqs = np.arange(24.0, 257.0, 4.0)
+    sp1 = spectrum(pts, perp * (sig1 + noise)[:, None], jac, cal, freqs)
+    sp2 = spectrum(pts, perp * (sig2 + noise)[:, None], jac, cal, freqs)
+    assert sp1["whittle_converged"] and sp2["whittle_converged"]
+    assert abs(sp1["whitened_peak_frequency"] - 64.0) <= 4.0
+    assert abs(sp2["whitened_peak_frequency"] - 64.0) <= 4.0
+    # Previously, S2's 2*sqrt(rho-4.5) cusp absorbed strong narrowband peaks near Z~3.0.
+    assert sp1["whitened_peak_z"] > 6.0
+    assert sp2["whitened_peak_z"] > sp1["whitened_peak_z"] + 5.0
+
+
+def test_warped_background_volume_nec_and_order():
+    wg = WaveGeometry(4.0, "warped_background", 1.0 / 64.0)
+    grid = np.linspace(-0.5, 0.5, 501)
+    a_vals = wg._focus_a(grid)
+    assert np.all(a_vals > 0.4)
+    # Check smooth concave focusing (R_uu = -2 a''/a > 0) everywhere on [-0.5, 0.5].
+    h = 1e-4
+    a_plus = wg._focus_a(grid[1:-1] + h)
+    a_minus = wg._focus_a(grid[1:-1] - h)
+    dda = (a_plus - 2.0 * a_vals[1:-1] + a_minus) / (h * h)
+    assert np.all(-2.0 * dda / a_vals[1:-1] > 2.0)
+
+    pts = wg.sprinkle(4000, np.random.default_rng(785_000), "cpu")
+    oracle_cpu = OrderOracle(wg, pts[:200], "cpu")
+    fw_c, _ = oracle_cpu.query(np.arange(100), np.arange(100, 200))
+    # Verify exact numerical quadrature match on sample pairs.
+    from scipy.integrate import quad
+
+    for i in range(25):
+        u1, v1, y1 = pts[i, 0], pts[i, 1], pts[i, 2:]
+        u2, v2, y2 = pts[100 + i, 0], pts[100 + i, 1], pts[100 + i, 2:]
+        if u2 > u1:
+            m_q = quad(lambda w: 1.0 / float(wg._focus_a(w) ** 2), u1, u2)[0]
+            expected = bool((v2 - v1) >= 0.5 * float(np.sum((y2 - y1) ** 2)) / m_q)
+        else:
+            expected = False
+        assert bool(fw_c[i, i]) == expected
+
+    cp = pytest.importorskip("cupy")
+    pts_g = wg.sprinkle(500, np.random.default_rng(785_001), "gpu")
+    fw_gpu, bw_gpu = OrderOracle(wg, pts_g, "gpu").query(
+        np.arange(100), np.arange(100, 500)
+    )
+    fw_ref, bw_ref = OrderOracle(wg, pts_g, "cpu").query(
+        np.arange(100), np.arange(100, 500)
+    )
+    cp.get_default_memory_pool().free_all_blocks()
+    assert np.array_equal(fw_gpu, fw_ref) and np.array_equal(bw_gpu, bw_ref)

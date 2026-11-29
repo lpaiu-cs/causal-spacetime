@@ -17,7 +17,7 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OUT = ROOT / "outputs"
+OUT = HERE / "data"
 
 S1_RES = ROOT / "docs/prereg/frozen/subspacing_confirmatory/results.json"
 S2_RES = ROOT / "docs/prereg/frozen/subspacing_s2/results.json"
