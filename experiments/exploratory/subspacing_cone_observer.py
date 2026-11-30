@@ -95,6 +95,32 @@ extern "C" __global__ void check_order_k(
     out[idx] = (unsigned char)((word >> (ci & 31)) & 1U);
 }
 
+extern "C" __global__ void cone_overlap_k(
+    const unsigned int* __restrict__ fwd,
+    const unsigned int* __restrict__ bwd,
+    const int* __restrict__ rows,
+    const int* __restrict__ cols,
+    int* __restrict__ out_pp,
+    int* __restrict__ out_ff,
+    int nr, int nc, int n_words)
+{
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= nr * nc) return;
+    int ri = rows[idx / nc];
+    int ci = cols[idx % nc];
+    const unsigned int* fr = fwd + (long long)ri * n_words;
+    const unsigned int* fc = fwd + (long long)ci * n_words;
+    const unsigned int* br = bwd + (long long)ri * n_words;
+    const unsigned int* bc = bwd + (long long)ci * n_words;
+    int cp_cnt = 0, cf_cnt = 0;
+    for (int w = 0; w < n_words; ++w) {
+        cp_cnt += __popc(br[w] & bc[w]);
+        cf_cnt += __popc(fr[w] & fc[w]);
+    }
+    out_pp[idx] = cp_cnt;
+    out_ff[idx] = cf_cnt;
+}
+
 extern "C" __global__ void hinge_split_k(
     const double* __restrict__ pts,
     const unsigned int* __restrict__ fwd_bits,
@@ -569,6 +595,7 @@ def _get_kernels():
             "pop": mod.get_function("popcount_rows_k"),
             "inter": mod.get_function("interval_popcount_k"),
             "ord": mod.get_function("check_order_k"),
+            "overlap": mod.get_function("cone_overlap_k"),
             "hinge_split": mod.get_function("hinge_split_k"),
             "hinge_red": mod.get_function("reduce_hinge_k"),
             "hardtip_split": mod.get_function("logbarrier_hardtip_split_k"),
@@ -1468,16 +1495,333 @@ class BlindConeObserver:
         _, _, vh_out = self.hinge_val_grad(x_out, 0.0, tip_weight)
         return x_out, int(vh_out)
 
-    def refine_and_score(
-        self, obs_seed: int, frequencies: np.ndarray = DEFAULT_FREQUENCIES
-    ) -> dict:
-        t0 = time.perf_counter()
+    def quad_free_ochiai_init(self, seed: int) -> np.ndarray:
+        """Metric-free 3D cone-overlap init with (Y1, Y2) de-quadrupoling."""
+        cp = self._cp
+        n = self.n
+        n_words = self.n_words
+        p, f = self.get_pf()
+        p_cnt = np.maximum(p * n, 1.0)
+        f_cnt = np.maximum(f * n, 1.0)
+
+        ranks = np.argsort(np.argsort(p - f)).astype(np.float64)
+        t_rank = 0.03 + 0.94 * (ranks + 0.5) / n
+        rad_env = np.minimum(t_rank, 1.0 - t_rank)
+
+        rng = np.random.default_rng(seed)
+        mid_pool = np.flatnonzero((t_rank >= 0.20) & (t_rank <= 0.80))
+        if len(mid_pool) < 16:
+            mid_pool = np.arange(n, dtype=np.int64)
+        m = min(512, len(mid_pool))
+        land = rng.choice(mid_pool, size=m, replace=False).astype(np.int32)
+
+        d_all = cp.arange(n, dtype=cp.int32)
+        d_land = cp.asarray(land, dtype=cp.int32)
+        d_pp = cp.empty(n * m, dtype=cp.int32)
+        d_ff = cp.empty(n * m, dtype=cp.int32)
+        self._k["overlap"](
+            ((n * m + 255) // 256,),
+            (256,),
+            (
+                self.fwd_bits,
+                self.bwd_bits,
+                d_all,
+                d_land,
+                d_pp,
+                d_ff,
+                np.int32(n),
+                np.int32(m),
+                np.int32(n_words),
+            ),
+        )
+        pp_all = d_pp.get().reshape(n, m).astype(np.float64)
+        ff_all = d_ff.get().reshape(n, m).astype(np.float64)
+
+        pl = p_cnt[land]
+        fl = f_cnt[land]
+        wp = p_cnt[:, None] / (p_cnt[:, None] + f_cnt[:, None])
+        s_all = wp * (pp_all / np.sqrt(p_cnt[:, None] * pl[None, :])) + (1.0 - wp) * (
+            ff_all / np.sqrt(f_cnt[:, None] * fl[None, :])
+        )
+
+        p25 = np.maximum(p, 0.0) ** 0.25
+        f25 = np.maximum(f, 0.0) ** 0.25
+        b0 = np.column_stack(
+            (
+                np.ones(n),
+                t_rank,
+                t_rank**2,
+                t_rank**3,
+                p25,
+                f25,
+                p25**2,
+                f25**2,
+                p25 * f25,
+            )
+        )
+        qb0, _ = np.linalg.qr(b0)
+        r1 = s_all - qb0 @ (qb0.T @ s_all)
+
+        _, vc1 = np.linalg.eigh(r1.T @ r1)
+        y12 = r1 @ vc1[:, -2:][:, ::-1]
+        y12 /= np.maximum(np.std(y12, axis=0, keepdims=True), 1e-12)
+        c0, c1 = y12[:, 0], y12[:, 1]
+
+        b_full = np.column_stack(
+            (
+                b0,
+                c0,
+                c1,
+                c0**2,
+                c1**2,
+                c0 * c1,
+                c0 * t_rank,
+                c1 * t_rank,
+                (c0**2 + c1**2) * t_rank,
+                c0**3,
+                c1**3,
+                (c0**2) * c1,
+                c0 * (c1**2),
+            )
+        )
+        qbf, _ = np.linalg.qr(b_full)
+        r2 = s_all - qbf @ (qbf.T @ s_all)
+        _, vc2 = np.linalg.eigh(r2.T @ r2)
+        z_ax = r2 @ vc2[:, -1]
+        z_ax /= max(float(np.std(z_ax)), 1e-12)
+
+        z0 = np.column_stack((z_ax, c0, c1)) * (0.32 * rad_env)[:, None]
+        zn = np.linalg.norm(z0, axis=1)
+        z0 *= np.where(
+            zn > 0.90 * rad_env, 0.90 * rad_env / np.maximum(zn, 1e-12), 1.0
+        )[:, None]
+        return np.column_stack((t_rank, z0))
+
+    def tiny_ball_init(self, seed: int) -> np.ndarray:
+        """Independent isotropic tiny 3D Gaussian ball around rank time."""
+        n = self.n
+        p, f = self.get_pf()
+        ranks = np.argsort(np.argsort(p - f)).astype(np.float64)
+        t_rank = 0.03 + 0.94 * (ranks + 0.5) / n
+        rad_env = np.minimum(t_rank, 1.0 - t_rank)
+        rng = np.random.default_rng(seed)
+        z0 = rng.normal(scale=0.03, size=(n, 3)) * rad_env[:, None]
+        zn = np.linalg.norm(z0, axis=1)
+        z0 *= np.where(
+            zn > 0.50 * rad_env, 0.50 * rad_env / np.maximum(zn, 1e-12), 1.0
+        )[:, None]
+        return np.column_stack((t_rank, z0))
+
+    def relocate_residual_points(
+        self, pts_in: np.ndarray, seed: int
+    ) -> tuple[np.ndarray, int]:
+        """Relocate isolated rim-trapped points via outer null-corner anchors."""
+        cp = self._cp
+        n = self.n
+        pts = contract_inside_diamond(pts_in, min_tip=2.0e-4)
+        _, _, vh0 = self.hinge_val_grad(pts.ravel(), 0.0, 0.0)
+        if vh0 == 0 or vh0 > 64:
+            return pts, int(vh0)
+
+        vi = self._d_viol.get()
+        seed_rows = np.flatnonzero(vi > 0)
+        if len(seed_rows) == 0:
+            return pts, 0
+
+        d_sr = cp.asarray(seed_rows, dtype=cp.int32)
+        d_all = cp.arange(n, dtype=cp.int32)
+        m = len(seed_rows)
+        of = cp.empty(m * n, dtype=cp.uint8)
+        obs_w = np.int32(self.n_words)
+        self._k["ord"](
+            ((m * n + 255) // 256,),
+            (256,),
+            (self.fwd_bits, d_sr, d_all, of, np.int32(m), np.int32(n), obs_w),
+        )
+        fw_sr = of.get().reshape(m, n).astype(bool)
+
+        involved: set[int] = {int(r) for r in seed_rows}
+        for k, ri in enumerate(seed_rows):
+            dt = pts[:, 0] - pts[ri, 0]
+            r = np.linalg.norm(pts[:, 1:] - pts[ri, 1:], axis=1)
+            s = np.where(fw_sr[k], 1.0, -1.0)
+            for c in np.flatnonzero((np.arange(n) != ri) & (s * (dt - r) <= 0.0)):
+                involved.add(int(c))
+
+        active = sorted(involved)
+        if len(active) > 128:
+            return pts, int(vh0)
+
+        ma = len(active)
+        d_ac = cp.asarray(active, dtype=cp.int32)
+        ofa = cp.empty(ma * n, dtype=cp.uint8)
+        oba = cp.empty(ma * n, dtype=cp.uint8)
+        self._k["ord"](
+            ((ma * n + 255) // 256,),
+            (256,),
+            (self.fwd_bits, d_ac, d_all, ofa, np.int32(ma), np.int32(n), obs_w),
+        )
+        self._k["ord"](
+            ((ma * n + 255) // 256,),
+            (256,),
+            (self.bwd_bits, d_ac, d_all, oba, np.int32(ma), np.int32(n), obs_w),
+        )
+        fw_ac = ofa.get().reshape(ma, n).astype(bool)
+        bw_ac = oba.get().reshape(ma, n).astype(bool)
+
+        def _pt_viols(z4: np.ndarray, idx: int, fw_r: np.ndarray, bw_r: np.ndarray):
+            dt = pts[:, 0] - z4[0]
+            r = np.linalg.norm(pts[:, 1:] - z4[1:], axis=1)
+            r0 = float(np.linalg.norm(z4[1:]))
+            if z4[0] - r0 <= 5.0e-5 or (1.0 - z4[0]) - r0 <= 5.0e-5:
+                return n
+            sf = np.where(fw_r, 1.0, -1.0)
+            sb = np.where(bw_r, 1.0, -1.0)
+            bad = (np.arange(n) != idx) & (
+                (sf * (dt - r) <= 0.0) | (sb * (-dt - r) <= 0.0)
+            )
+            return int(np.count_nonzero(bad))
+
+        def _pt_obj(z4: np.ndarray, idx: int, fw_r: np.ndarray, bw_r: np.ndarray):
+            ti, xi, yi, zi = z4[0], z4[1], z4[2], z4[3]
+            dt = pts[:, 0] - ti
+            dx, dy, dz = pts[:, 1] - xi, pts[:, 2] - yi, pts[:, 3] - zi
+            r = np.sqrt(dx * dx + dy * dy + dz * dz + 1e-30)
+            sf = np.where(fw_r, 1.0, -1.0)
+            sb = np.where(bw_r, 1.0, -1.0)
+            vf = np.maximum(0.0, 1.0e-7 - sf * (dt - r))
+            vb = np.maximum(0.0, 1.0e-7 - sb * (-dt - r))
+            vf[idx] = 0.0
+            vb[idx] = 0.0
+            loss = 0.5 * float(np.sum(vf * vf + vb * vb))
+            svf, svb = sf * vf, sb * vb
+            gt = float(np.sum(svf - svb))
+            cf = -(svf + svb) / r
+            gx = float(np.sum(cf * dx))
+            gy = float(np.sum(cf * dy))
+            gz = float(np.sum(cf * dz))
+            r0 = np.sqrt(xi * xi + yi * yi + zi * zi + 1e-30)
+            for sgn, val in ((-1.0, ti - r0), (1.0, (1.0 - ti) - r0)):
+                vw = max(0.0, 1.0e-4 - val)
+                if vw > 0.0:
+                    loss += 25.0 * vw * vw
+                    gt += sgn * 50.0 * vw
+                    cw = 50.0 * vw / r0
+                    gx += cw * xi
+                    gy += cw * yi
+                    gz += cw * zi
+            return loss, np.array([gt, gx, gy, gz], dtype=np.float64)
+
+        for sweep in range(3):
+            for k, idx in enumerate(active):
+                fw_r, bw_r = fw_ac[k], bw_ac[k]
+                cur_v = _pt_viols(pts[idx], idx, fw_r, bw_r)
+                if cur_v == 0:
+                    continue
+                cands = [pts[idx].copy()]
+                rng_c = np.random.default_rng(seed + 1009 * idx + sweep)
+                f_all = [int(j) for j in np.flatnonzero(fw_r) if int(j) != idx]
+                b_all = [int(j) for j in np.flatnonzero(bw_r) if int(j) != idx]
+                if f_all and b_all:
+                    jp = f_all[int(np.argmin(pts[f_all, 0]))]
+                    jm = b_all[int(np.argmax(pts[b_all, 0]))]
+                    cands.append(0.5 * (pts[jm] + pts[jp]))
+                if f_all:
+                    jp = f_all[int(np.argmin(pts[f_all, 0]))]
+                    tj, xj = float(pts[jp, 0]), pts[jp, 1:]
+                    rj = max(float(np.linalg.norm(xj)), 1e-12)
+                    uj = xj / rj
+                    ah0 = 0.5 * (tj + rj)
+                    for ec in (2e-4, 8e-4, 3e-3, 1e-2):
+                        if ah0 > 3.0 * ec:
+                            cands.append(np.r_[ah0 - ec, (ah0 - 2.5 * ec) * uj])
+                        for _ in range(4):
+                            up = uj + rng_c.normal(scale=0.06, size=3)
+                            up /= np.linalg.norm(up)
+                            ah = 0.5 * (tj + float(np.dot(xj, up)))
+                            if ah > 3.0 * ec:
+                                cands.append(np.r_[ah - ec, (ah - 2.5 * ec) * up])
+                if b_all:
+                    jm = b_all[int(np.argmax(pts[b_all, 0]))]
+                    tj, xj = float(pts[jm, 0]), pts[jm, 1:]
+                    rj = max(float(np.linalg.norm(xj)), 1e-12)
+                    uj = xj / rj
+                    sh0 = 0.5 * ((1.0 - tj) + rj)
+                    for ec in (2e-4, 8e-4, 3e-3, 1e-2):
+                        if sh0 > 3.0 * ec:
+                            cands.append(
+                                np.r_[1.0 - sh0 + ec, (sh0 - 2.5 * ec) * uj]
+                            )
+                        for _ in range(4):
+                            up = uj + rng_c.normal(scale=0.06, size=3)
+                            up /= np.linalg.norm(up)
+                            sh = 0.5 * ((1.0 - tj) + float(np.dot(xj, up)))
+                            if sh > 3.0 * ec:
+                                cands.append(
+                                    np.r_[1.0 - sh + ec, (sh - 2.5 * ec) * up]
+                                )
+
+                best_x4 = pts[idx].copy()
+                best_v = cur_v
+                for c4 in cands:
+                    vc = _pt_viols(c4, idx, fw_r, bw_r)
+                    if vc < best_v:
+                        best_v, best_x4 = vc, c4.copy()
+                        if best_v == 0:
+                            break
+                    r1 = minimize(
+                        lambda z, ii=idx, fr=fw_r, br=bw_r: _pt_obj(z, ii, fr, br),
+                        c4,
+                        jac=True,
+                        method="L-BFGS-B",
+                        options={"maxiter": 80, "ftol": 0.0, "gtol": 1e-13},
+                    )
+                    vr = _pt_viols(r1.x, idx, fw_r, bw_r)
+                    if vr < best_v:
+                        best_v, best_x4 = vr, r1.x.copy()
+                        if best_v == 0:
+                            break
+                pts[idx] = best_x4
+
+        pts = contract_inside_diamond(pts, min_tip=1.5e-4)
+        _, _, vh_end = self.hinge_val_grad(pts.ravel(), 0.0, 50.0)
+        return pts, int(vh_end)
+
+    def untangle_skeleton(self, obs_seed: int) -> tuple[int, np.ndarray, int]:
+        """20/24-restart untangler with N^2-scaled log-barrier ramp + hybrid polish."""
         n = self.n
         c_top = float(np.clip(0.05 * n, 200.0, 600.0))
+        b_cap = max(6400.0, 0.0004 * float(n) * float(n))
+        extra_tail = tuple(
+            b for b in (1600.0, 6400.0, 25600.0, 102400.0) if c_top < b <= b_cap
+        )
+        max_att = 24 if n <= 4096 else 20
         best_skel = None
-        for attempt in range(4):
+        used_attempts = 0
+        for attempt in range(max_att):
+            used_attempts = attempt + 1
             a_seed = obs_seed + 100_003 * attempt
-            v0 = self.blind_volume_init(seed=a_seed)
+            if n >= 8192:
+                if attempt == 0 or (attempt >= 2 and attempt % 2 == 0):
+                    v0 = self.blind_volume_init(seed=a_seed)
+                    betas_0: tuple[float, ...] = (6.0, 25.0, 100.0, c_top)
+                elif attempt in (1, 5):
+                    v0 = self.quad_free_ochiai_init(seed=a_seed)
+                    betas_0 = (6.0, 25.0, 100.0, c_top)
+                else:
+                    v0 = self.tiny_ball_init(seed=a_seed)
+                    betas_0 = (2.5, 8.0, 30.0, 100.0, c_top)
+            else:
+                if attempt == 0:
+                    v0 = self.quad_free_ochiai_init(seed=a_seed)
+                    betas_0 = (6.0, 25.0, 100.0, c_top)
+                elif attempt in (1, 4, 8):
+                    v0 = self.blind_volume_init(seed=a_seed)
+                    betas_0 = (6.0, 25.0, 100.0, c_top)
+                else:
+                    v0 = self.tiny_ball_init(seed=a_seed)
+                    betas_0 = (2.5, 8.0, 30.0, 100.0, c_top)
+
             rng_j = np.random.default_rng(a_seed + 7919)
             v0 = v0 + rng_j.normal(scale=1e-5, size=v0.shape)
             v0[:, 0] = np.clip(v0[:, 0], 2.0e-4, 1.0 - 2.0e-4)
@@ -1488,7 +1832,7 @@ class BlindConeObserver:
             )[:, None]
 
             x_try = v0.astype(np.float64).ravel()
-            for beta in (6.0, 25.0, 100.0, c_top):
+            for beta in betas_0:
                 res = minimize(
                     lambda z, b=beta: self.hardtip_val_grad(
                         z, beta=b, tip_wall=max(20.0 * b, 500.0)
@@ -1505,13 +1849,94 @@ class BlindConeObserver:
                 )
                 x_try = res.x
 
-            x_try, v_h = self.polish_strict_feasible(x_try, maxiter_primary=1200)
+            # Primary fast path preserves smooth c_top phase regularity
+            x_best_att, v_h = self.polish_strict_feasible(
+                x_try, maxiter_primary=1200
+            )
+            if v_h > 0:
+                b_last = c_top
+                for beta in extra_tail:
+                    b_last = beta
+                    res = minimize(
+                        lambda z, b=beta: self.hardtip_val_grad(
+                            z, beta=b, tip_wall=max(20.0 * b, 500.0)
+                        ),
+                        x_try,
+                        jac=True,
+                        method="L-BFGS-B",
+                        options={
+                            "maxiter": 200,
+                            "ftol": 1e-14,
+                            "gtol": 1e-9,
+                            "maxcor": 40,
+                        },
+                    )
+                    x_try = res.x
+                    _, _, v_bar = self.hinge_val_grad(x_try, 0.0, 50.0)
+                    if v_bar == 0:
+                        break
+                    if beta == 1600.0 and v_bar > max(1500, n):
+                        break
+
+                pts_bar = contract_inside_diamond(
+                    x_try.reshape(n, 4), min_tip=1.5e-4
+                )
+                _, _, v_b = self.hinge_val_grad(pts_bar.ravel(), 0.0, 50.0)
+                if v_b < v_h:
+                    v_h = int(v_b)
+                    x_best_att = pts_bar.ravel()
+
+                if 0 < v_h <= 64:
+                    pts_rel, v_rel = self.relocate_residual_points(
+                        pts_bar, seed=a_seed
+                    )
+                    if v_rel < v_h:
+                        v_h = v_rel
+                        x_best_att = pts_rel.ravel()
+
+                if 0 < v_h <= 100:
+                    x_sh = x_try.copy()
+                    for gam in (1.0e4, 3.0e5, 1.0e7, 3.0e8):
+                        def _hyb(z, gm=gam, bl=b_last):
+                            lt, gt = self.hardtip_val_grad(z, bl, 20.0 * bl)
+                            lh, gh, _ = self.hinge_val_grad(z, 2.0e-6, 0.0)
+                            return lt + gm * lh, gt + gm * gh
+
+                        res_hyb = minimize(
+                            _hyb,
+                            x_sh,
+                            jac=True,
+                            method="L-BFGS-B",
+                            options={
+                                "maxiter": 250,
+                                "ftol": 0.0,
+                                "gtol": 1e-11,
+                                "maxcor": 40,
+                            },
+                        )
+                        x_sh = res_hyb.x
+                        pts_sh = contract_inside_diamond(
+                            x_sh.reshape(n, 4), min_tip=1.5e-4
+                        )
+                        _, _, v_sh = self.hinge_val_grad(pts_sh.ravel(), 0.0, 50.0)
+                        if v_sh < v_h:
+                            v_h = int(v_sh)
+                            x_best_att = pts_sh.ravel()
+                        if v_h == 0:
+                            break
+
             if best_skel is None or v_h < best_skel[0]:
-                best_skel = (v_h, x_try)
+                best_skel = (int(v_h), x_best_att)
             if v_h == 0:
                 break
+        return int(best_skel[0]), best_skel[1], used_attempts
 
-        v_skel, x = best_skel
+    def refine_and_score(
+        self, obs_seed: int, frequencies: np.ndarray = DEFAULT_FREQUENCIES
+    ) -> dict:
+        t0 = time.perf_counter()
+        n = self.n
+        v_skel, x, _ = self.untangle_skeleton(obs_seed)
         pts_a, q_mle0, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
         if v_skel == 0:
             _, _, va0 = self.hinge_val_grad(pts_a.ravel(), 0.0, 50.0)
