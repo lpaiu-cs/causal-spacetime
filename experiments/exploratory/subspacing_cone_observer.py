@@ -253,17 +253,18 @@ extern "C" __global__ void reduce_hinge_k(
         loc_viol += part_viol[(long long)sy * n + i];
     }
     if (tip_weight > 0.0) {
+        double tip_m = (margin > 1.0e-4) ? margin : 1.0e-4;
         double ti = pts[4*i + 0], xi = pts[4*i + 1];
         double yi = pts[4*i + 2], zi = pts[4*i + 3];
         double r0 = sqrt(xi*xi + yi*yi + zi*zi + 1e-30);
-        double vm = margin - (ti - r0);
+        double vm = tip_m - (ti - r0);
         if (vm > 0.0) {
             loc_loss += 0.5 * tip_weight * vm * vm;
             gt += -tip_weight * vm;
             double cm = tip_weight * vm / r0;
             gx += cm * xi; gy += cm * yi; gz += cm * zi;
         }
-        double vp = margin - ((1.0 - ti) - r0);
+        double vp = tip_m - ((1.0 - ti) - r0);
         if (vp > 0.0) {
             loc_loss += 0.5 * tip_weight * vp * vp;
             gt += tip_weight * vp;
@@ -431,17 +432,18 @@ extern "C" __global__ void reduce_hardtip_k(
         loc_loss += part_out[off + 4];
     }
     if (tip_wall > 0.0) {
+        double tip_m = 1.0e-4;
         double ti = pts[4*i + 0], xi = pts[4*i + 1];
         double yi = pts[4*i + 2], zi = pts[4*i + 3];
         double r0 = sqrt(xi*xi + yi*yi + zi*zi + 1e-30);
-        double vm = -(ti - r0);
+        double vm = tip_m - (ti - r0);
         if (vm > 0.0) {
             loc_loss += 0.5 * tip_wall * vm * vm;
             gt += -tip_wall * vm;
             double cm = tip_wall * vm / r0;
             gx += cm * xi; gy += cm * yi; gz += cm * zi;
         }
-        double vp = -((1.0 - ti) - r0);
+        double vp = tip_m - ((1.0 - ti) - r0);
         if (vp > 0.0) {
             loc_loss += 0.5 * tip_wall * vp * vp;
             gt += tip_wall * vp;
@@ -643,23 +645,62 @@ def _rotation_to_z_axis(n_hat: np.ndarray) -> np.ndarray:
     return np.vstack((e1, e2, e3))
 
 
+def contract_inside_diamond(
+    pts: np.ndarray, min_tip: float = 1.5e-4
+) -> np.ndarray:
+    """Uniformly contract toward (0.5, 0) if any point has tip margin < min_tip.
+
+    Since X' = c + lam * (X - c) with lam > 0, every pairwise vector satisfies
+    X'_j - X'_i = lam * (X_j - X_i), preserving strict causal order identically.
+    """
+    r = np.linalg.norm(pts[:, 1:], axis=1)
+    d_min = float(np.min(np.minimum(pts[:, 0] - r, (1.0 - pts[:, 0]) - r)))
+    if d_min >= min_tip:
+        return pts.copy()
+    eps = (min_tip - d_min) / (0.5 - d_min) + 1.0e-5
+    lam = 1.0 - eps
+    out = pts.copy()
+    out[:, 0] = 0.5 + lam * (out[:, 0] - 0.5)
+    out[:, 1:] *= lam
+    return out
+
+
+def _safe_apply_g7(
+    pts_all: np.ndarray, p7: np.ndarray, min_tip: float = 1.0e-8
+) -> tuple[np.ndarray, np.ndarray]:
+    """Apply G_7 map while guaranteeing all N points stay strictly inside diamond."""
+    scale = 1.0
+    for _ in range(30):
+        p_use = scale * p7
+        cand = apply_g7(pts_all, p_use, reflect=False)
+        rc = np.linalg.norm(cand[:, 1:], axis=1)
+        if (
+            float(np.min(np.minimum(cand[:, 0] - rc, (1.0 - cand[:, 0]) - rc)))
+            >= min_tip
+        ):
+            return cand, p_use
+        scale *= 0.5
+    return pts_all.copy(), np.zeros(7, dtype=np.float64)
+
+
 def fix_conformal_gauge_and_q_blind(
     pts_mink: np.ndarray,
 ) -> tuple[np.ndarray, float, np.ndarray]:
     """Two-stage blind conformal gauge and focusing MLE from recovered coordinates."""
-    x = pts_mink.copy()
+    x = contract_inside_diamond(pts_mink, min_tip=2.0e-4)
 
     # Stage A: Isotropic q=0 conformal boost/dilation centering
-    n2_0 = np.abs(-(x[:, 0] ** 2) + np.sum(x[:, 1:] ** 2, axis=1))
-    val0 = (n2_0 > 1e-10) & (x[:, 0] > 1e-4) & (x[:, 0] < 1.0 - 1e-4)
-    xv0 = x[val0]
-    ln2_0 = np.log(n2_0[val0])
+    n2_0 = -(x[:, 0] ** 2) + np.sum(x[:, 1:] ** 2, axis=1)
+    ln2_0 = np.log(-n2_0)
 
     def neg_iso(p4):
         p7 = np.array([p4[0], 0.0, 0.0, 0.0, p4[1], p4[2], p4[3]], dtype=np.float64)
-        xh = apply_g7(xv0, p7, reflect=False)
+        xh = apply_g7(x, p7, reflect=False)
+        rh = np.linalg.norm(xh[:, 1:], axis=1)
+        if np.any(xh[:, 0] - rh <= 1.0e-8) or np.any((1.0 - xh[:, 0]) - rh <= 1.0e-8):
+            return 1e12
         n2h = -(xh[:, 0] ** 2) + np.sum(xh[:, 1:] ** 2, axis=1)
-        if np.any(n2h >= -1e-12) or np.any(xh[:, 0] <= 0.0) or np.any(xh[:, 0] >= 1.0):
+        if np.any(n2h >= -1e-13):
             return 1e12
         return -float(np.mean(4.0 * (p4[0] + np.log(-n2h) - ln2_0)))
 
@@ -671,7 +712,8 @@ def fix_conformal_gauge_and_q_blind(
             [r_iso.x[0], 0.0, 0.0, 0.0, r_iso.x[1], r_iso.x[2], r_iso.x[3]],
             dtype=np.float64,
         )
-        x = apply_g7(x, p7_iso, reflect=False)
+        x, _ = _safe_apply_g7(x, p7_iso, min_tip=1.0e-8)
+        x = contract_inside_diamond(x, min_tip=1.0e-4)
 
     # Stage B: 256-direction Fibonacci S^2 scan
     t_col = x[:, 0]
@@ -703,15 +745,17 @@ def fix_conformal_gauge_and_q_blind(
     rot0 = _rotation_to_z_axis(best_dir)
     x[:, 1:] = x[:, 1:] @ rot0.T
 
-    # Joint 7-parameter MLE: strided 4096-pt Powell warmstart + full-cloud BFGS
-    norm2_x = np.abs(-(x[:, 0] ** 2) + np.sum(x[:, 1:] ** 2, axis=1))
-    valid = (norm2_x > 1e-10) & (x[:, 0] > 1e-4) & (x[:, 0] < 1.0 - 1e-4)
-    xv = x[valid]
-    log_n2v = np.log(norm2_x[valid])
+    # Joint 7-parameter MLE: boundary-aware 4096-pt Powell warmstart + full-cloud BFGS
+    xv = x
+    log_n2v = np.log(-(-(xv[:, 0] ** 2) + np.sum(xv[:, 1:] ** 2, axis=1)))
 
-    step_sub = max(1, len(xv) // 4096)
-    xv_sub = xv[::step_sub]
-    log_n2v_sub = log_n2v[::step_sub]
+    r_xv = np.linalg.norm(xv[:, 1:], axis=1)
+    tip_d = np.minimum(xv[:, 0] - r_xv, (1.0 - xv[:, 0]) - r_xv)
+    bnd_idx = np.argsort(tip_d)[: min(64, len(xv))]
+    stride_idx = np.arange(0, len(xv), max(1, len(xv) // 4096))
+    sub_idx = np.unique(np.r_[bnd_idx, stride_idx])
+    xv_sub = xv[sub_idx]
+    log_n2v_sub = log_n2v[sub_idx]
 
     def _eval_neg_ll(p7_q, pts_arr, ln2_arr):
         qq = float(p7_q[0])
@@ -722,8 +766,11 @@ def fix_conformal_gauge_and_q_blind(
             dtype=np.float64,
         )
         xh = apply_g7(pts_arr, p7, reflect=False)
+        rh = np.linalg.norm(xh[:, 1:], axis=1)
+        if np.any(xh[:, 0] - rh <= 1.0e-8) or np.any((1.0 - xh[:, 0]) - rh <= 1.0e-8):
+            return 1e12
         n2h = -(xh[:, 0] ** 2) + np.sum(xh[:, 1:] ** 2, axis=1)
-        if np.any(n2h >= -1e-12) or np.any(xh[:, 0] <= 0.0) or np.any(xh[:, 0] >= 1.0):
+        if np.any(n2h >= -1e-13):
             return 1e12
         log_jac = 4.0 * (p7_q[1] + np.log(-n2h) - ln2_arr)
         ms = _m_scale(qq)
@@ -757,7 +804,9 @@ def fix_conformal_gauge_and_q_blind(
         [popt[1], 0.0, popt[2], popt[3], popt[4], popt[5], popt[6]],
         dtype=np.float64,
     )
-    return apply_g7(x, p7_opt, reflect=False), q_hat, p7_opt
+    x_final, p7_used = _safe_apply_g7(x, p7_opt, min_tip=1.0e-8)
+    x_final = contract_inside_diamond(x_final, min_tip=1.0e-4)
+    return x_final, q_hat, p7_used
 
 
 def _rho_q_derivs(
@@ -1387,6 +1436,38 @@ class BlindConeObserver:
             "f_scan": best_scan_f,
         }
 
+    def polish_strict_feasible(
+        self,
+        x_flat: np.ndarray,
+        maxiter_primary: int = 1200,
+        tip_weight: float = 50.0,
+    ) -> tuple[np.ndarray, int]:
+        """Project onto strict causal realization (v = 0) via positive micro-margins."""
+        x = x_flat
+        vh = 1
+        for m_eps, mit in (
+            (1.5e-6, maxiter_primary),
+            (1.5e-7, 800),
+            (1.5e-8, 800),
+        ):
+            res = minimize(
+                lambda z, m=m_eps: self.hinge_val_grad(
+                    z, margin=m, tip_weight=tip_weight
+                )[:2],
+                x,
+                jac=True,
+                method="L-BFGS-B",
+                options={"maxiter": mit, "ftol": 0.0, "gtol": 1e-13, "maxcor": 40},
+            )
+            x = res.x
+            _, _, vh = self.hinge_val_grad(x, 0.0, tip_weight)
+            if vh == 0 or vh > 50:
+                break
+        pts = contract_inside_diamond(x.reshape(self.n, 4), min_tip=1.5e-4)
+        x_out = pts.ravel()
+        _, _, vh_out = self.hinge_val_grad(x_out, 0.0, tip_weight)
+        return x_out, int(vh_out)
+
     def refine_and_score(
         self, obs_seed: int, frequencies: np.ndarray = DEFAULT_FREQUENCIES
     ) -> dict:
@@ -1394,13 +1475,12 @@ class BlindConeObserver:
         n = self.n
         c_top = float(np.clip(0.05 * n, 200.0, 600.0))
         best_skel = None
-        vh_hist: list[int] = []
-        for attempt in range(6):
+        for attempt in range(4):
             a_seed = obs_seed + 100_003 * attempt
             v0 = self.blind_volume_init(seed=a_seed)
             rng_j = np.random.default_rng(a_seed + 7919)
             v0 = v0 + rng_j.normal(scale=1e-5, size=v0.shape)
-            v0[:, 0] = np.clip(v0[:, 0], 1e-4, 1.0 - 1.0e-4)
+            v0[:, 0] = np.clip(v0[:, 0], 2.0e-4, 1.0 - 2.0e-4)
             rad = np.minimum(v0[:, 0], 1.0 - v0[:, 0])
             rn = np.linalg.norm(v0[:, 1:], axis=1)
             v0[:, 1:] *= np.where(
@@ -1408,16 +1488,16 @@ class BlindConeObserver:
             )[:, None]
 
             x_try = v0.astype(np.float64).ravel()
-            for beta in (25.0, 100.0, c_top):
+            for beta in (6.0, 25.0, 100.0, c_top):
                 res = minimize(
                     lambda z, b=beta: self.hardtip_val_grad(
-                        z, beta=b, tip_wall=20.0 * b
+                        z, beta=b, tip_wall=max(20.0 * b, 500.0)
                     ),
                     x_try,
                     jac=True,
                     method="L-BFGS-B",
                     options={
-                        "maxiter": 200,
+                        "maxiter": 220,
                         "ftol": 1e-14,
                         "gtol": 1e-9,
                         "maxcor": 40,
@@ -1425,29 +1505,21 @@ class BlindConeObserver:
                 )
                 x_try = res.x
 
-            res_h = minimize(
-                lambda z: self.hinge_val_grad(z, margin=0.0, tip_weight=20.0)[:2],
-                x_try,
-                jac=True,
-                method="L-BFGS-B",
-                options={"maxiter": 1000, "ftol": 0.0, "gtol": 1e-13, "maxcor": 40},
-            )
-            x_try = res_h.x
-            _, _, v_h = self.hinge_val_grad(x_try, 0.0, 20.0)
-            vh_hist.append(int(v_h))
+            x_try, v_h = self.polish_strict_feasible(x_try, maxiter_primary=1200)
             if best_skel is None or v_h < best_skel[0]:
                 best_skel = (v_h, x_try)
             if v_h == 0:
                 break
-            if (
-                len(vh_hist) >= 3
-                and min(vh_hist) > 400
-                and max(vh_hist[-3:]) / max(min(vh_hist[-3:]), 1) < 1.25
-            ):
-                break
 
         v_skel, x = best_skel
         pts_a, q_mle0, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+        if v_skel == 0:
+            _, _, va0 = self.hinge_val_grad(pts_a.ravel(), 0.0, 50.0)
+            if va0 > 0:
+                x_fix, _ = self.polish_strict_feasible(
+                    pts_a.ravel(), maxiter_primary=300
+                )
+                pts_a = x_fix.reshape(n, 4)
         pts_safe = pts_a.copy()
 
         used_qlock = False
@@ -1457,78 +1529,78 @@ class BlindConeObserver:
             p_obs, f_obs = self.get_pf()
             for _pass in range(2):
                 x = pts_a.astype(np.float64).ravel()
-                for lam_pf, mit in ((0.35, 180), (0.03, 180), (0.0, 600)):
-                    if lam_pf > 0.0:
-
-                        def obj_l(z, lp=lam_pf, qf=q_curr):
-                            lh, gh, _ = self.hinge_val_grad(
-                                z, margin=0.0, tip_weight=20.0
-                            )
-                            lpf, gpf, _ = pf_volume_loss_grad_xq(z, qf, p_obs, f_obs)
-                            return lh + lp * lpf, gh + lp * gpf
-
-                        res_l = minimize(
-                            obj_l,
-                            x,
-                            jac=True,
-                            method="L-BFGS-B",
-                            options={
-                                "maxiter": mit,
-                                "ftol": 1e-15,
-                                "gtol": 1e-12,
-                                "maxcor": 40,
-                            },
+                for lam_pf, mit in ((0.35, 180), (0.03, 180)):
+                    def obj_l(z, lp=lam_pf, qf=q_curr):
+                        lh, gh, _ = self.hinge_val_grad(
+                            z, margin=0.0, tip_weight=50.0
                         )
-                    else:
-                        res_l = minimize(
-                            lambda z: self.hinge_val_grad(
-                                z, margin=0.0, tip_weight=20.0
-                            )[:2],
-                            x,
-                            jac=True,
-                            method="L-BFGS-B",
-                            options={
-                                "maxiter": mit,
-                                "ftol": 0.0,
-                                "gtol": 1e-13,
-                                "maxcor": 40,
-                            },
-                        )
+                        lpf, gpf, _ = pf_volume_loss_grad_xq(z, qf, p_obs, f_obs)
+                        return lh + lp * lpf, gh + lp * gpf
+
+                    res_l = minimize(
+                        obj_l,
+                        x,
+                        jac=True,
+                        method="L-BFGS-B",
+                        options={
+                            "maxiter": mit,
+                            "ftol": 1e-15,
+                            "gtol": 1e-12,
+                            "maxcor": 40,
+                        },
+                    )
                     x = res_l.x
-                _, _, v_p = self.hinge_val_grad(x, 0.0, 20.0)
+                x, v_p = self.polish_strict_feasible(x, maxiter_primary=700)
                 if v_p == 0 or v_skel > 0:
-                    pts_a, q_curr, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+                    pts_cand, q_cand, _ = fix_conformal_gauge_and_q_blind(
+                        x.reshape(n, 4)
+                    )
                     if v_p == 0:
-                        pts_safe = pts_a.copy()
+                        _, _, vc = self.hinge_val_grad(pts_cand.ravel(), 0.0, 50.0)
+                        if vc > 0:
+                            xc, vc = self.polish_strict_feasible(
+                                pts_cand.ravel(), maxiter_primary=300
+                            )
+                            pts_cand = xc.reshape(n, 4)
+                        if vc == 0:
+                            pts_a, q_curr = pts_cand, q_cand
+                            pts_safe = pts_a.copy()
+                        else:
+                            pts_a = pts_safe.copy()
+                            break
+                    else:
+                        pts_a, q_curr = pts_cand, q_cand
                 else:
                     pts_a = pts_safe.copy()
                     break
 
         x = pts_a.astype(np.float64).ravel()
         res_m = minimize(
-            lambda z: self.hinge_val_grad(z, margin=0.25 / n, tip_weight=20.0)[:2],
+            lambda z: self.hinge_val_grad(z, margin=0.25 / n, tip_weight=50.0)[:2],
             x,
             jac=True,
             method="L-BFGS-B",
             options={"maxiter": 250, "ftol": 1e-15, "gtol": 1e-12, "maxcor": 40},
         )
         x = res_m.x
-        _, _, viols = self.hinge_val_grad(x, 0.0, 20.0)
+        _, _, viols = self.hinge_val_grad(x, 0.0, 50.0)
         if viols > 0:
-            res_fix = minimize(
-                lambda z: self.hinge_val_grad(z, margin=0.0, tip_weight=20.0)[:2],
-                x,
-                jac=True,
-                method="L-BFGS-B",
-                options={"maxiter": 800, "ftol": 0.0, "gtol": 1e-13, "maxcor": 40},
-            )
-            x = res_fix.x
-            _, _, viols = self.hinge_val_grad(x, 0.0, 20.0)
+            x, viols = self.polish_strict_feasible(x, maxiter_primary=800)
             if viols > 0 and v_skel == 0:
                 x = pts_safe.astype(np.float64).ravel()
-                _, _, viols = self.hinge_val_grad(x, 0.0, 20.0)
+                _, _, viols = self.hinge_val_grad(x, 0.0, 50.0)
 
         pts_blind, q_hat, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+        _, _, viols = self.hinge_val_grad(pts_blind.ravel(), 0.0, 50.0)
+        if viols > 0 and v_skel == 0:
+            xb, viols = self.polish_strict_feasible(
+                pts_blind.ravel(), maxiter_primary=300
+            )
+            pts_blind = xb.reshape(n, 4)
+            if viols > 0:
+                pts_blind = pts_safe.copy()
+                _, _, viols = self.hinge_val_grad(pts_blind.ravel(), 0.0, 50.0)
+
         rm = float(
             np.min(pts_blind[:, 0] - np.linalg.norm(pts_blind[:, 1:], axis=1))
         )

@@ -209,15 +209,7 @@ def measure_brinkmann_valley_one(
         x = res.x
         _, _, viols = obs.hinge_val_grad(x, margin=0.0, tip_weight=20.0)
         if is_last and viols > 0:
-            res2 = minimize(
-                lambda z: obs.hinge_val_grad(z, margin=0.0, tip_weight=20.0)[:2],
-                x,
-                jac=True,
-                method="L-BFGS-B",
-                options={"maxiter": 1500, "ftol": 0.0, "gtol": 1e-14, "maxcor": 50},
-            )
-            x = res2.x
-            _, _, viols = obs.hinge_val_grad(x, margin=0.0, tip_weight=20.0)
+            x, viols = obs.polish_strict_feasible(x, maxiter_primary=1200)
 
     pts_proj = x.reshape(obs.n, 4)
     aligned, _ = align_g7_interior(pts_proj, truth_mink)
