@@ -1,19 +1,28 @@
-# Rapidly oscillating wave detector 논문 투고 준비 기록 (`S3` + post-`R3` 감사)
+# Sub-2 Causal-Cone Gravitational-Wave Spectroscopy 논문 투고 패키지 (`S4d` 확증본)
 
 ## 패키지 생성 방법
 
 ```powershell
 python docs/paper/subspacing_wave/make_figures.py
-python docs/paper/subspacing_wave/build_submission.py outputs/submissions/subspacing-wave-final
+python docs/paper/subspacing_wave/build_submission.py outputs/submissions/subspacing-wave-s4d
 ```
 
-## 최종 점검 완료 내역 (`S1 -> S2 -> S3` + post-`R3`)
+## 전면 개편 및 점검 완료 내역 (`S4d`, `4961db6 -> 6673113 -> 46d5cb5`)
 
-1. `note.tex` 전 절 전면 개정 (3자 독립 검토 Round-2 지적 전항 반영):
-   - 좌표 환산 파장 $\bar\lambda_u = 1/r$·정지계 $\bar\lambda_{\mathrm{rest}} = \sqrt{2}/r$·전주기 $2\pi/r$ 구분(`W1` 정지계 `1.073`, `W2..W4` `0.851->0.511`), $\cosh(2\beta) = \sqrt{1+4q/r^2}$ 물리 체적 보정(`X_weyl_q1_r2`: `31.43`, 정지계 `44.45`), 변형률 $t$ 및 무차원 곡률 $T^2 C_{\mathrm{peak}}$ 병기.
-   - `S1`(`36e551a`, 16/18) $\to$ `S2`(`4192369 -> 022166c`, 20/20, $\rho>4.5$ 클램프) $\to$ **`S3`(`0be0673 -> b1c1f58 -> 05794da`, Neutral $\mathrm{C}^1$ $\tau=3.0$, `28/28` 전수 `CONFIRMED` = 27개 양측 95% CI 게이트 + `G0`)** 및 post-`R3` `whittle_converged` 재감사(`163/163` 수렴, 최대 KKT 기울기 `4.71e-7`, 판정 변화 `0건`)·`Gamma(2,2)` Eq. (11) `b ln` 식 정정 수록.
-   - 오명세 등방성 왜곡 대조군(`M_warp_q4`/`M_warp_q1`, NEC $R_{uu}>2.17$, `0/36`) 외에 비진동 spin-2 전단 바일 대조군(`sheared_background`, `M_shear_q4`, `n=18`, NEC $>7.97$, `2/18` 경계 초과·평균 `Z_max=2.081`) 및 `W_r192` 탐색 전이(`2/4` at $2^{23} \to 2/2$ at $2^{24}$) 수록.
-   - 동일 $(q=1, N=2^{23})$ 크로스오버가 축소 `2048`-pool 단일-start 비공유공분산 Weyl 기준선(`intrinsic_weyl_joint`)과 비교됨을 초록·본문·표·커버레터에 일관 명시.
-   - 3절 `U2` 정규화 갭(`4.45x..223x`), 1+1D tip-fixing $\mathrm{PSL}(2,\mathbb{R})\times\mathrm{PSL}(2,\mathbb{R})$ 생성자 표현, replica 표본 통계 정확치 및 부록 A(`oraclebarrier` 미감사 상태 포함) 정정 완료.
-2. `weyl_note/note.tex` 4건 교정 완료: 초록 `nominal`, 결론부 시험 대상 한정, `T/3` 창 `0.892 (0.887 at T/2)` 및 $Q\approx 15.0$ 이동 대조군 미결 사항 명시, `kambor` 논문 페이지번호(`025008`) 교정.
-3. 초록 단어 수 `150-250` 및 순수 ASCII 계약 (`build_submission.py`) + `Fig1..3.pdf` 재생성·빌드 검증 완료.
+1. **브랜치 동기화 및 동결 무결성 보존**:
+   - `codex/subspacing-order-detector`를 `codex/sub2-cone-confirmatory`(`46d5cb5`)로 순수 fast-forward 동기화 완료.
+   - `S1`–`S3`, `S4`–`S4d`의 모든 동결 매니페스트(`freeze_manifest.json`) 소스 파일 및 해시 일절 미변경(`13/13` `S4d` SHA-256 일치).
+2. **`note.tex` CQG / PRD 자족적 물리 논문 전면 개편**:
+   - **미출판 내부 `.md` 인용 전면 제거**: 기존 7건의 저장소 `.md` 참고문헌을 삭제하고, Rosen 인과 관계(Prop. 2.1), exact conformal Minkowski 차트 및 $\mathrm{Beta}(2,2)$ 부피 공식, 통합 스케일링 $\alpha > \max(1/\gamma, 4/(2+\gamma))$, Schwarzian--Brinkmann 3중 변위 소프트 모드와 Route-C 흡수를 논문 본문 내에 자족적으로 유도(참고문헌 15건 전원 peer-reviewed / arXiv).
+   - **보수적·정직한 수치 기술**:
+     - Brinkmann 곡선 계곡 지수: $\gamma_{\mathrm{val}} = 0.761 \pm 0.020$, 양측 95% CI $[0.719, 0.804]$ ($1.0$ 배제 명시, $1/2$ 바닥 대비 $>13\sigma$, 현 비볼록 `18/18` `120–300` 위반).
+     - `S4d` 202건 확증 결과: `202/202` `viols == 0`, 전 귀무 5개 체제 `0/82` 위양성(`max 3.259`, `M_warp` `0/14`, `M_shear` `0/14`), 심층 sub-discreteness `W16_q4`($0.57\,\ell_{\mathrm{phys}}$) `16/16` 검출·고정(분포 겹침 `0`), $\alpha=1.85$ 양(+) 기울기 `+0.346 ± 0.030` (`W4->W16: +0.453`), Poisson-$N$ `W8p_q4` `16/16` 고정, 약집속 `W16_q1`($0.61\,\ell_{\mathrm{phys}}$) 분리도 `+1.183`($p=1.9\times 10^{-5}$)·고정 `17/22`.
+     - **부록 A 투명 공시**: 사후 재채점 없이 20개 양측 95% CI 게이트 원문 판정(`17/20` PASS, `MIXED_OR_FAIL`, 3개 경계 미달 `G3a/G3b/G7a.tpr` 원인 해부) 및 `S4`–`S4c`(`54M`–`56M`) `G0` 중단·시드 영구 은퇴 기록 수록.
+     - $\alpha = 1.65$($N \le 16{,}384$)의 Route-C 유한-$N$ prefactor 범위 경계 명시.
+3. **고품질 벡터 그림 4종 (`Fig1.pdf`–`Fig4.pdf`) 신규 생성 및 시각 검수**:
+   - `Fig1`: 정지계 전주기 해상도 위상도(`S3` vs `S4d`, $N = 16{,}384$ 기준 $512\times$·$N = 8{,}192$ 기준 $1{,}024\times$ 절감) 및 Brinkmann 곡선 계곡 스케일링(`V_valley_q4`).
+   - `Fig2`: $\alpha = 1.85$ 양(+) 기울기 역전(`G6`) 및 11개 스펙트럼 암 전체 `Z_scan` 분포(`0/82` 귀무 vs `16/16` `W16_q4`).
+   - `Fig3`: 맹검 파수 고정 정밀도(`50/50` at $N \ge 8192$) 및 등각 집속도 복원 오차 $\hat{q}-q$.
+   - `Fig4`: 약집속 $q=1$ 해부(`Z_mle` vs `Z_scan`) 및 5개 귀무·고정/Poisson-$N$ 생존 곡선.
+4. **투고 패키지 빌드 검증**:
+   - 순수 ASCII 단일 파일 계약, 초록 단어 수 `150–250` 계약, `tectonic` PDF 무오류 컴파일, `manuscript_source.zip`, `abstract.txt`, `cover_letter.pdf` 빌드 완료.

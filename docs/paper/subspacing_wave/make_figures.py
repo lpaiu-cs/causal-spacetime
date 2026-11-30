@@ -1,12 +1,15 @@
-"""Generate publication-quality vector figures for docs/paper/subspacing_wave.
+"""Generate publication-quality vector figures Fig1.pdf--Fig4.pdf.
 
-Reads only committed/saved JSON summaries. Sized to 119 mm text width with
-8 pt sans-serif lettering, panel labels a/b, and colorblind-safe shape+stroke encodings.
+Reads strictly from frozen confirmatory JSON archives (S3 baseline and primary S4d
+57M results). Uses 152 mm two-panel vector layouts, >= 7.0 pt typography, panel labels
+a/b, and colorblind-safe Okabe-Ito-derived encodings.
 """
 
 from __future__ import annotations
 
 import json
+import math
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -14,521 +17,792 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from scipy.stats import t as student_t  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OUT = HERE / "data"
 
-S1_RES = ROOT / "docs/prereg/frozen/subspacing_confirmatory/results.json"
-S2_RES = ROOT / "docs/prereg/frozen/subspacing_s2/results.json"
 S3_RES = ROOT / "docs/prereg/frozen/subspacing_s3/results.json"
+S4D_RES = ROOT / "docs/prereg/frozen/subspacing_s4d/results.json"
 
-BLUE, TEAL, AMBER, GRAY = "#1f6feb", "#0f766e", "#d97706", "#78716c"
-INK, AXIS, GRID = "#111827", "#cbd5e1", "#e2e8f0"
+BLUE = "#0072B2"
+TEAL = "#009E73"
+AMBER = "#D55E00"
+GOLD = "#E69F00"
+PURPLE = "#7E57C2"
+SLATE = "#64748B"
+INK = "#111827"
+AXIS = "#94A3B8"
+GRID = "#E2E8F0"
+SHADE = "#F1F5F9"
+
+FIG_W = 5.98  # 152 mm
 
 
-def _style(ax, letter, xlabel, ylabel, xlog=True, ylog=True):
+def _setup_rc() -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+            "axes.edgecolor": AXIS,
+            "axes.linewidth": 0.8,
+            "xtick.color": INK,
+            "ytick.color": INK,
+            "text.color": INK,
+        }
+    )
+
+
+def _style(ax, letter: str, xlabel: str, ylabel: str, xlog=False, ylog=False) -> None:
     if xlog:
         ax.set_xscale("log")
     if ylog:
         ax.set_yscale("log")
     ax.text(
-        -0.12,
-        1.04,
+        -0.11,
+        1.03,
         letter,
         transform=ax.transAxes,
-        fontsize=10,
+        fontsize=11,
         fontweight="bold",
         va="bottom",
+        ha="left",
+        color=INK,
     )
-    ax.set_xlabel(xlabel, fontsize=8, color=INK)
-    ax.set_ylabel(ylabel, fontsize=8, color=INK)
+    ax.set_xlabel(xlabel, fontsize=8.4, color=INK)
+    ax.set_ylabel(ylabel, fontsize=8.4, color=INK)
     ax.grid(True, which="major", color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
-    ax.tick_params(colors=INK, labelsize=8, length=3, width=0.6)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(AXIS)
-        ax.spines[side].set_linewidth(0.8)
+    ax.tick_params(labelsize=7.7, length=3.2, width=0.7)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
 
-def make_fig1():
-    """Fig. 1: Normalized U2 conformal gap scaling and replica phase decoherence."""
-    p = OUT / "u2_and_replica_summary.json"
-    if not p.exists():
-        raise FileNotFoundError(p)
-    d = json.loads(p.read_text(encoding="utf-8"))
-    plt.rcParams.update({"font.family": "sans-serif", "pdf.fonttype": 42})
+def _load_s4d() -> tuple[dict, dict[str, list[dict]]]:
+    s4d = json.loads(S4D_RES.read_text(encoding="utf-8"))
+    by_arm: dict[str, list[dict]] = {}
+    for row in s4d["runs"]:
+        by_arm.setdefault(row["arm"], []).append(row)
+    return s4d, by_arm
+
+
+def _save(fig, name: str, preview_dir: Path | None) -> None:
+    fig.savefig(HERE / f"{name}.pdf")
+    if preview_dir is not None:
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        fig.savefig(preview_dir / f"{name}.png", dpi=220)
+    plt.close(fig)
+
+
+def make_fig1(preview_dir: Path | None = None) -> None:
+    """Fig. 1: Sub-discreteness landscape and Brinkmann curved-valley scaling."""
+    s4d, by_arm = _load_s4d()
+    s3 = json.loads(S3_RES.read_text(encoding="utf-8"))
+    s3_arms = s3["summary"]["arm_summaries"]
+
+    _setup_rc()
     fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(4.685, 2.50), constrained_layout=True
+        1, 2, figsize=(FIG_W, 3.00), constrained_layout=True
     )
 
+    # Panel a: Full rest-frame cycle lambda_rest / l_phys vs N
     _style(
         ax_a,
         "a",
         "sprinkled events $N$",
-        "normalized gap $\\lambda_{\\min}^\\perp / \\lambda_{\\mathrm{med}}$",
+        "full rest-frame cycle $\\lambda_{\\mathrm{rest}} / \\ell_{\\mathrm{phys}}$",
         xlog=True,
         ylog=True,
     )
-    sched_meta = (
-        ("fixed", "fixed $\\eta$", "o", "-"),
-        ("quarter", "$\\eta\\propto N^{-1/4}$", "s", "--"),
-        ("half", "$\\eta\\propto N^{-1/2}$", "^", ":"),
+    n_grid = np.geomspace(1200.0, 2.0e7, 200)
+    v_q4 = 0.7521
+    lphys_grid = (v_q4 / n_grid) ** 0.25
+    lam_43 = (math.sqrt(2.0) * 2.0 * math.pi / (n_grid ** 0.75)) / lphys_grid
+    lam_20 = (math.sqrt(2.0) * 2.0 * math.pi / (n_grid ** 0.5)) / lphys_grid
+    lam_185 = (math.sqrt(2.0) * 2.0 * math.pi / (n_grid ** (1.0 / 1.85))) / lphys_grid
+
+    ax_a.axhspan(0.08, 1.0, color="#EFF6FF", alpha=0.85, zorder=0)
+    ax_a.fill_between(
+        n_grid, 0.08, np.minimum(lam_43, 25.0), color="#FEE2E2", alpha=0.55, zorder=1
     )
-    for dim, d_lbl, col, mfc_flag in (
-        (2, "1+1D (2g)", BLUE, False),
-        (4, "3+1D (7g)", AMBER, True),
-    ):
-        for sched, s_lbl, mk, ls in sched_meta:
-            sub = sorted(
-                [
-                    r
-                    for r in d["spectral"]
-                    if r["dim"] == dim and r["schedule"] == sched
-                ],
-                key=lambda x: x["N"],
-            )
-            ns = np.array([r["N"] for r in sub], dtype=float)
-            gm = np.array([r["gap_over_median"] for r in sub], dtype=float)
-            slope = float(np.polyfit(np.log(ns), np.log(gm), 1)[0])
-            ax_a.plot(
-                ns,
-                gm,
-                marker=mk,
-                linestyle=ls,
-                color=col,
-                markerfacecolor="white" if mfc_flag else col,
-                linewidth=1.25,
-                markersize=3.8,
-                label=f"{d_lbl}, {s_lbl} ({slope:+.2f})",
-            )
-    ax_a.minorticks_off()
-    ax_a.set_xticks([128, 256, 512, 1024])
-    ax_a.set_xticklabels(["128", "256", "512", "1024"], fontsize=7.2)
-    ax_a.set_ylim(5e-5, 1.35)
-    ax_a.legend(
-        fontsize=4.6,
-        frameon=False,
-        loc="upper left",
-        ncol=2,
-        columnspacing=0.5,
-        handletextpad=0.3,
+    ax_a.axhline(1.0, color=BLUE, linestyle="--", linewidth=0.95, zorder=2)
+    ax_a.plot(n_grid, lam_43, color=AMBER, linestyle=":", linewidth=1.1, zorder=2)
+    ax_a.plot(n_grid, lam_20, color=SLATE, linestyle="-.", linewidth=1.0, zorder=2)
+    ax_a.plot(
+        n_grid, lam_185, color=BLUE, linestyle="-", linewidth=1.0, alpha=0.7, zorder=2
     )
 
+    s3_meta = [
+        ("W1", 64.0, 2**22),
+        ("W2", 96.0, 2**23),
+        ("W3", 128.0, 2**23),
+        ("W4", 160.0, 2**23),
+    ]
+    s3_ns, s3_lams = [], []
+    for key, rv, nv in s3_meta:
+        if key in s3_arms:
+            s3_ns.append(nv)
+            l_p = (v_q4 / nv) ** 0.25
+            s3_lams.append((math.sqrt(2.0) * 2.0 * math.pi / rv) / l_p)
+    ax_a.plot(
+        s3_ns,
+        s3_lams,
+        marker="s",
+        linestyle="none",
+        color=SLATE,
+        markerfacecolor="white",
+        markersize=5.2,
+        markeredgewidth=1.2,
+        label="S3 triangulation ($q{=}4$)",
+        zorder=4,
+    )
+
+    s4_ns, s4_lams = [], []
+    for arm in ("W2_q4", "W4_q4", "W8_q4", "W16_q4"):
+        rows = by_arm[arm]
+        s4_ns.append(rows[0]["n"])
+        s4_lams.append(float(np.mean([r["lam_rest_full_over_lphys"] for r in rows])))
+    ax_a.plot(
+        s4_ns,
+        s4_lams,
+        marker="o",
+        linestyle="none",
+        color=BLUE,
+        markersize=5.4,
+        label="S4d cone ($q{=}4, \\alpha{=}1.85$)",
+        zorder=5,
+    )
+    w16q1 = by_arm["W16_q1"]
+    ax_a.plot(
+        [w16q1[0]["n"]],
+        [float(np.mean([r["lam_rest_full_over_lphys"] for r in w16q1]))],
+        marker="^",
+        linestyle="none",
+        color=TEAL,
+        markersize=6.0,
+        label="S4d cone ($q{=}1, 0.61\\,\\ell_{\\mathrm{phys}}$)",
+        zorder=5,
+    )
+
+    ax_a.annotate(
+        "$512\\times$ fewer events\n($0.57\\,\\ell_{\\mathrm{phys}}$)",
+        xy=(16384, 0.568),
+        xytext=(6.0e4, 0.30),
+        fontsize=6.7,
+        color=BLUE,
+        fontweight="bold",
+        arrowprops={"arrowstyle": "->", "color": BLUE, "lw": 0.9},
+    )
+    ax_a.text(
+        1.7e5,
+        1.13,
+        "$\\lambda_{\\mathrm{rest}} = \\ell_{\\mathrm{phys}}$",
+        fontsize=6.9,
+        color=BLUE,
+    )
+    ax_a.text(
+        3.0e5,
+        2.15,
+        "S3 ($3.21\u20136.74\\,\\ell_{\\mathrm{phys}}$)",
+        fontsize=6.5,
+        color=SLATE,
+    )
+    ax_a.text(1.6e3, 0.13, "$\\alpha < 4/3$ forbidden", fontsize=6.5, color=AMBER)
+    ax_a.text(3.2e4, 1.55, "$\\alpha=2$", fontsize=6.7, color=SLATE, rotation=-20)
+
+    ax_a.set_xlim(1.3e3, 1.8e7)
+    ax_a.set_ylim(0.11, 20.0)
+    ax_a.legend(fontsize=6.3, frameon=False, loc="upper left")
+
+    # Panel b: Brinkmann curved-valley scaling (V_valley_q4, G8)
     _style(
         ax_b,
         "b",
-        "exponent $\\alpha = \\log N / \\log r$",
-        "phase coherence $|\\langle e^{i(\\hat{u}-u)/\\bar\\lambda_u}\\rangle|$",
-        xlog=False,
-        ylog=False,
+        "sprinkled events $N$ ($q=4$ background)",
+        "interior $u$-residual RMS ($G_7$-aligned)",
+        xlog=True,
+        ylog=True,
     )
-    rep20 = sorted(
-        [r for r in d["replica_aggregates"] if r["N"] == 2**20],
-        key=lambda x: x["alpha"],
-    )
-    alphas = [r["alpha"] for r in rep20]
-    cohs = [r["phase_coherence_abs"] for r in rep20]
-    jitters = [r["u_error_rms_over_lambda"] for r in rep20]
-    ax_b.plot(
-        alphas,
-        cohs,
-        marker="o",
-        color=TEAL,
-        linewidth=1.5,
-        label="known-$q$ explor.",
-    )
-    for al, ch, jit in zip(alphas, cohs, jitters, strict=True):
-        if abs(al - 2.0) < 0.05:
-            xytext, va = (8, 5), "bottom"
-        elif abs(al - 2.22) < 0.05:
-            xytext, va = (10, -9), "top"
-        else:
-            xytext, va = (0, 5), "bottom"
-        ax_b.annotate(
-            f"{jit:.1f}",
-            (al, ch),
-            textcoords="offset points",
-            xytext=xytext,
-            ha="center",
-            va=va,
-            fontsize=6.5,
-            color=GRAY,
+    vruns = by_arm["V_valley_q4"]
+    ns_v = np.array([r["n"] for r in vruns], dtype=float)
+    us_v = np.array([r["u_rms"] for r in vruns], dtype=float)
+    locs_v = np.array([r["local_rms"] for r in vruns], dtype=float)
+
+    rng_jit = np.random.default_rng(0)
+    jx = np.exp(rng_jit.uniform(-0.04, 0.04, size=len(ns_v)))
+    ax_b.scatter(ns_v * jx, us_v, s=16, color=AMBER, alpha=0.45, zorder=3)
+    ax_b.scatter(ns_v * jx, locs_v, s=14, marker="s", color=TEAL, alpha=0.45, zorder=3)
+
+    u_means = []
+    n_vals = [2048, 4096, 8192]
+    for nv in n_vals:
+        sub_u = us_v[ns_v == nv]
+        sub_l = locs_v[ns_v == nv]
+        t_c = float(student_t.ppf(0.975, df=len(sub_u) - 1))
+        um = float(sub_u.mean())
+        use = float(sub_u.std(ddof=1) / math.sqrt(len(sub_u)))
+        lm = float(sub_l.mean())
+        lse = float(sub_l.std(ddof=1) / math.sqrt(len(sub_l)))
+        u_means.append(um)
+        ax_b.errorbar(
+            [nv],
+            [um],
+            yerr=[[t_c * use], [t_c * use]],
+            fmt="o",
+            color=AMBER,
+            markersize=5.0,
+            capsize=2.5,
+            linewidth=1.3,
+            zorder=5,
+            label="Brinkmann valley $u_{\\mathrm{rms}}$" if nv == 2048 else None,
         )
-    ax_b.axvline(2.0, color=GRAY, linestyle=":", linewidth=0.9)
-    ax_b.set_ylim(-0.05, 0.98)
-    ax_b.set_xlim(1.9, 3.5)
-    ax_b.text(2.04, 0.85, "$\\alpha=2$", fontsize=7.2, color=GRAY)
+        ax_b.errorbar(
+            [nv],
+            [lm],
+            yerr=[[t_c * lse], [t_c * lse]],
+            fmt="s",
+            color=TEAL,
+            markersize=4.5,
+            capsize=2.5,
+            linewidth=1.2,
+            zorder=5,
+            label="local cell residual" if nv == 2048 else None,
+        )
 
-    fig.savefig(HERE / "Fig1.pdf")
-    plt.close(fig)
-
-
-def make_fig2():
-    """Fig. 2: Continuum Weyl rolloff and matched finite-N crossover."""
-    p = OUT / "exploratory_step3_crossover.json"
-    if not p.exists():
-        raise FileNotFoundError(p)
-    if not S3_RES.exists():
-        raise FileNotFoundError(S3_RES)
-    d = json.loads(p.read_text(encoding="utf-8"))
-    s3 = json.loads(S3_RES.read_text(encoding="utf-8"))
-    cont = d["continuum"]
-    fin = d["finite"]
-    arms = s3["summary"]["arm_summaries"]
-
-    plt.rcParams.update({"font.family": "sans-serif", "pdf.fonttype": 42})
-    fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(4.685, 2.75), constrained_layout=True
+    n_line = np.geomspace(1750.0, 9800.0, 100)
+    g8 = s4d["summary"]["gates"]["G8"]["gamma_valley"]
+    c_u = float(np.polyfit(np.log(ns_v), np.log(us_v), 1)[1])
+    ax_b.plot(
+        n_line,
+        np.exp(c_u) * (n_line ** (-g8["slope"])),
+        color=AMBER,
+        linewidth=1.3,
+        label=(
+            f"OLS $\\gamma_{{\\mathrm{{val}}}}={g8['slope']:.3f}"
+            f"\\,[{g8['ci95_lo']:.2f},{g8['ci95_hi']:.2f}]$"
+        ),
+        zorder=4,
+    )
+    ax_b.plot(
+        n_line,
+        u_means[0] * (n_line / 2048.0) ** (-0.5),
+        color=SLATE,
+        linestyle="--",
+        linewidth=1.0,
+        label="$\\propto N^{-1/2}$ (triangulation floor)",
+        zorder=2,
+    )
+    sl_loc = -float(np.polyfit(np.log(ns_v), np.log(locs_v), 1)[0])
+    c_loc = float(np.polyfit(np.log(ns_v), np.log(locs_v), 1)[1])
+    ax_b.plot(
+        n_line,
+        np.exp(c_loc) * (n_line ** (-sl_loc)),
+        color=TEAL,
+        linestyle=":",
+        linewidth=1.1,
+        label=f"local fit $\\propto N^{{-{sl_loc:.2f}}}$",
+        zorder=4,
     )
 
+    ax_b.text(
+        0.04,
+        0.05,
+        "18/18 exact $v_{\\mathrm{proj}}=0$\n18/18 chord viols: 120\u2013300",
+        transform=ax_b.transAxes,
+        fontsize=6.5,
+        color=INK,
+        bbox={
+            "boxstyle": "round,pad=0.28",
+            "facecolor": SHADE,
+            "edgecolor": AXIS,
+            "lw": 0.6,
+        },
+    )
+    ax_b.set_xticks(n_vals)
+    ax_b.set_xticklabels(["2048", "4096", "8192"], fontsize=7.8)
+    ax_b.minorticks_off()
+    ax_b.set_xlim(1700, 10200)
+    ax_b.set_ylim(5.2e-4, 9.5e-2)
+    ax_b.legend(fontsize=6.0, frameon=False, loc="upper right")
+
+    _save(fig, "Fig1", preview_dir)
+
+
+def make_fig2(preview_dir: Path | None = None) -> None:
+    """Fig. 2: Positive sub-2 scaling (G6) and 11-arm confirmatory Z_scan summary."""
+    s4d, by_arm = _load_s4d()
+    arms = s4d["summary"]["arm_summaries"]
+    g6 = s4d["summary"]["gates"]["G6"]
+
+    _setup_rc()
+    fig, (ax_a, ax_b) = plt.subplots(
+        1,
+        2,
+        figsize=(FIG_W, 3.20),
+        gridspec_kw={"width_ratios": [1.0, 1.18]},
+        constrained_layout=True,
+    )
+
+    # Panel a: Positive scaling along alpha = 1.85 (q=4)
     _style(
         ax_a,
         "a",
-        "reduced wavenumber $r = 1/\\bar\\lambda_u$ ($T=\\sqrt{2}$)",
-        "Weyl ratio $\\sqrt{\\widehat E^2}/(\\sqrt{2}C_{\\mathrm{peak}})$",
+        "sprinkled events $N$ ($\\alpha=1.85$, $q=4$)",
+        "blind spectral peak $Z_{\\mathrm{scan}}$",
         xlog=True,
-        ylog=False,
+        ylog=True,
     )
-    for label, cond, marker, mfc, color in (
-        (
-            "$q=0.01$ fixed energy",
-            [
-                x
-                for x in cont["fixed_q"]
-                if x["q"] == 0.01 and x["mode"] == "circular_wave"
-            ],
-            "o",
-            BLUE,
-            BLUE,
-        ),
-        (
-            "$q=0.25$ fixed energy",
-            [
-                x
-                for x in cont["fixed_q"]
-                if x["q"] == 0.25 and x["mode"] == "circular_wave"
-            ],
-            "s",
-            "white",
-            AMBER,
-        ),
-        ("$C_0=0.5$ fixed crest", cont["fixed_crest_c0"], "^", TEAL, TEAL),
-    ):
-        ax_a.plot(
-            [x["r"] for x in cond],
-            [x["electric_ratio"] for x in cond],
-            marker=marker,
-            color=color,
-            markerfacecolor=mfc,
-            linewidth=1.3,
-            markersize=3.8,
-            label=label,
+    rng = np.random.default_rng(1)
+    lad_arms = [("W2_q4", 2048), ("W4_q4", 4096), ("W8_q4", 8192), ("W16_q4", 16384)]
+    ns_all, zs_all = [], []
+    for arm, nv in lad_arms:
+        zs = np.array([r["z_scan"] for r in by_arm[arm]], dtype=float)
+        ns_all.extend([nv] * len(zs))
+        zs_all.extend(zs.tolist())
+        jx = np.exp(rng.uniform(-0.045, 0.045, size=len(zs)))
+        ax_a.scatter(nv * jx, zs, s=14, color=BLUE, alpha=0.28, zorder=3)
+        ai = arms[arm]["z_scan"]
+        ax_a.errorbar(
+            [nv],
+            [ai["mean"]],
+            yerr=[[ai["mean"] - ai["ci95_lo"]], [ai["ci95_hi"] - ai["mean"]]],
+            fmt="o",
+            color=BLUE,
+            markersize=5.2,
+            capsize=2.6,
+            linewidth=1.35,
+            zorder=5,
+            label="wave ($q{=}4$, fixed-$N$)" if arm == "W2_q4" else None,
         )
-    ax_a.axvspan(16.0, 48.0, color="#f1f5f9", zorder=0)
-    ax_a.axhline(1.0, color=GRAY, linestyle="--", linewidth=0.75)
-    ax_a.set_ylim(-0.05, 1.12)
-    ax_a.legend(fontsize=6.2, frameon=False, loc="lower left")
 
-    _style(
-        ax_b,
-        "b",
-        "reduced wavenumber $r = 1/\\bar\\lambda_u$",
-        "reduced Weyl ratio (5th-deg.)",
-        xlog=True,
-        ylog=False,
+    ai_p = arms["W8p_q4"]["z_scan"]
+    ax_a.errorbar(
+        [8192 * 1.10],
+        [ai_p["mean"]],
+        yerr=[[ai_p["mean"] - ai_p["ci95_lo"]], [ai_p["ci95_hi"] - ai_p["mean"]]],
+        fmt="D",
+        color=PURPLE,
+        markersize=4.8,
+        capsize=2.4,
+        linewidth=1.2,
+        zorder=5,
+        label="wave Poisson-$N$ ($\\phi$ rand.)",
     )
-    ax_b.axvspan(16.0, 48.0, color="#f1f5f9", zorder=0)
 
-    w_fin = sorted(
-        [x for x in fin["weyl_finite"] if x["mode"] == "circular_wave"],
-        key=lambda x: x["r"],
+    for arm, nv, mk, lbl in (
+        ("N8_q4", 8192 * 0.91, "s", "null ($q{=}4$ bg / warp / shear)"),
+        ("N16_q4", 16384 * 0.93, "s", None),
+        ("M_warp_q4", 8192 * 1.00, "^", None),
+        ("M_shear_q4", 8192 * 1.08, "v", None),
+    ):
+        ai = arms[arm]["z_scan"]
+        ax_a.errorbar(
+            [nv],
+            [ai["mean"]],
+            yerr=[[ai["mean"] - ai["ci95_lo"]], [ai["ci95_hi"] - ai["mean"]]],
+            fmt=mk,
+            color=TEAL,
+            markerfacecolor="white",
+            markersize=4.5,
+            capsize=2.0,
+            linewidth=1.0,
+            zorder=4,
+            label=lbl,
+        )
+
+    n_line = np.geomspace(1800.0, 19000.0, 100)
+    c_fit = float(np.polyfit(np.log(ns_all), np.log(zs_all), 1)[1])
+    ax_a.plot(
+        n_line,
+        np.exp(c_fit) * (n_line ** g6["slope"]),
+        color=BLUE,
+        linewidth=1.35,
+        label=(
+            f"OLS $s={g6['slope']:+.3f}"
+            f"\\,[{g6['ci95_lo']:+.2f},{g6['ci95_hi']:+.2f}]$"
+        ),
+        zorder=4,
     )
-    ax_b.plot(
-        [x["r"] for x in w_fin],
-        [x["electric_ratio"] for x in w_fin],
-        marker="s",
-        markerfacecolor="white",
+    ax_a.plot(
+        n_line[n_line >= 3800],
+        3.10 * (n_line[n_line >= 3800] / 4096.0) ** 0.419,
         color=AMBER,
         linestyle="--",
         linewidth=1.0,
-        markersize=3.2,
-        label="Weyl ($q{=}0.25,2^{21}$)",
+        label="theory $+0.419$ ($3/2 - 2/\\alpha$)",
+        zorder=3,
     )
-    # Matched S3 q=1, 2^23 Weyl arm + S3 q=0.25, 2^21 benchmark
-    matched_r = [2.0, 32.0]
-    matched_vals = [
-        arms["X_weyl_q1_r2"]["electric_ratio"],
-        arms["X_weyl_q1_r32"]["electric_ratio"],
-    ]
-    ax_b.plot(
-        matched_r,
-        [v["mean"] for v in matched_vals],
-        color=AMBER,
-        linewidth=1.3,
-        zorder=4,
-    )
-    for r_w, er, mk, mfc, lbl in (
-        (2.0, matched_vals[0], "D", AMBER, "S3 Weyl ($q{=}1,2^{23}$)"),
-        (32.0, matched_vals[1], "D", AMBER, None),
-        (
-            4.0,
-            arms["X_weyl_q025_r4"]["electric_ratio"],
-            "D",
-            "white",
-            "S3 Weyl ($q{=}0.25$)",
-        ),
-        (32.0, arms["X_weyl_q025_r32"]["electric_ratio"], "D", "white", None),
-    ):
-        yerr = [[er["mean"] - er["ci95_lo"]], [er["ci95_hi"] - er["mean"]]]
-        ax_b.errorbar(
-            [r_w],
-            [er["mean"]],
-            yerr=yerr,
-            fmt=mk,
-            color=AMBER,
-            markerfacecolor=mfc,
-            markersize=4.0,
-            capsize=2.0,
-            linewidth=1.15,
-            label=lbl,
-            zorder=5,
-        )
-    ax_b.set_ylim(-0.08, 1.50)
-    ax_b.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax_b.yaxis.label.set_color(AMBER)
-    ax_b.tick_params(axis="y", colors=AMBER, labelsize=7.5)
+    ax_a.axhline(3.75, color=SLATE, linestyle=":", linewidth=1.0, zorder=2)
+    ax_a.text(1820, 3.88, "$Z_{\\mathrm{th}}=3.75$", fontsize=6.7, color=SLATE)
+    ax_a.set_xticks([2048, 4096, 8192, 16384])
+    ax_a.set_xticklabels(["2048", "4096", "8192", "16384"], fontsize=7.6)
+    ax_a.set_yticks([2.0, 3.0, 4.0, 5.0, 6.0, 8.0])
+    ax_a.set_yticklabels(["2", "3", "4", "5", "6", "8"], fontsize=7.6)
+    ax_a.minorticks_off()
+    ax_a.set_xlim(1700, 20500)
+    ax_a.set_ylim(1.85, 9.2)
+    ax_a.legend(fontsize=6.0, frameon=False, loc="upper left")
 
-    ax_r = ax_b.twinx()
-    ax_r.set_ylabel("spectral peak $Z_{\\max}$", fontsize=8, color=TEAL)
-    ax_r.spines["top"].set_visible(False)
-    ax_r.spines["left"].set_visible(False)
-    ax_r.spines["bottom"].set_visible(False)
-    ax_r.spines["right"].set_color(TEAL)
-    ax_r.spines["right"].set_linewidth(0.8)
-    ax_r.tick_params(axis="y", colors=TEAL, labelsize=7.5, length=3, width=0.6)
-
-    for q_val, col_sc, ls_sc, lbl_sc in (
-        (0.25, "#94a3b8", ":", "scout ($q{=}0.25$)"),
-        (1.0, "#64748b", "--", "scout ($q{=}1$)"),
-    ):
-        sub_sc = sorted(
-            [
-                x
-                for x in fin["subspacing_finite"]
-                if x["q"] == q_val and x["mode"] == "circular_wave"
-            ],
-            key=lambda x: x["r"],
-        )
-        ax_r.plot(
-            [x["r"] for x in sub_sc],
-            [x["wide_peak_z"] for x in sub_sc],
-            marker="o",
-            markerfacecolor="white",
-            color=col_sc,
-            linestyle=ls_sc,
-            linewidth=0.95,
-            markersize=2.8,
-            label=lbl_sc,
-        )
-    for r_s, arm_s, marker, col, lbl in (
-        (32.0, "X_sub_q1_r32", "o", BLUE, "S3 spec. ($q{=}1,2^{23}$)"),
-        (48.0, "X_sub_q1_r48", "o", BLUE, None),
-        (64.0, "W1", "^", TEAL, "S3 spec. ($q{=}4$)"),
-        (96.0, "W2", "^", TEAL, None),
-        (128.0, "W3", "^", TEAL, None),
-        (160.0, "W4", "^", TEAL, None),
-    ):
-        zm = arms[arm_s]["z_max"]
-        yerr = [[zm["mean"] - zm["ci95_lo"]], [zm["ci95_hi"] - zm["mean"]]]
-        ax_r.errorbar(
-            [r_s],
-            [zm["mean"]],
-            yerr=yerr,
-            fmt=marker,
-            color=col,
-            markersize=4.2,
-            capsize=2.0,
-            linewidth=1.25,
-            label=lbl,
-            zorder=5,
-        )
-    ax_r.axhline(2.50, color=BLUE, linestyle="--", linewidth=0.75)
-    ax_r.text(1.12, 2.65, "$Z_{\\mathrm{th}}=2.50$", fontsize=6.2, color=BLUE)
-    ax_r.set_ylim(1.2, 9.6)
-    ax_r.set_yticks([2.0, 4.0, 6.0, 8.0])
-
-    h1, l1 = ax_b.get_legend_handles_labels()
-    h2, l2 = ax_r.get_legend_handles_labels()
-    ax_r.legend(
-        h1 + h2,
-        l1 + l2,
-        fontsize=4.8,
-        frameon=False,
-        loc="upper right",
-        ncol=2,
-        columnspacing=0.45,
-        handletextpad=0.3,
-    )
-
-    fig.savefig(HERE / "Fig2.pdf")
-    plt.close(fig)
-
-
-def make_fig3():
-    """Fig. 3: Sequential S1->S2->S3 Z_max evolution and S3 focusing accuracy."""
-    for p in (S1_RES, S2_RES, S3_RES):
-        if not p.exists():
-            raise FileNotFoundError(f"Missing {p}")
-    a1 = json.loads(S1_RES.read_text(encoding="utf-8"))["summary"]["arm_summaries"]
-    a2 = json.loads(S2_RES.read_text(encoding="utf-8"))["summary"]["arm_summaries"]
-    a3 = json.loads(S3_RES.read_text(encoding="utf-8"))["summary"]["arm_summaries"]
-
-    plt.rcParams.update({"font.family": "sans-serif", "pdf.fonttype": 42})
-    fig, (ax_a, ax_b) = plt.subplots(
-        1, 2, figsize=(4.685, 3.05), constrained_layout=True
-    )
-
-    _style(
-        ax_a,
-        "a",
-        "",
-        "whitened peak $Z_{\\max}$ (mean $\\pm$ 95% CI)",
-        xlog=False,
-        ylog=False,
-    )
-    # (short_lbl, s1_key, s2_key, s3_key, is_null)
-    arm_rows = [
-        ("N22", "N22", "N22", "N22", True),
-        ("N23", "N23", "N23", "N23", True),
-        ("Nq1", "X_null_q1", "X_null_q1", "X_null_q1_23", True),
-        ("Mw4", None, None, "M_warp_q4", True),
-        ("Mw1", None, None, "M_warp_q1", True),
-        ("X1,32", "X_sub_q1_r32", None, "X_sub_q1_r32", False),
-        ("X1,48", None, "X_sub_q1_r48", "X_sub_q1_r48", False),
-        ("W1", "W1", "W1", "W1", False),
-        ("W1p", "W1p", "W1p", "W1p", False),
-        ("W2", "W2", "W2", "W2", False),
-        ("W3", "W3", "W3", "W3", False),
-        ("W4", None, None, "W4", False),
-    ]
-    xs = np.arange(len(arm_rows))
-    for i, (_, k1, k2, k3, is_null) in enumerate(arm_rows):
-        if k1 and k1 in a1:
-            z1 = a1[k1]["z_max"]
-            ax_a.errorbar(
-                [i - 0.22],
-                [z1["mean"]],
-                yerr=[[z1["mean"] - z1["ci95_lo"]], [z1["ci95_hi"] - z1["mean"]]],
-                fmt="s",
-                color=GRAY,
-                markerfacecolor="white",
-                markersize=3.2,
-                capsize=1.4,
-                linewidth=0.85,
-                label="S1 ($1+c_1/\\omega^2$)" if i == 0 else None,
-            )
-        if k2 and k2 in a2:
-            z2 = a2[k2]["z_max"]
-            ax_a.errorbar(
-                [i],
-                [z2["mean"]],
-                yerr=[[z2["mean"] - z2["ci95_lo"]], [z2["ci95_hi"] - z2["mean"]]],
-                fmt="^",
-                color=AMBER,
-                markerfacecolor="white",
-                markersize=3.3,
-                capsize=1.4,
-                linewidth=0.85,
-                label="S2 (cusp $\\rho>4.5$)" if i == 0 else None,
-            )
-        z3 = a3[k3]["z_max"]
-        col3 = TEAL if is_null else BLUE
-        mk3 = "D" if is_null else "o"
-        lbl3 = (
-            "S3 null (Neutral $\\mathrm{C}^1$)"
-            if k3 == "N22"
-            else ("S3 wave (Neutral $\\mathrm{C}^1$)" if k3 == "W1" else None)
-        )
-        ax_a.errorbar(
-            [i + 0.22],
-            [z3["mean"]],
-            yerr=[[z3["mean"] - z3["ci95_lo"]], [z3["ci95_hi"] - z3["mean"]]],
-            fmt=mk3,
-            color=col3,
-            markersize=3.6,
-            capsize=1.5,
-            linewidth=1.1,
-            label=lbl3,
-        )
-    ax_a.axhline(2.50, color=BLUE, linestyle="--", linewidth=0.75)
-    ax_a.axhline(3.30, color=GRAY, linestyle=":", linewidth=0.75)
-    ax_a.set_xticks(xs)
-    ax_a.set_xticklabels(
-        [lbl for lbl, *_ in arm_rows], fontsize=6.2, rotation=40, ha="right"
-    )
-    ax_a.set_ylim(1.3, 9.5)
-    ax_a.legend(fontsize=5.3, frameon=False, loc="upper left")
-
-    # Panel b: S3 blind focusing error |q_hat - q| on unwarped arms
+    # Panel b: Full 11-arm Z_scan empirical distributions (184 held-out spectral runs)
     _style(
         ax_b,
         "b",
-        "S3 blind focusing error $|\\hat{q} - q|$",
+        "blind spectral peak $Z_{\\mathrm{scan}}$",
         "",
         xlog=False,
         ylog=False,
     )
-    b_arms = [row for row in arm_rows if row[0] not in ("Mw4", "Mw1")]
-    ys = np.arange(len(b_arms))[::-1]
-    for y_pos, (_short_lbl, _, _, k3, is_null) in zip(ys, b_arms, strict=True):
-        info = a3[k3]
-        qe = info["q_abs_err"]
-        col = TEAL if is_null else BLUE
-        mk = "D" if is_null else "o"
+    arm_order = [
+        ("N8_q4", "N8 ($q{=}4$)", True),
+        ("N16_q4", "N16 ($q{=}4$)", True),
+        ("M_warp_q4", "Warp ($q{=}4$)", True),
+        ("M_shear_q4", "Shear ($q{=}4$)", True),
+        ("N16_q1", "N16 ($q{=}1$)", True),
+        ("W2_q4", "W2 ($1.04\\,\\ell$)", False),
+        ("W4_q4", "W4 ($0.85\\,\\ell$)", False),
+        ("W8_q4", "W8 ($0.70\\,\\ell$)", False),
+        ("W8p_q4", "W8p (Pois.)", False),
+        ("W16_q4", "W16 ($0.57\\,\\ell$)", False),
+        ("W16_q1", "W16 ($q{=}1, 0.61\\,\\ell$)", False),
+    ]
+    ys = np.arange(len(arm_order))[::-1]
+    ax_b.axvspan(1.8, 3.259, color="#ECFDF5", alpha=0.85, zorder=0)
+    ax_b.axvline(3.259, color=TEAL, linestyle=":", linewidth=0.85, zorder=1)
+    ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=1.0, zorder=2)
+    ax_b.axhline(5.5, color=AXIS, linestyle="-", linewidth=0.6, zorder=1)
+
+    for y_pos, (key, _lbl, is_null) in zip(ys, arm_order, strict=True):
+        zs = np.array([r["z_scan"] for r in by_arm[key]], dtype=float)
+        jy = rng.uniform(-0.18, 0.18, size=len(zs))
+        col = TEAL if is_null else (PURPLE if key == "W16_q1" else BLUE)
+        ax_b.scatter(zs, y_pos + jy, s=11, color=col, alpha=0.35, zorder=3)
+        ai = arms[key]["z_scan"]
         ax_b.errorbar(
-            [qe["mean"]],
+            [ai["mean"]],
             [y_pos],
-            xerr=[[qe["mean"] - qe["ci95_lo"]], [qe["ci95_hi"] - qe["mean"]]],
-            fmt=mk,
+            xerr=[[ai["mean"] - ai["ci95_lo"]], [ai["ci95_hi"] - ai["mean"]]],
+            fmt="D" if is_null else "o",
             color=col,
-            markersize=3.6,
-            capsize=1.6,
-            linewidth=1.1,
+            markersize=4.3,
+            capsize=2.0,
+            linewidth=1.2,
+            zorder=5,
         )
-        n_arm = info["n"]
-        det_k = info["detected_k"]
-        lock_k = info["freq_locked_k"]
-        ex_k = info["exact_locked_k"]
-        tag = (
-            f"FP {det_k}/{n_arm}"
-            if is_null
-            else f"{det_k}/{n_arm}, L{lock_k} (ex {ex_k})"
-        )
-        ax_b.text(0.029, y_pos, tag, va="center", ha="left", fontsize=5.6, color=INK)
-    ax_b.axvline(0.025, color=GRAY, linestyle=":", linewidth=0.7)
-    ax_b.axvline(0.035, color=GRAY, linestyle="--", linewidth=0.7)
-    ax_b.set_yticks(ys)
-    ax_b.set_yticklabels([lbl for lbl, *_ in b_arms], fontsize=6.4)
-    ax_b.set_xlim(0.0, 0.068)
-    ax_b.set_ylim(-1.45, len(b_arms) - 0.3)
+        det_k = arms[key]["detected_k"]
+        n_a = arms[key]["n"]
+        lk_k = arms[key]["freq_locked_k"]
+        tag = f"FP {det_k}/{n_a}" if is_null else f"{det_k}/{n_a} (L{lk_k})"
+        ax_b.text(7.35, y_pos, tag, va="center", ha="left", fontsize=6.4, color=INK)
+
     ax_b.text(
-        0.001,
-        -1.08,
-        "Mw4, Mw1: FP 0/18 ($\\hat q{-}q=+0.43,+0.55$); shear$\\dagger$: FP 2/18",
-        fontsize=4.9,
-        color=TEAL,
-        va="center",
+        3.18, 10.95, "max null 3.26", ha="right", va="bottom", fontsize=6.1, color=TEAL
+    )
+    ax_b.text(
+        3.83,
+        10.95,
+        "$Z_{\\mathrm{th}}{=}3.75$",
+        ha="left",
+        va="bottom",
+        fontsize=6.3,
+        color=AMBER,
+    )
+    ax_b.set_yticks(ys)
+    ax_b.set_yticklabels([lbl for _, lbl, _ in arm_order], fontsize=6.9)
+    ax_b.set_xlim(1.85, 9.05)
+    ax_b.set_ylim(-0.65, 11.75)
+
+    _save(fig, "Fig2", preview_dir)
+
+
+def make_fig3(preview_dir: Path | None = None) -> None:
+    """Fig. 3: Blind wavenumber lock precision and conformal focusing recovery."""
+    s4d, by_arm = _load_s4d()
+    arms = s4d["summary"]["arm_summaries"]
+
+    _setup_rc()
+    fig, (ax_a, ax_b) = plt.subplots(
+        1, 2, figsize=(FIG_W, 3.10), constrained_layout=True
     )
 
-    fig.savefig(HERE / "Fig3.pdf")
-    plt.close(fig)
+    # Panel a: Frequency error f_scan - r across wave arms
+    _style(
+        ax_a,
+        "a",
+        "wave arm ($\\alpha = 1.85$)",
+        "blind wavenumber offset $\\hat{\\omega}_{\\mathrm{scan}} - r$",
+        xlog=False,
+        ylog=False,
+    )
+    w_arms = [
+        ("W4_q4", "W4\n($4\\mathrm{k}$)"),
+        ("W8_q4", "W8\n($8\\mathrm{k}$)"),
+        ("W8p_q4", "W8p\n(Pois.)"),
+        ("W16_q4", "W16\n($16\\mathrm{k}$)"),
+        ("W16_q1", "W16\n($q{=}1$)"),
+    ]
+    ax_a.axhspan(-4.0, 4.0, color="#EFF6FF", alpha=0.95, zorder=0)
+    ax_a.axhline(0.0, color=BLUE, linestyle="-", linewidth=0.7, alpha=0.6, zorder=1)
+    ax_a.axhline(4.0, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
+    ax_a.axhline(-4.0, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
+
+    rng = np.random.default_rng(2)
+    for idx, (key, _lbl) in enumerate(w_arms):
+        rows = by_arm[key]
+        df = np.array([r["f_scan"] - r["r"] for r in rows], dtype=float)
+        in_band = np.abs(df) <= 4.0
+        col = PURPLE if key == "W16_q1" else BLUE
+        jx = rng.uniform(-0.18, 0.18, size=len(df))
+        ax_a.scatter(
+            idx + jx[in_band],
+            df[in_band],
+            s=22,
+            color=col,
+            alpha=0.72,
+            zorder=4,
+        )
+        out_df = df[~in_band]
+        if len(out_df):
+            y_clip = np.where(
+                out_df > 0, np.minimum(out_df, 10.2), np.maximum(out_df, -10.2)
+            )
+            ax_a.scatter(
+                idx + jx[~in_band],
+                y_clip,
+                s=22,
+                marker="^",
+                facecolors="white",
+                edgecolors=AMBER,
+                linewidths=1.0,
+                zorder=4,
+            )
+        lk = int(np.sum(in_band))
+        ax_a.text(
+            idx,
+            -14.2,
+            f"{lk}/{len(df)}",
+            ha="center",
+            va="bottom",
+            fontsize=7.1,
+            fontweight="bold",
+            color=col if lk == len(df) else INK,
+        )
+
+    ax_a.text(
+        0.03,
+        0.93,
+        "locked ($\\pm 4$ band)",
+        transform=ax_a.transAxes,
+        fontsize=6.6,
+        color=BLUE,
+    )
+    ax_a.text(
+        0.52,
+        0.93,
+        "$\\triangle$ off-band (clipped)",
+        transform=ax_a.transAxes,
+        fontsize=6.5,
+        color=AMBER,
+    )
+    ax_a.set_xticks(range(len(w_arms)))
+    ax_a.set_xticklabels([lbl for _, lbl in w_arms], fontsize=7.2)
+    ax_a.set_xlim(-0.55, len(w_arms) - 0.45)
+    ax_a.set_ylim(-14.8, 14.8)
+    ax_a.set_yticks([-10, -4, 0, 4, 10])
+
+    # Panel b: Blind focusing signed error q_hat - q across arms
+    _style(
+        ax_b,
+        "b",
+        "blind focusing error $\\hat{q} - q$ (95% CI)",
+        "",
+        xlog=False,
+        ylog=False,
+    )
+    q_arms = [
+        ("N8_q4", "N8 ($q{=}4$)", True),
+        ("N16_q4", "N16 ($q{=}4$)", True),
+        ("M_shear_q4", "Shear ($q{=}4$)", True),
+        ("W2_q4", "W2 ($2\\mathrm{k}$)", False),
+        ("W4_q4", "W4 ($4\\mathrm{k}$)", False),
+        ("W8_q4", "W8 ($8\\mathrm{k}$)", False),
+        ("W8p_q4", "W8p (Pois.)", False),
+        ("W16_q4", "W16 ($16\\mathrm{k}$)", False),
+        ("N16_q1", "N16 ($q{=}1$)", True),
+        ("W16_q1", "W16 ($q{=}1$)", False),
+    ]
+    ys = np.arange(len(q_arms))[::-1]
+    ax_b.axvspan(-0.20, 0.20, color=SHADE, zorder=0)
+    ax_b.axvline(0.0, color=INK, linestyle="-", linewidth=0.75, zorder=1)
+    ax_b.axvline(-0.20, color=SLATE, linestyle=":", linewidth=0.7, zorder=1)
+    ax_b.axvline(0.20, color=SLATE, linestyle=":", linewidth=0.7, zorder=1)
+
+    for y_pos, (key, _lbl, is_null) in zip(ys, q_arms, strict=True):
+        dqs = np.array([r["q_signed_err"] for r in by_arm[key]], dtype=float)
+        jy = rng.uniform(-0.16, 0.16, size=len(dqs))
+        col = TEAL if is_null else (PURPLE if "q1" in key else BLUE)
+        ax_b.scatter(dqs, y_pos + jy, s=10, color=col, alpha=0.30, zorder=3)
+        qs = arms[key]["q_signed_err"]
+        ax_b.errorbar(
+            [qs["mean"]],
+            [y_pos],
+            xerr=[[qs["mean"] - qs["ci95_lo"]], [qs["ci95_hi"] - qs["mean"]]],
+            fmt="D" if is_null else "o",
+            color=col,
+            markersize=4.3,
+            capsize=2.0,
+            linewidth=1.2,
+            zorder=5,
+        )
+        qa = arms[key]["q_abs_err"]["mean"]
+        ax_b.text(
+            0.31,
+            y_pos,
+            f"$|\\Delta q|={qa:.3f}$",
+            va="center",
+            ha="left",
+            fontsize=6.2,
+            color=INK,
+        )
+
+    ax_b.text(
+        -0.85,
+        -1.15,
+        "Warp control ($a_w \\neq \\cos$): $\\hat{q}-q=+0.362$ (FP 0/14)",
+        fontsize=6.1,
+        color=TEAL,
+    )
+    ax_b.set_yticks(ys)
+    ax_b.set_yticklabels([lbl for _, lbl, _ in q_arms], fontsize=6.9)
+    ax_b.set_xlim(-0.88, 0.72)
+    ax_b.set_ylim(-1.48, len(q_arms) - 0.35)
+
+    _save(fig, "Fig3", preview_dir)
+
+
+def make_fig4(preview_dir: Path | None = None) -> None:
+    """Fig. 4: Weak-focusing q=1 anatomy and null/Poisson survival curves."""
+    _s4d, by_arm = _load_s4d()
+
+    _setup_rc()
+    fig, (ax_a, ax_b) = plt.subplots(
+        1, 2, figsize=(FIG_W, 3.00), constrained_layout=True
+    )
+
+    # Panel a: Paired Z_mle vs Z_scan scatter for N16_q1 & W16_q1
+    _style(
+        ax_a,
+        "a",
+        "unscanned MLE peak $Z_{\\mathrm{mle}}$",
+        "local-scan peak $Z_{\\mathrm{scan}}$",
+        xlog=False,
+        ylog=False,
+    )
+    ax_a.plot(
+        [1.7, 5.6], [1.7, 5.6], color=AXIS, linestyle=":", linewidth=0.9, zorder=1
+    )
+    ax_a.axhline(3.75, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
+
+    n1 = by_arm["N16_q1"]
+    w1 = by_arm["W16_q1"]
+    ax_a.scatter(
+        [r["z_mle"] for r in n1],
+        [r["z_scan"] for r in n1],
+        marker="D",
+        s=22,
+        color=TEAL,
+        facecolors="white",
+        linewidths=1.0,
+        label="N16 ($q{=}1$, 0/22 FP)",
+        zorder=3,
+    )
+    w_hit = [r for r in w1 if r["detected"]]
+    w_lk_sub = [r for r in w1 if (not r["detected"]) and r["freq_locked"]]
+    w_miss = [r for r in w1 if (not r["detected"]) and (not r["freq_locked"])]
+
+    ax_a.scatter(
+        [r["z_mle"] for r in w_hit],
+        [r["z_scan"] for r in w_hit],
+        marker="o",
+        s=26,
+        color=BLUE,
+        label=f"W16 ($q{{=}}1$) det. & lock ({len(w_hit)}/22)",
+        zorder=5,
+    )
+    ax_a.scatter(
+        [r["z_mle"] for r in w_lk_sub],
+        [r["z_scan"] for r in w_lk_sub],
+        marker="o",
+        s=26,
+        color=GOLD,
+        edgecolors=INK,
+        linewidths=0.7,
+        label=f"W16 locked, $Z<3.75$ ({len(w_lk_sub)}/22)",
+        zorder=4,
+    )
+    ax_a.scatter(
+        [r["z_mle"] for r in w_miss],
+        [r["z_scan"] for r in w_miss],
+        marker="s",
+        s=22,
+        facecolors="white",
+        edgecolors=SLATE,
+        linewidths=1.0,
+        label=f"W16 axis-tail miss ({len(w_miss)}/22)",
+        zorder=4,
+    )
+    ax_a.text(
+        5.08, 3.83, "$Z_{\\mathrm{th}}=3.75$", fontsize=6.6, color=AMBER, ha="right"
+    )
+    ax_a.set_xlim(1.75, 5.15)
+    ax_a.set_ylim(2.05, 6.45)
+    ax_a.legend(fontsize=6.0, frameon=False, loc="upper left")
+
+    # Panel b: Empirical survival P(Z_scan >= z) for all 5 nulls vs W8/W8p/W16
+    _style(
+        ax_b,
+        "b",
+        "spectral threshold $z$",
+        "empirical exceedance fraction $P(Z_{\\mathrm{scan}} \\geq z)$",
+        xlog=False,
+        ylog=False,
+    )
+    curves = [
+        ("N8_q4", "N8 ($q{=}4$)", TEAL, "-", 1.1),
+        ("N16_q4", "N16 ($q{=}4$)", TEAL, "--", 1.1),
+        ("M_warp_q4", "Warp ($q{=}4$)", GOLD, "-", 1.2),
+        ("M_shear_q4", "Shear ($q{=}4$)", AMBER, ":", 1.3),
+        ("N16_q1", "N16 ($q{=}1$)", SLATE, "-.", 1.1),
+        ("W8_q4", "W8 fixed-$N$", BLUE, "-", 1.5),
+        ("W8p_q4", "W8p Poisson-$N$", PURPLE, "--", 1.5),
+        ("W16_q4", "W16 ($0.57\\,\\ell$)", INK, "-", 1.6),
+    ]
+    z_grid = np.linspace(1.9, 7.6, 300)
+    for key, lbl, col, ls, lw in curves:
+        arr = np.array([r["z_scan"] for r in by_arm[key]], dtype=float)
+        surv = np.mean(arr[:, None] >= z_grid[None, :], axis=0)
+        ax_b.plot(z_grid, surv, color=col, linestyle=ls, linewidth=lw, label=lbl)
+
+    ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
+    ax_b.text(
+        3.83, 0.08, "$Z_{\\mathrm{th}}=3.75$\n(0/82 nulls)", fontsize=6.5, color=AMBER
+    )
+    ax_b.set_xlim(1.95, 8.25)
+    ax_b.set_ylim(-0.04, 1.06)
+    ax_b.legend(fontsize=5.8, frameon=False, loc="upper right", ncol=1)
+
+    _save(fig, "Fig4", preview_dir)
+
+
+def main() -> None:
+    preview_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    make_fig1(preview_dir)
+    make_fig2(preview_dir)
+    make_fig3(preview_dir)
+    make_fig4(preview_dir)
+    print("Generated Fig1.pdf, Fig2.pdf, Fig3.pdf, Fig4.pdf in", HERE)
 
 
 if __name__ == "__main__":
-    make_fig1()
-    make_fig2()
-    make_fig3()
-    print("Generated Fig1.pdf, Fig2.pdf, Fig3.pdf in", HERE)
+    main()
