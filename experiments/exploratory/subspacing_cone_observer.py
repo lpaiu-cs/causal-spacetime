@@ -1056,7 +1056,7 @@ class BlindConeObserver:
         early_cand = np.flatnonzero((t_hat >= 0.12) & (t_hat <= 0.32) & (f >= 0.15))
         late_cand = np.flatnonzero((t_hat >= 0.68) & (t_hat <= 0.88) & (p >= 0.15))
 
-        # Draw 4 candidate 10x10 bicliques; keep the most 3D-spanning one (max sing[2])
+        # Unbiased biclique draw (reject only rank-collapsed sing[2]/sing[0] < 0.02)
         best_biclique = None
         for _draw in range(4):
             early_pool = rng_a.choice(
@@ -1139,9 +1139,15 @@ class BlindConeObserver:
                 + np.sqrt(np.maximum(mu_try, 0.0))
             )
             u_try, sing_try, vh_try = np.linalg.svd(gram_try, full_matrices=False)
-            s3 = float(sing_try[2]) if len(sing_try) >= 3 else 0.0
-            if best_biclique is None or s3 > best_biclique[0]:
-                best_biclique = (s3, e_try, l_try, mu_try, u_try, sing_try, vh_try)
+            ratio = (
+                float(sing_try[2]) / max(float(sing_try[0]), 1e-12)
+                if len(sing_try) >= 3
+                else 0.0
+            )
+            if best_biclique is None or ratio > best_biclique[0]:
+                best_biclique = (ratio, e_try, l_try, mu_try, u_try, sing_try, vh_try)
+            if ratio >= 0.02:
+                break
 
         _, early_ids, late_ids, mu_ab, u_s, sing, vh_s = best_biclique
         na, nb = len(early_ids), len(late_ids)
@@ -1388,7 +1394,8 @@ class BlindConeObserver:
         n = self.n
         c_top = float(np.clip(0.05 * n, 200.0, 600.0))
         best_skel = None
-        for attempt in range(2):
+        vh_hist: list[int] = []
+        for attempt in range(6):
             a_seed = obs_seed + 100_003 * attempt
             v0 = self.blind_volume_init(seed=a_seed)
             rng_j = np.random.default_rng(a_seed + 7919)
@@ -1427,13 +1434,21 @@ class BlindConeObserver:
             )
             x_try = res_h.x
             _, _, v_h = self.hinge_val_grad(x_try, 0.0, 20.0)
+            vh_hist.append(int(v_h))
             if best_skel is None or v_h < best_skel[0]:
                 best_skel = (v_h, x_try)
             if v_h == 0:
                 break
+            if (
+                len(vh_hist) >= 3
+                and min(vh_hist) > 400
+                and max(vh_hist[-3:]) / max(min(vh_hist[-3:]), 1) < 1.25
+            ):
+                break
 
-        x = best_skel[1]
+        v_skel, x = best_skel
         pts_a, q_mle0, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+        pts_safe = pts_a.copy()
 
         used_qlock = False
         q_curr = q_mle0
@@ -1442,7 +1457,7 @@ class BlindConeObserver:
             p_obs, f_obs = self.get_pf()
             for _pass in range(2):
                 x = pts_a.astype(np.float64).ravel()
-                for lam_pf, mit in ((1.0, 200), (0.05, 200), (0.0, 400)):
+                for lam_pf, mit in ((0.35, 180), (0.03, 180), (0.0, 600)):
                     if lam_pf > 0.0:
 
                         def obj_l(z, lp=lam_pf, qf=q_curr):
@@ -1480,7 +1495,14 @@ class BlindConeObserver:
                             },
                         )
                     x = res_l.x
-                pts_a, q_curr, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+                _, _, v_p = self.hinge_val_grad(x, 0.0, 20.0)
+                if v_p == 0 or v_skel > 0:
+                    pts_a, q_curr, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
+                    if v_p == 0:
+                        pts_safe = pts_a.copy()
+                else:
+                    pts_a = pts_safe.copy()
+                    break
 
         x = pts_a.astype(np.float64).ravel()
         res_m = minimize(
@@ -1498,10 +1520,13 @@ class BlindConeObserver:
                 x,
                 jac=True,
                 method="L-BFGS-B",
-                options={"maxiter": 600, "ftol": 0.0, "gtol": 1e-13, "maxcor": 40},
+                options={"maxiter": 800, "ftol": 0.0, "gtol": 1e-13, "maxcor": 40},
             )
             x = res_fix.x
             _, _, viols = self.hinge_val_grad(x, 0.0, 20.0)
+            if viols > 0 and v_skel == 0:
+                x = pts_safe.astype(np.float64).ravel()
+                _, _, viols = self.hinge_val_grad(x, 0.0, 20.0)
 
         pts_blind, q_hat, _ = fix_conformal_gauge_and_q_blind(x.reshape(n, 4))
         rm = float(
