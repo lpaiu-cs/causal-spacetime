@@ -83,8 +83,8 @@ distributed events on average, enabling sub-$\lphys$ recovery if relative null
 coordinates localize accurately enough. By contrast, our archived
 pair-triangulation baseline (\texttt{S3}, $N = 2^{22}\text{--}2^{23}$, primary
 $q=4$ ladder $\alpha \in [3.14, 3.67]$) reached reduced scale
-$\lbar_{\mathrm{rest}} = \sqrt{2}/r = 0.511\,\lphys$ while remaining at least
-$3.21\,\lphys$ per full cycle. We work in natural units $c = 1$, keeping null
+$\lbar_{\mathrm{rest}} = \sqrt{2}/r = 0.511\,\lphys$ while remaining
+approximately $3.21\,\lphys$ per full cycle. We work in natural units $c = 1$, keeping null
 accessibility, causal order, inferred chart coordinates, and event density
 distinct.
 
@@ -315,7 +315,7 @@ $T \in [0.2, 0.8],\; |\vec{x}| \le 0.70\,\min(T, 1-T)$, where
 $a \in [0.06, 0.94]$ and $\dd u/\dd a \in [0.54, 1.56]$ ($[0.45, 1.56]$
 globally). Across all $18/18$ runs, $v_{\mathrm{proj}} = 0$ (post-hoc
 deterministic replay confirms $v = 0$ and both tip margins
-$\ge 9.96\times 10^{-5} > 0$ on all $18/18$ $G_7$-aligned endpoints
+$\ge 9.95\times 10^{-5} > 0$ on all $18/18$ $G_7$-aligned endpoints
 $X_{\mathrm{proj}}^{\mathrm{al}}$), every midpoint chord $\tfrac12(X_{\mathrm{true}} + X_{\mathrm{proj}}^{\mathrm{al}})$ violates
 $120\text{--}300$ causal relations (confirming non-convexity), and the
 conformal residual $a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$ (frozen key
@@ -388,7 +388,7 @@ outer rim relocation, and a hybrid fallback.
 \item \emph{Conformal gauge and $\mathrm{Beta}(2,2)$ volume lock:} After
 centering and a $256$-point Fibonacci axis scan ($\hat{n} \to +Z$), the
 observer maximizes the conformal log-likelihood over
-$(q, g) \in (0, \pi^2)\times G_7/\mathrm{SO}(2)$ (writing $\tilde{x}_i = g(x_i)$
+$(q, g) \in [0, 9.4]\times \mathrm{SO}(2)\backslash G_7$ (writing $\tilde{x}_i = g(x_i)$
 and $\tilde{a}_i = \tilde{T}_i + \tilde{Z}_i$),
 \begin{equation}
  \sum_{i=1}^N \Bigl[\ln\rho_q(\tilde{a}_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
@@ -534,8 +534,8 @@ null runs in five arms, false positives were \textbf{$0/82$} (pooled $95\%$
 Wilson upper bound $0.045$; per-gate-pool bounds $0.107\text{--}0.149$;
 $\max Z_{\mathrm{scan}} = 3.259$, $95$th percentile $3.042$, median $2.510$),
 including $0/14$ on \texttt{M\_shear\_q4} ($\max 3.043$) and $0/14$ on
-\texttt{M\_warp\_q4} ($\max 3.088$ despite $\Delta\hat{q} = +0.362$). Null
-focusing MAE averaged $0.094$ at $q = 4$ and $0.103$ at $q = 1$
+\texttt{M\_warp\_q4} ($\max 3.088$ despite $\Delta\hat{q} = +0.362$). Focusing
+MAE averaged $0.094$ on standard $q = 4$ nulls and $0.103$ at $q = 1$
 (Table~\ref{tab:s4d_gates}).
 
 \subsection{Sub-discreteness detection (\texorpdfstring{$0.57\,\lphys$}{0.57 l\_phys}) and \texorpdfstring{$\alpha = 1.85$}{alpha = 1.85} scaling}
@@ -636,7 +636,7 @@ and $16/16$ non-overlapping detection at \texttt{W16\_q4}.}
 These results apply to known-family, on-grid circularly polarized vacuum plane
 waves with known diamond tips $p_\pm$ and focusing prior
 $a(u) = \cos(\sqrt{q}\,u)$; the $\hat{q}_0 > 2.2$ switch leaves intermediate
-$q \approx 2$ and $q = 1$ curved controls untested, and $Z_{\mathrm{scan}}$
+$q \approx 2$ and warped and sheared $q = 1$ controls untested, and $Z_{\mathrm{scan}}$
 recovers oscillatory spin-2 carrier presence and wavenumber $r$ rather than all
 ten pointwise Weyl components. Probing deeper into the sub-2 bracket (e.g.\
 $\alpha = 1.65$, where $N = 16{,}384$ gives $r \simeq 358$, outside $\Omega$)
@@ -757,7 +757,7 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 embeddings (plus $14$ sheared controls, $184/184$ blind runs) attain $v=0$ with
 observed min $\text{tip\_min} = 2.007\times 10^{-4}$; the $18$ valley rows pass
 $v_{\mathrm{proj}}=0$ with a truth lower-tip proxy (post-hoc replay confirms
-$v=0$ and both tip margins $\ge 9.96\times 10^{-5}$ on all $18/18$
+$v=0$ and both tip margins $\ge 9.95\times 10^{-5}$ on all $18/18$
 $G_7$-aligned endpoints).}
 \end{table}
 

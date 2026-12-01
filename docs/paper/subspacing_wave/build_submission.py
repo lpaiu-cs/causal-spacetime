@@ -208,7 +208,7 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
                     "-V",
                     "geometry:margin=19mm",
                     "-V",
-                    "fontsize=10.5pt",
+                    "fontsize=10pt",
                     "-V",
                     "pagestyle=empty",
                 ],
