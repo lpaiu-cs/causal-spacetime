@@ -48,7 +48,7 @@ zero-violation embeddings, $0/82$ null triggers ($\max Z_{\mathrm{scan}} = 3.26
 < 3.75$), $16/16$ detections at $0.57\,\lphys$ ($q=4$) with growth slope
 $+0.346 \pm 0.030$, and weak-focusing ($q=1$) separation $+1.183$ ($17/22$
 locks, $13/22$ detections) at $0.61\,\lphys$, passing $17/20$ preregistered
-gates.
+gates (composite verdict \texttt{MIXED\_OR\_FAIL}).
 \end{abstract}
 
 \noindent\textbf{Keywords:} causal sets, gravitational waves, sub-discreteness
@@ -58,12 +58,12 @@ resolution, causal-cone refinement, Brinkmann plane waves, Weyl curvature
 In causal set theory, discrete causal order plus event counts encode continuum
 Lorentzian geometry above the discreteness length $\lphys = \rho^{-1/4}$
 \cite{zeeman,hkm,malament,blms,surya}. Operational estimators recover flat
-coordinates ($1{+}1\mathrm{D}$ \cite{henson06}), local scalar and Riemann
-curvature \cite{myrheim,gs07,bd10,madsen}, and geodesic-deviation Weyl signals
-\cite{ib} when curvature varies slowly across an Alexandrov diamond
-$I(p_-, p_+)$ of proper duration $\Tdiam$. For a rapidly oscillating plane wave
-($\lbar_u = 1/r \ll \Tdiam$), however, low-order volume expansions average out
-the oscillatory tidal strain.
+coordinates ($1{+}1\mathrm{D}$ \cite{henson06}) and local scalar or Riemann
+curvature \cite{myrheim,gs07,bd10,madsen}, while geodesic-deviation Weyl probes
+have been studied \cite{ib}, when curvature varies slowly across an Alexandrov
+diamond $I(p_-, p_+)$ of proper duration $\Tdiam$. For a rapidly oscillating
+plane wave ($\lbar_u = 1/r \ll \Tdiam$), however, low-order volume expansions
+average out the oscillatory tidal strain.
 
 We ask whether causal order alone, under explicit geometric priors, can detect
 a coherent plane wave once its \emph{full central-observer carrier wavelength}
@@ -78,12 +78,12 @@ $U = \tfrac{1}{\sqrt{2}}(\partial_u + \partial_v)$, carrier phase
 $(r/\sqrt{2})\tau + \phi$, and flat diamond volume $V_0 = \pi/6$. Because the
 wave is plane-symmetric, $\lphys$ is an isotropic $4\mathrm{D}$ spacing rather
 than a $1\mathrm{D}$ Nyquist limit: at $r = 190, N = 16{,}384$, each carrier
-cycle $\Delta u = 2\pi/190 \approx 0.033$ spans $\sim 500$ transversely
-distributed events, enabling sub-$\lphys$ recovery if relative null coordinates
-localize accurately enough. By contrast, our archived pair-triangulation
-baseline (\texttt{S3}, $N = 2^{22}\text{--}2^{23}$, primary $q=4$ ladder
-$\alpha \in [3.14, 3.67]$) reached reduced scale
-$\lbar_{\mathrm{rest}} = \sqrt{2}/r = 0.511\,\lphys$ while remaining above
+cycle $\Delta u = 2\pi/190 \approx 0.033$ spans $\sim 540$ transversely
+distributed events on average, enabling sub-$\lphys$ recovery if relative null
+coordinates localize accurately enough. By contrast, our archived
+pair-triangulation baseline (\texttt{S3}, $N = 2^{22}\text{--}2^{23}$, primary
+$q=4$ ladder $\alpha \in [3.14, 3.67]$) reached reduced scale
+$\lbar_{\mathrm{rest}} = \sqrt{2}/r = 0.511\,\lphys$ while remaining at least
 $3.21\,\lphys$ per full cycle. We work in natural units $c = 1$, keeping null
 accessibility, causal order, inferred chart coordinates, and event density
 distinct.
@@ -117,8 +117,9 @@ $t = \tanh(2\beta) = 2\lbar\sqrt{q}/\sqrt{1 + 4q\lbar^2}$. Setting $\beta = 0$
 yields the conformally flat background $\gamma_0(u) = a(u)^2 I_2$ ($R_{uu} = 2q$,
 $C_{abcd} \equiv 0$).
 
-To test specificity under focusing misspecification and static Weyl shear, we
-add two NEC-satisfying non-wave controls ($\theta_0 = 0.42\text{ rad}$):
+To test specificity under focusing misspecification and fixed-axis,
+non-oscillatory Weyl shear, we add two NEC-satisfying non-wave controls
+($\theta_0 = 0.42\text{ rad}$):
 \begin{align}
  a_w(u) &= \cos(\sqrt{q}\,u)\bigl[1 + 0.18\,u - 0.30\,(u^2 - \tfrac{1}{12})\bigr],
  \quad \gamma_w(u) = a_w(u)^2 I_2, \label{eq:warped}\\
@@ -195,8 +196,10 @@ flat:
  = 2 M_q \cos^2(\sqrt{q}\,u)\,\bigl(-\dd T^2 + \dd Z^2 + |\dd\vec{Y}|^2\bigr),
  \label{eq:confflat}
 \end{equation}
-mapping $I(p_-, p_+)$ to the unit Minkowski diamond with light-cone margin
-$g_{ij} = (T_j - T_i) - |\vec{x}_j - \vec{x}_i| \ge 0$ iff $X_i \preceq_0 X_j$.
+mapping $I(p_-, p_+)$ to the unit Minkowski diamond; writing
+$x_i = (T_i, \vec{x}_i)$ with $\vec{x} := (Z, Y_1, Y_2) \in \mathbb{R}^3$, the
+light-cone margin is $g_{ij} = (T_j - T_i) - |\vec{x}_j - \vec{x}_i| \ge 0$ iff
+$X_i \preceq_0 X_j$.
 Physical density scales as $\rho_q(a) = \cos^4(\sqrt{q}\,u) =
 [1 + (k M_q(a-\tfrac12))^2]^{-2}$ ($k = \sqrt{q}$, giving an $11.7{:}1$
 center-to-tip contrast at $q = 4$ and $1.7{:}1$ at $q = 1$). Because null
@@ -228,8 +231,10 @@ causal-margin increment $\delta g_{ij} := g_{ij}^{\mathrm{wave}} - g_{ij}^{\math
  = O(\lbar^2),
  \label{eq:wavekick}
 \end{equation}
-with $\widetilde{T}'(\psi) = T(\psi)$ (using $\Delta y_{ij}$ adds $1/(2M_q)$);
-past and future neighbors of event $i$ carry opposite signs.
+with zero-mean periodic antiderivative
+$\widetilde{T}(\psi) = \bigl(\begin{smallmatrix}\sin\psi & -\cos\psi \\ -\cos\psi & -\sin\psi\end{smallmatrix}\bigr)$
+(using $\Delta y_{ij}$ adds $1/(2M_q)$); past and future neighbors of event $i$
+carry opposite signs.
 
 As a model-specific sensitivity guide (motivated by Rao's score test
 \cite{rao48}), suppose coordinates localize to $\sigma \sim N^{-\gamma}$
@@ -308,8 +313,10 @@ the blind observer). Each projected embedding is $G_7$-aligned (allowing
 $\mathrm{O}(3)$ reflection) to $X_{\mathrm{true}}$ on the interior core
 $T \in [0.2, 0.8],\; |\vec{x}| \le 0.70\,\min(T, 1-T)$, where
 $a \in [0.06, 0.94]$ and $\dd u/\dd a \in [0.54, 1.56]$ ($[0.45, 1.56]$
-globally). Across all $18/18$ runs, $v_{\mathrm{proj}} = 0$, every midpoint
-chord $\tfrac12(X_{\mathrm{true}} + X_{\mathrm{proj}}^{\mathrm{al}})$ violates
+globally). Across all $18/18$ runs, $v_{\mathrm{proj}} = 0$ (post-hoc
+deterministic replay confirms $v = 0$ and both tip margins
+$\ge 9.96\times 10^{-5} > 0$ on all $18/18$ $G_7$-aligned endpoints
+$X_{\mathrm{proj}}^{\mathrm{al}}$), every midpoint chord $\tfrac12(X_{\mathrm{true}} + X_{\mathrm{proj}}^{\mathrm{al}})$ violates
 $120\text{--}300$ causal relations (confirming non-convexity), and the
 conformal residual $a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$ (frozen key
 \texttt{u\_rms}) equals $(2.00 \pm 0.06)\times 10^{-2}$ ($40.9/N$),
@@ -380,9 +387,11 @@ outer rim relocation, and a hybrid fallback.
 
 \item \emph{Conformal gauge and $\mathrm{Beta}(2,2)$ volume lock:} After
 centering and a $256$-point Fibonacci axis scan ($\hat{n} \to +Z$), the
-observer maximizes the conformal log-likelihood over $(q, G_7/\mathrm{SO}(2))$,
+observer maximizes the conformal log-likelihood over
+$(q, g) \in (0, \pi^2)\times G_7/\mathrm{SO}(2)$ (writing $\tilde{x}_i = g(x_i)$
+and $\tilde{a}_i = \tilde{T}_i + \tilde{Z}_i$),
 \begin{equation}
- \sum_{i=1}^N \Bigl[\ln\rho_q(a_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
+ \sum_{i=1}^N \Bigl[\ln\rho_q(\tilde{a}_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
  \qquad
  Z(q) = \int_{I_0}\rho_q(a)\,\dd^4 x = \frac{\pi(1 - \sqrt{q}\cot\sqrt{q})}{8 q M_q^2}.
  \label{eq:g7_mle}
@@ -429,9 +438,11 @@ $\sigma(x) = (1 + e^{-x})^{-1}$.
 
 \item \emph{Windowing, $W^2$-detrending, and phase-only $G_7$ scan:} Inverting
 \eqref{eq:confmap} with $\hat{q}$ gives $(\hat{u}_i, \hat{v}_i, \hat{y}_i)$.
-Applying a $C^\infty$ window $W_i$ supported on $|\hat{u}_i| < 0.38$,
-$|\hat{v}_i - \tfrac12| < 0.38$, $|\hat{y}_i|^2 < 0.12$, radial Winsorization
-at $8\times\operatorname{median}_{W_i > 0}|Q_i|$, and focusing compensation
+Applying the $C^\infty$ window
+$W_i = \prod_{\xi}\exp[1 - (1 - \xi^2)^{-1}]$ on $\max|\xi| < 1$ for
+$\xi \in \{\hat{u}_i/0.38,\, (\hat{v}_i - \tfrac12)/0.38,\, |\hat{y}_i|/\sqrt{0.12}\}$
+($0$ outside), radial Winsorization at $8\times\operatorname{median}_{W_i > 0}|Q_i|$,
+and focusing compensation
 $h_i = \cos^{-2}(\sqrt{\hat{q}}\,\hat{u}_i)$, the observer solves quadratic
 $W_i^2$-weighted least squares over $b_i = (1, \hat{u}_i, \hat{u}_i^2)^T$,
 \begin{equation}
@@ -492,7 +503,7 @@ $\Tdiam^2 |E_{\mathrm{mid}}| = \sqrt{q(r^2+4q)}$.}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-Arm ($q, r, N$) & $\alpha_{\lbar}$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$ & $v{=}0$ & Det. / Lock & $Z_{\mathrm{scan}}$ [$95\%$ CI] & $Z_{\mathrm{mle}}$ & $|\hat{q}-q|$ ($\hat{q}-q$) \\
+Arm ($q, r, N$) & $\alpha$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$ & $v{=}0$ & Det. / Lock & $Z_{\mathrm{scan}}$ [$95\%$ CI] & $Z_{\mathrm{mle}}$ & $|\hat{q}-q|$ ($\hat{q}-q$) \\
  & & ($\lbar_{\mathrm{rest}}/\lphys$) & ($\Tdiam^2 |E_{\mathrm{mid}}|$) & & & ($Z\ge 3.75$ / $\pm 4$) & (max for nulls) & mean & \\
 \midrule
 \texttt{N8\_q4} ($4, -, 8192$) & -- & -- & -- & 18 & 18/18 & 0/18 / -- & 2.586 [2.427, 2.745] (3.26) & 2.390 & 0.127 ($-0.091$) \\
@@ -555,8 +566,8 @@ fixed-$N$ ladder runs, the preregistered OLS scaling slope is
 \end{equation}
 clearing the $+0.20$ gate (\texttt{G6}). Post-hoc, this CI contains
 $s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}}) = +0.299$ and ends below
-$s_{\mathrm{th}}(1.85; 1) = +0.419$ (two-rung log-mean slopes: $+0.05$,
-$+0.54$, and $+0.367 \pm 0.075$ unpooled SE, pooled OLS SE $0.076$).
+$s_{\mathrm{th}}(1.85; 1) = +0.419$ (two-rung mean-log slopes: $+0.05$,
+$+0.54$, and $+0.367 \pm 0.074$ unpooled SE, pooled OLS SE $0.076$).
 
 \begin{figure}[t]
 \centering
@@ -580,7 +591,8 @@ lock band shaded; misses clipped at $\pm 10.2$, actual range $-36$ to $+258$):
 $50/50$ locks in the three nominal high-$N$ $q=4$ arms ($42/42$ with realized
 $N \ge 8192$; \texttt{W16\_q4} mean $+0.88$) and $17/22$ at $q=1$. \textbf{b}
 Signed error $\hat{q} - q$ (mean $\pm 95\%$ CI, $\pm 0.20$ reference band,
-right-column MAE), dropping to MAE $\le 0.089$ for $N \ge 8192$.}
+right-column MAE), dropping to MAE $\le 0.089$ on wave arms with nominal
+$N \ge 8192$.}
 \label{fig:lock_and_q}
 \end{figure}
 
@@ -627,14 +639,15 @@ $a(u) = \cos(\sqrt{q}\,u)$; the $\hat{q}_0 > 2.2$ switch leaves intermediate
 $q \approx 2$ and $q = 1$ curved controls untested, and $Z_{\mathrm{scan}}$
 recovers oscillatory spin-2 carrier presence and wavenumber $r$ rather than all
 ten pointwise Weyl components. Probing deeper into the sub-2 bracket (e.g.\
-$\alpha = 1.65$, where $N = 16{,}384$ gives $r = 356$, outside $\Omega$)
+$\alpha = 1.65$, where $N = 16{,}384$ gives $r \simeq 358$, outside $\Omega$)
 requires an expanded band with recalibrated threshold and replacing dense
 $O(N^2)$ bit-packed loops with cone-pruned $O(N\log N)$ or multi-GPU solvers
 to test larger $N$ alongside valley scaling beyond $N = 8192$. Operationally,
 causal-order reconstruction now spans two complementary regimes: local
-volume/geodesic estimators \cite{myrheim,gs07,bd10,madsen,ib} for slowly
-varying curvature and global cone-refinement spectroscopy for rapidly
-oscillating known-family plane waves below $\lphys$.
+volume/geodesic curvature estimators and Weyl probes
+\cite{myrheim,gs07,bd10,madsen,ib} for slowly varying curvature and global
+cone-refinement spectroscopy for rapidly oscillating known-family plane waves
+below $\lphys$.
 
 \appendix
 \section{Preregistration provenance, 20-gate ledger, and incident log}\label{app:prereg}
@@ -643,8 +656,8 @@ Confirmatory runs followed a three-commit protocol (\texttt{P} design $\to$
 \texttt{F} pre-data SHA-256 manifest freeze $\to$ \texttt{R} held-out GPU run)
 with disjoint primary seed blocks (\texttt{S1}--\texttt{S3}:
 $51\mathrm{M}$--$53\mathrm{M}$; \texttt{S4d}: $57.0\mathrm{M}$--$57.5\mathrm{M}$,
-with multi-restart sub-seeds $\texttt{obs\_seed} + 100{,}003\cdot\texttt{attempt}$
-extending into unallocated $57\mathrm{M}$--$59.6\mathrm{M}$ integers). Pre-data
+with multi-restart derived sub-seeds $\texttt{obs\_seed} + 100{,}003\cdot\texttt{attempt}$
+extending to $\sim 59.6\mathrm{M}$). Pre-data
 power tables in \texttt{docs/\allowbreak prereg/\allowbreak
 subspacing\_s4\_confirmatory.md} (\texttt{87c1008}) targeted nominal
 $\ge 93.1\%$ (min $93.16\%$) single-component pilot power across stochastic
@@ -667,8 +680,9 @@ manual abort at $29/202$ nulls, $6/29$ folds), \texttt{S4b} ($55\mathrm{M}$,
 and \texttt{S4c} ($56\mathrm{M}$, \texttt{2439d2e}--\texttt{fb5c6a3}, auto
 abort on job $79$ \texttt{W4\_q4} after $78/78$ runs: $60$ nulls, $14$
 \texttt{W2\_q4}, $4$ \texttt{W4\_q4}). In total, $115$ nulls, $14$
-\texttt{W2\_q4}, and $4$ \texttt{W4\_q4} ran prior to remediation ($0$
-$N \ge 8192$ wave, $q = 1$, or valley runs). \texttt{S4d}
+\texttt{W2\_q4}, and $4$ \texttt{W4\_q4} completed prior to remediation
+(excluding the two auto-abort jobs; $0$ $N \ge 8192$ wave, $q = 1$, or valley
+runs). \texttt{S4d}
 (\texttt{4961db6} $\to$ \texttt{6673113} $\to$ \texttt{46d5cb5}) added
 \texttt{quad\_free\_ochiai\_init}, ball restarts, and rim relocation ($200/200$
 $v=0$ on $<1\mathrm{M}$ stress seeds) with unchanged gates and thresholds.
@@ -689,7 +703,8 @@ subspacing\_\allowbreak s4d/\allowbreak audit\_\allowbreak receipt.json}, run
 at \texttt{6673113} before committing \texttt{46d5cb5}) confirmed: (i) ancestry
 $\texttt{P4d} \le \texttt{F4d}$ and $13/13$ SHA-256 digests (all $13$ Git blobs
 match \texttt{4961db6}; the raw-byte manifest hashed $12$ LF files plus CRLF on
-\texttt{exploratory\_\allowbreak s4\_\allowbreak cone\_\allowbreak pilot.json});
+\texttt{exploratory\_\allowbreak s4\_\allowbreak cone\_\allowbreak pilot.json},
+pinned via \texttt{.gitattributes});
 (ii) zero forbidden AST imports in \texttt{subspacing\_\allowbreak
 cone\_\allowbreak observer.py}; (iii) $0$ CPU \texttt{OrderOracle} vs.\
 \texttt{quad} mismatches across seven regimes ($798$ pairs with $u_2 > u_1$,
@@ -700,7 +715,7 @@ matching all $20$ stored gate pass/fail flags (Table~\ref{tab:s4d_gates}); and
 $Z_{\mathrm{scan}}, \hat{q}, \hat{\omega}, v$; \texttt{V\_valley\_q4} on
 \texttt{u\_rms}).\par}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Complete \texttt{S4d} preregistered gate ledger ($202$ runs in
 $57\mathrm{M}$; two-sided $95\%$ CIs on stochastic estimands, deterministic
@@ -733,7 +748,7 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 \texttt{G6} & Sub-2 scaling slope $d\ln Z_{\mathrm{scan}}/d\ln N$ ($n=64$) & $+0.346 \pm 0.030$ (SE) & $[+0.287, +0.405]$ & $\ge +0.20$ & \textbf{PASS} \\
 \texttt{G7a} & Weak \texttt{W16\_q1} ($q=1, 0.61\,\lphys$) lock / TPR & $17/22$ / $13/22$ & $[0.566, 0.899]$ / $[0.387, 0.767]$ & $\ge 0.45$ both & FAIL (TPR CI) \\
 \texttt{G7b} & \texttt{W16\_q1} vs.\ \texttt{N16\_q1} Welch $\Delta Z_{\mathrm{scan}}$ & $+1.183$ & $[+0.721, +1.645]$ & $\ge +0.60$ & \textbf{PASS} \\
-\texttt{G8} & Valley $\gamma_{\mathrm{val}}$ ($a_{\mathrm{rms}}$) / chord non-convexity & $0.761 \pm 0.020$, $18/18$ & $[0.719, 0.804]$ & $\ge 0.65$; $18/18$ & \textbf{PASS} \\
+\texttt{G8} & Valley $\gamma_{\mathrm{val}}$ ($a_{\mathrm{rms}}$) / chord non-convexity & $0.761 \pm 0.020$, $18/18$ & $[0.719, 0.804]$ & $\ge 0.65$; $18/18$ ($\ge 20$) & \textbf{PASS} \\
 \bottomrule
 \end{tabular}%
 }
@@ -741,9 +756,12 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 \noindent\parbox{\linewidth}{\footnotesize $^*$All $170$ non-shear blind final
 embeddings (plus $14$ sheared controls, $184/184$ blind runs) attain $v=0$ with
 observed min $\text{tip\_min} = 2.007\times 10^{-4}$; the $18$ valley rows pass
-$v_{\mathrm{proj}}=0$ with a truth lower-tip margin logged as a proxy.}
+$v_{\mathrm{proj}}=0$ with a truth lower-tip proxy (post-hoc replay confirms
+$v=0$ and both tip margins $\ge 9.96\times 10^{-5}$ on all $18/18$
+$G_7$-aligned endpoints).}
 \end{table}
 
+\clearpage
 \section*{Data availability statement}
 {\emergencystretch 2em
 All code, unit tests, frozen manifests, incident logs, held-out results, and

@@ -19,3 +19,7 @@ pyproject.toml text eol=lf
 # These run receipts hash raw bytes already emitted on Windows. Preserve
 # those bytes in Git as well as the checkout; do not normalize the receipts.
 docs/paper/paper_a/order_wave_energy/*evidence/* -text
+# S4d freeze_manifest.json raw-byte SHA-256 pins (12 LF + 1 CRLF pilot JSON)
+experiments/*.py text eol=lf
+experiments/exploratory/*.py text eol=lf
+docs/paper/subspacing_wave/data/exploratory_s4_cone_pilot.json text eol=crlf

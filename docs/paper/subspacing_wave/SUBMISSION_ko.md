@@ -1,4 +1,4 @@
-# Sub-2 Causal-Cone Gravitational-Wave Spectroscopy 논문 투고 패키지 (`S4d` 확증본 — Round 3 최종 수렴본)
+# Sub-2 Causal-Cone Gravitational-Wave Spectroscopy 논문 투고 패키지 (`S4d` 확증본 — Round 4 최종 투고본)
 
 ## 패키지 생성 방법
 

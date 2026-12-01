@@ -192,25 +192,28 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
         if (HERE / "cover_letter.md").exists():
             shutil.copyfile(HERE / "cover_letter.md", stage_dir / "cover_letter.md")
             pandoc_bin = shutil.which("pandoc")
-            if pandoc_bin:
-                subprocess.run(
-                    [
-                        pandoc_bin,
-                        str(HERE / "cover_letter.md"),
-                        "-o",
-                        str(stage_dir / "cover_letter.pdf"),
-                        f"--pdf-engine={tectonic_bin}",
-                        "-V",
-                        "papersize=a4",
-                        "-V",
-                        "geometry:margin=19mm",
-                        "-V",
-                        "fontsize=10.5pt",
-                        "-V",
-                        "pagestyle=empty",
-                    ],
-                    check=True,
+            if not pandoc_bin:
+                raise FileNotFoundError(
+                    "pandoc executable not found on PATH; required for cover_letter.pdf"
                 )
+            subprocess.run(
+                [
+                    pandoc_bin,
+                    str(HERE / "cover_letter.md"),
+                    "-o",
+                    str(stage_dir / "cover_letter.pdf"),
+                    f"--pdf-engine={tectonic_bin}",
+                    "-V",
+                    "papersize=a4",
+                    "-V",
+                    "geometry:margin=19mm",
+                    "-V",
+                    "fontsize=10.5pt",
+                    "-V",
+                    "pagestyle=empty",
+                ],
+                check=True,
+            )
 
         # Atomic swap: keep previous OUTDIR intact until staging completes fully
         backup = out_path.with_name(f".{out_path.name}_prev")
