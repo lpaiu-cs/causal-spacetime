@@ -1,0 +1,105 @@
+{
+  "audit_passed": true,
+  "head_commit": "6673113bec1d074ca5a7c5421f7137604bb15cad",
+  "preflight_commit": "4961db6b3ea5db1c18563a44c2f045b57667ab65",
+  "campaign_commit": "6673113bec1d074ca5a7c5421f7137604bb15cad",
+  "elapsed_seconds": 223.49647430004552,
+  "seed_freshness": "disjoint from S1-S3 (51M-53M), retired S4/S4b/S4c (54M-56M), P11-P14, <1M",
+  "ast_blindness": {
+    "passed": true,
+    "imports": [
+      "__future__",
+      "annotations",
+      "cupy",
+      "expm",
+      "least_squares",
+      "minimize",
+      "numpy",
+      "os",
+      "scipy.linalg",
+      "scipy.optimize",
+      "time"
+    ],
+    "leaks": []
+  },
+  "independent_quad_oracle": {
+    "passed": true,
+    "regimes_checked": 7,
+    "pairs_checked": 1596,
+    "mismatches": 0,
+    "max_abs_matrix_err": 1.942890293094024e-15
+  },
+  "recomputed_gates": {
+    "verdict": "MIXED_OR_FAIL",
+    "checks": {
+      "G0": true,
+      "G1": true,
+      "G1m": true,
+      "G1q": true,
+      "G2a": true,
+      "G2b": true,
+      "G3a": false,
+      "G3b": false,
+      "G4a": true,
+      "G4b": true,
+      "G4c": true,
+      "G4pa": true,
+      "G4pb": true,
+      "G5a": true,
+      "G5b": true,
+      "G5c": true,
+      "G6": true,
+      "G7a": false,
+      "G7b": true,
+      "G8": true
+    },
+    "disagreements": []
+  },
+  "spot_replays": [
+    {
+      "arm": "M_warp_q4",
+      "seed": 57200000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dv": 0
+    },
+    {
+      "arm": "W2_q4",
+      "seed": 57300000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dv": 0
+    },
+    {
+      "arm": "W4_q4",
+      "seed": 57310000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dv": 0
+    },
+    {
+      "arm": "W8_q4",
+      "seed": 57320000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dv": 0
+    },
+    {
+      "arm": "V_valley_q4",
+      "seed": 57500000,
+      "du_rms": 0.0
+    },
+    {
+      "arm": "W16_q4",
+      "seed": 57340000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dv": 0
+    }
+  ]
+}

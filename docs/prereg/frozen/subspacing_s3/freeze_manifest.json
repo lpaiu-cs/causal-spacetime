@@ -1,0 +1,188 @@
+{
+  "prereg_doc": "docs/prereg/subspacing_s3_confirmatory.md",
+  "preflight_code_version": "0be0673cc7c8af332ec5282549c0d2b98806b965",
+  "gpu_device": "NVIDIA GeForce RTX 5090",
+  "z_th": 2.5,
+  "lock_half_width": 8.0,
+  "max_probes": 65536,
+  "frequencies": [
+    24.0,
+    28.0,
+    32.0,
+    36.0,
+    40.0,
+    44.0,
+    48.0,
+    52.0,
+    56.0,
+    60.0,
+    64.0,
+    68.0,
+    72.0,
+    76.0,
+    80.0,
+    84.0,
+    88.0,
+    92.0,
+    96.0,
+    100.0,
+    104.0,
+    108.0,
+    112.0,
+    116.0,
+    120.0,
+    124.0,
+    128.0,
+    132.0,
+    136.0,
+    140.0,
+    144.0,
+    148.0,
+    152.0,
+    156.0,
+    160.0,
+    164.0,
+    168.0,
+    172.0,
+    176.0,
+    180.0,
+    184.0,
+    188.0,
+    192.0,
+    196.0,
+    200.0,
+    204.0,
+    208.0,
+    212.0,
+    216.0,
+    220.0,
+    224.0,
+    228.0,
+    232.0,
+    236.0,
+    240.0,
+    244.0,
+    248.0,
+    252.0,
+    256.0
+  ],
+  "total_runs": 368,
+  "seed_blocks": [
+    {
+      "label": "N22",
+      "lo": 53000000,
+      "hi": 53000027
+    },
+    {
+      "label": "N23",
+      "lo": 53100000,
+      "hi": 53100027
+    },
+    {
+      "label": "W1",
+      "lo": 53200000,
+      "hi": 53200031
+    },
+    {
+      "label": "W1p_sprinkle",
+      "lo": 53300000,
+      "hi": 53300031
+    },
+    {
+      "label": "W1p_phase",
+      "lo": 53310000,
+      "hi": 53310031
+    },
+    {
+      "label": "W2",
+      "lo": 53400000,
+      "hi": 53400031
+    },
+    {
+      "label": "W3",
+      "lo": 53500000,
+      "hi": 53500031
+    },
+    {
+      "label": "X_null_q1_23",
+      "lo": 53600000,
+      "hi": 53600031
+    },
+    {
+      "label": "X_sub_q1_r32",
+      "lo": 53610000,
+      "hi": 53610023
+    },
+    {
+      "label": "X_sub_q1_r48",
+      "lo": 53620000,
+      "hi": 53620023
+    },
+    {
+      "label": "X_weyl_q1_r2_pts",
+      "lo": 53630000,
+      "hi": 53630011
+    },
+    {
+      "label": "X_weyl_q1_r2_lm",
+      "lo": 53635000,
+      "hi": 53635011
+    },
+    {
+      "label": "X_weyl_q1_r32_pts",
+      "lo": 53640000,
+      "hi": 53640011
+    },
+    {
+      "label": "X_weyl_q1_r32_lm",
+      "lo": 53645000,
+      "hi": 53645011
+    },
+    {
+      "label": "X_weyl_q025_r4_pts",
+      "lo": 53650000,
+      "hi": 53650007
+    },
+    {
+      "label": "X_weyl_q025_r4_lm",
+      "lo": 53655000,
+      "hi": 53655007
+    },
+    {
+      "label": "X_weyl_q025_r32_pts",
+      "lo": 53660000,
+      "hi": 53660007
+    },
+    {
+      "label": "X_weyl_q025_r32_lm",
+      "lo": 53665000,
+      "hi": 53665007
+    },
+    {
+      "label": "M_warp_q4",
+      "lo": 53700000,
+      "hi": 53700017
+    },
+    {
+      "label": "M_warp_q1",
+      "lo": 53710000,
+      "hi": 53710017
+    },
+    {
+      "label": "W4",
+      "lo": 53800000,
+      "hi": 53800027
+    }
+  ],
+  "source_sha256": {
+    "docs/prereg/subspacing_s3_confirmatory.md": "66e4cbaf63acdb22d5a2067445342f301e9600db8f283dbff4fae5c444713ced",
+    "experiments/exploratory/subspacing_observer.py": "359509f17f23d08e62fed2cb927c5459d05ace3fe41de6f12e971d322308555a",
+    "experiments/exploratory/subspacing_wave_sim.py": "ca1bae3b3e50cf0b152b5f9a7dae94433930de9e6472ba58cd9df1fd3cfec1d0",
+    "experiments/positive_control/intrinsic_weyl_joint.py": "49ddb6bc2b7a4fa737235241221b0c50b94fb6ba02c338d5cf85d2bbd3287985",
+    "experiments/positive_control/seed_windows.py": "5a0b60d8e8d15f9283f2ebbd02aa76b724c683a3b464f1a025eab4e65be2acdf",
+    "experiments/subspacing_s3_confirmatory.py": "cd1250bfdb005abd629452da7ad6cc88c62a8c91404fa8fc97f8f339b1f37053",
+    "experiments/check_subspacing_s3_confirmatory.py": "0bba10ccb25dc4971a5604141f3d1e36d90a884cab4575ec03dbf4c5b7970a2b",
+    "tests/test_subspacing_s3_confirmatory.py": "fa52d23c66c95edc0003aaba5986e9f4fb9e752a14158ca2d7b8d1e6fdf2b58a"
+  },
+  "manifest_sha256": "36faebef6b7a252f0af7132f565596f694d82da4d492b548ad949ea467959019"
+}

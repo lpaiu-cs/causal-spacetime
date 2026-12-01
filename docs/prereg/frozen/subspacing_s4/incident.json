@@ -1,0 +1,53 @@
+{
+  "status": "ABORTED_FAIL_CLOSED_AT_G0",
+  "scientific_verdict": null,
+  "preflight_code_version": "87c100896edf89442ab3ca4d525402c5512c5f88",
+  "freeze_commit": "aec94bf",
+  "freeze_manifest_sha256": "65ce7de14b56aba57093dd8610aada6e16cdcfddd767f502432f117c52eabdeb",
+  "retired_seed_window": [
+    54000000,
+    54999999
+  ],
+  "jobs_completed_before_abort": 29,
+  "jobs_total": 202,
+  "wave_jobs_executed": 0,
+  "g0_violating_seeds": [
+    {
+      "arm": "N8_q4",
+      "seed": 54000000,
+      "viols": 3760,
+      "total_seconds": 87.3139365001116
+    },
+    {
+      "arm": "N8_q4",
+      "seed": 54000004,
+      "viols": 10891,
+      "total_seconds": 85.53236420010217
+    },
+    {
+      "arm": "N8_q4",
+      "seed": 54000012,
+      "viols": 7692,
+      "total_seconds": 88.09485139977187
+    },
+    {
+      "arm": "N8_q4",
+      "seed": 54000013,
+      "viols": 9283,
+      "total_seconds": 81.27480839984491
+    },
+    {
+      "arm": "N16_q4",
+      "seed": 54100006,
+      "viols": 23573,
+      "total_seconds": 180.15384269994684
+    },
+    {
+      "arm": "N16_q4",
+      "seed": 54100007,
+      "viols": 131,
+      "total_seconds": 183.94675180013292
+    }
+  ],
+  "root_cause": "Unpiloted max-sing[2] selector on misspecified flat-q=0 Gram matrix biased q=4 anchor draws toward curved boundary folds, combined with range(2) restart cap and unguarded lam_pf=1.0 step."
+}

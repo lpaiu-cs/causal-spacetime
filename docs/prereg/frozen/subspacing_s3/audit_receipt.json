@@ -1,0 +1,177 @@
+{
+  "audit_passed": true,
+  "head_commit": "b1c1f58798660992a34381c33875dc1182fc6a79",
+  "preflight_commit": "0be0673cc7c8af332ec5282549c0d2b98806b965",
+  "campaign_commit": "b1c1f58798660992a34381c33875dc1182fc6a79",
+  "elapsed_seconds": 230.89959020004608,
+  "seed_freshness": "disjoint from S1 (51M), S2 (52M), P11-P14, and <1M ranges",
+  "ast_blindness": {
+    "passed": true,
+    "imports": [
+      "__future__",
+      "annotations",
+      "czt",
+      "dataclass",
+      "dataclasses",
+      "fftconvolve",
+      "least_squares",
+      "minimize",
+      "minimize_scalar",
+      "numpy",
+      "scipy.optimize",
+      "scipy.signal",
+      "scipy.special",
+      "zeta"
+    ],
+    "leaks": []
+  },
+  "independent_quad_oracle": {
+    "passed": true,
+    "regimes_checked": 8,
+    "pairs_checked": 4224,
+    "mismatches": 0,
+    "max_abs_matrix_err": 1.6653345369377348e-15
+  },
+  "recomputed_gates": {
+    "verdict": "CONFIRMED",
+    "checks": {
+      "G0": true,
+      "G1": true,
+      "G1b": true,
+      "G1m": true,
+      "G1q": true,
+      "G2a": true,
+      "G2b": true,
+      "G3a": true,
+      "G3b": true,
+      "G3c": true,
+      "G4a": true,
+      "G4b": true,
+      "G4c": true,
+      "G5a": true,
+      "G5b": true,
+      "G5c": true,
+      "G6a": true,
+      "G6b": true,
+      "G6c": true,
+      "G7a": true,
+      "G7b": true,
+      "G7c": true,
+      "G8a": true,
+      "G8b": true,
+      "G8c": true,
+      "G8d": true,
+      "G9a": true,
+      "G9b": true
+    },
+    "disagreements": []
+  },
+  "spot_replays": [
+    {
+      "arm": "N22",
+      "seed": 53000000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "N23",
+      "seed": 53100000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "W1",
+      "seed": 53200000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "W1p",
+      "seed": 53300000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "W2",
+      "seed": 53400000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "W3",
+      "seed": 53500000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "W4",
+      "seed": 53800000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "X_null_q1_23",
+      "seed": 53600000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "X_sub_q1_r32",
+      "seed": 53610000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "X_sub_q1_r48",
+      "seed": 53620000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "M_warp_q4",
+      "seed": 53700000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "M_warp_q1",
+      "seed": 53710000,
+      "dz": 0.0,
+      "dq": 0.0,
+      "dfreq": 0.0,
+      "dc2": 0.0
+    },
+    {
+      "arm": "X_weyl_q1_r2",
+      "seed": 53630000,
+      "dratio": 0.0
+    },
+    {
+      "arm": "X_weyl_q1_r32",
+      "seed": 53640000,
+      "dratio": 0.0
+    }
+  ]
+}

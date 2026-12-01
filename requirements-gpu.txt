@@ -1,0 +1,6 @@
+# Optional CUDA acceleration for high-count GPU experiments.
+# Kept outside pyproject.toml because pyproject.toml is digest-pinned by
+# frozen P14 (O3/O3p/O4/O4b/O5/S6) and Paper A manifests, following the same
+# boundary used in .github/workflows/ci.yml for pytest-xdist and SciPy.
+# Install on CUDA 13 hosts via: python -m pip install -r requirements-gpu.txt
+cupy-cuda13x==14.2.0

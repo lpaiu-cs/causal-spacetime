@@ -1,0 +1,35 @@
+{
+  "status": "FAIL_CLOSED_G0_ABORT",
+  "scientific_verdict": null,
+  "code_version": "2580ca82c990a7b14cd701b1b892ed6d0b3c25a4",
+  "failing_job": {
+    "arm": "W4_q4",
+    "kind": "spectral",
+    "n": 4096,
+    "q": 4.0,
+    "mode": "circular_wave",
+    "r": 90.0,
+    "poisson": false,
+    "seed": 56310004,
+    "n_actual": 4096,
+    "phi": 2.403818723072087,
+    "lam_rest_full_over_lphys": 0.8479327436667082,
+    "viols": 4407,
+    "tip_min": [
+      0.00018215640400814914,
+      0.00024306610427371478
+    ],
+    "q_mle0": 7.56442920547945,
+    "used_qlock": true,
+    "q_hat": 6.811606354907757,
+    "q_abs_err": 2.811606354907757,
+    "q_signed_err": 2.811606354907757,
+    "z_mle": 2.6463688047117886,
+    "f_mle": 270.0,
+    "z_scan": 2.699941343337121,
+    "f_scan": 270.0,
+    "detected": false,
+    "freq_locked": false,
+    "total_seconds": 106.51162010012195
+  }
+}
