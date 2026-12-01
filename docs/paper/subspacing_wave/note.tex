@@ -19,7 +19,7 @@
 \newcommand{\lphys}{\ell_{\mathrm{phys}}}
 \newcommand{\doi}[1]{\url{https://doi.org/#1}}
 \title{Sub-discreteness gravitational-wave spectroscopy from\\
-$3{+}1\mathrm{D}$ causal-cone refinement and non-convex Brinkmann rigidity}
+$3{+}1\mathrm{D}$ causal-cone refinement and a non-convex Brinkmann soft valley}
 \author{Juneyoung Kim\thanks{Corresponding author. E-mail: \texttt{lpaiu.cs@gmail.com}}\\
 \small Independent researcher, Seoul, Republic of Korea}
 \date{}
@@ -27,81 +27,86 @@ $3{+}1\mathrm{D}$ causal-cone refinement and non-convex Brinkmann rigidity}
 \maketitle
 
 \begin{abstract}
-In a physical-volume Poisson sprinkling of $N$ events inside a four-dimensional
-Alexandrov diamond, the mean discreteness spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$
-exceeds the full rest-frame gravitational wavelength $\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$
-once $r > 9.5 N^{1/4}$ (at focusing $q = 4$). Pairwise interval-count triangulation
-encounters a phase-decoherence heuristic ceiling at $\alpha = \ln N/\ln r = 2$.
-Here we study global $3{+}1\mathrm{D}$ causal-cone feasibility refinement on exact
-circularly polarized vacuum plane waves using only causal order and $N$ under
-known-diamond and background-family priors. First, in $18$ truth-assisted
-geometric probes ($N \in \{2048, 4096, 8192\}$), we find a non-convex
-Schwarzian--Brinkmann cubic soft valley ($18/18$ chord violations) whose conformal
-null-coordinate residual contracts as $N^{-\gamma_{\mathrm{val}}}$ with
-$\gamma_{\mathrm{val}} = 0.761 \pm 0.020$ (SE; $95\%$ CI $[0.719, 0.804]$).
-Second, coupling hard-wall cone refinement with a $\mathrm{Beta}(2,2)$
-interval-volume lock and matched-shell ($\beta_{\mathrm{score}} = 0.5N$) spin-2
-spectroscopy across $184$ held-out blind GPU realizations ($N \le 16{,}384$,
-$512\times$ fewer events than an archived $2^{23}$-event triangulation run) in
-the fourth frozen campaign (\texttt{S4d}, after three \texttt{G0} feasibility
-aborts) yields $184/184$ zero-violation embeddings, $0/82$ null false alarms
-($\max Z_{\mathrm{scan}} = 3.26 < 3.75$), $16/16$ detections at
-$\lambda_{\mathrm{rest}} = 0.57\,\lphys$ ($q=4$) with slope $+0.346 \pm 0.030$
-(SE), and weak-focusing ($q=1$) separation $+1.183$ ($17/22$ locks, $13/22$
-detections) at $0.61\,\lphys$. Preregistered evaluation passes $17/20$ gates
-(\texttt{MIXED\_OR\_FAIL}, missing $N=4096$ onset and $q=1$ binary-TPR bounds).
+In a four-dimensional Alexandrov diamond populated with $N$ events by
+physical-volume sprinkling ($168$ fixed-$N$ and $16$ Poisson spectral runs),
+the mean discreteness spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ exceeds
+the full central-observer carrier wavelength $\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$
+once $r > 9.54 N^{1/4}$ (at focusing $q = 4$). Pairwise interval-count
+triangulation encounters a phase-decoherence heuristic ceiling near
+$\alpha = \ln N/\ln r = 2$. We study global $3{+}1\mathrm{D}$ causal-cone
+refinement on known-family, on-grid circularly polarized vacuum plane waves
+from causal order and $N$ under known-diamond and background-family priors.
+First, $18$ truth-assisted geometric probes ($N \in \{2048, 4096, 8192\}$) find
+a non-convex Schwarzian--Brinkmann cubic soft valley ($18/18$ chord violations)
+whose conformal null-coordinate residual contracts as $N^{-\gamma_{\mathrm{val}}}$
+with $\gamma_{\mathrm{val}} = 0.761 \pm 0.020$ (SE; $95\%$ CI $[0.719, 0.804]$).
+Second, combining hard-wall cone refinement, a $\mathrm{Beta}(2,2)$ volume
+lock, and matched-shell ($\beta_{\mathrm{score}} = 0.5N$) spin-2 spectroscopy
+across $184$ blind GPU runs ($N \le 16{,}384$, $512\times$ fewer events than an
+archived $2^{23}$-event triangulation run) in the fourth frozen campaign
+(\texttt{S4d}, after three \texttt{G0} aborts; with an observer--phase seed
+coupling disclosed in the $16$ Poisson runs) yields $184/184$ zero-violation
+embeddings, $0/82$ null triggers ($\max Z_{\mathrm{scan}} = 3.26 < 3.75$),
+$16/16$ detections at $\lambda_{\mathrm{rest}} = 0.57\,\lphys$ ($q=4$) with
+slope $+0.346 \pm 0.030$ (SE), and weak-focusing ($q=1$) separation $+1.183$
+($17/22$ locks, $13/22$ detections) at $0.61\,\lphys$. Preregistered evaluation
+passes $17/20$ gates (\texttt{MIXED\_OR\_FAIL}, missing $N=4096$ onset and $q=1$
+binary-TPR bounds).
 \end{abstract}
 
-\noindent\textbf{Keywords} Causal sets $\cdot$ Gravitational waves $\cdot$
-Sub-discreteness resolution $\cdot$ Causal-cone rigidity $\cdot$
-Brinkmann plane waves $\cdot$ Weyl curvature
+\noindent\textbf{Keywords:} causal sets, gravitational waves, sub-discreteness
+resolution, causal-cone refinement, Brinkmann plane waves, Weyl curvature
 
 \section{Introduction}\label{sec:intro}
 A foundational principle of causal set theory is that the discrete partial order
 of a spacetime sprinkling, supplemented only by event counts to supply the
 conformal volume element, encodes Lorentzian continuum geometry above the
 discreteness scale $\lphys = \rho^{-1/4}$ \cite{zeeman,hkm,malament,blms,surya}.
-Operational curvature reconstructions from interval cardinalities,
-geodesic-deviation observables, and causal-set embeddings recover flat
-coordinates as well as Ricci and Weyl curvature when the curvature varies
-mildly across an Alexandrov diamond $I(p_-, p_+)$ of proper duration $T$
-\cite{myrheim,henson06,gs07,bd10,madsen,ib}. Once a coherent gravitational
-wave oscillates rapidly inside $I(p_-, p_+)$ ($\lbar_u = 1/r \ll T$), however,
-low-order polynomial expansions of interval volumes average out the oscillatory
-tidal strain.
+Operational reconstructions from interval cardinalities and discrete embeddings
+demonstrate flat-space coordinate recovery ($1{+}1\mathrm{D}$ \cite{henson06}),
+local scalar and Riemann curvature estimation \cite{myrheim,gs07,bd10,madsen},
+and geodesic-deviation Weyl detectability estimates \cite{ib} when curvature
+varies mildly across an Alexandrov diamond $I(p_-, p_+)$ of proper duration $T$.
+Once a coherent gravitational wave oscillates rapidly inside $I(p_-, p_+)$
+($\lbar_u = 1/r \ll T$), however, low-order polynomial expansions of interval
+volumes average out the oscillatory tidal strain.
 
 This motivates a sharp operational question: can purely causal order relations
-detect a coherent gravitational wave when its \emph{full rest-frame wavelength}
-$\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$ drops strictly below the mean
-spacetime element spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$, and can
-non-triangulation relational observables break the $\alpha = 2$ scaling barrier
-($N = r^\alpha$) that limits single-event interval-count triangulation?
-Careful distinction between reduced and full wavelengths is essential. On our
-standard diamond with flat proper duration $T = \sqrt{2}$ and flat volume
-$V_0 = \pi/6$, a circularly polarized carrier phase $ru + \phi = u/\lbar_u + \phi$
-has reduced coordinate scale $\lbar_u = 1/r$, full coordinate period $2\pi/r$,
-and full rest-frame cycle $\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$. Previous
-blind pair-triangulation spectroscopy (the archival \texttt{S3} baseline
-summarized in Sect.~\ref{sec:results}) required $N = 2^{22}\text{--}2^{23}$
-events to resolve $r \le 160$ ($\alpha \ge 3.14$), where the \emph{reduced}
-scale $\lbar_{\mathrm{rest}} = \sqrt{2}/r$ fell to $0.511\,\lphys$ but the
-\emph{full} rest-frame cycle still spanned $3.21\,\lphys > 1$, and phase
-coherence collapsed as $\alpha \to 2^+$ because $O(N^{-1/2})$ volume-count
-jitter exceeded $\lbar_u$.
+detect a coherent gravitational wave when its \emph{full central-observer
+carrier wavelength} $\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$ drops strictly
+below the mean spacetime element spacing $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$,
+and can non-triangulation relational observables operate below the heuristic
+$\alpha = 2$ scaling ceiling ($N = r^\alpha$) of single-event interval-count
+triangulation? Careful distinction between reduced and full wavelengths is
+essential. For every $q \in [0, \pi^2)$ in \eqref{eq:rosen}, the conjugate-point
+separation $\pi/\sqrt{q} > 1$ ensures that the central worldline $x = 0,
+v = u + \tfrac12$ is an exact maximal timelike geodesic of proper duration
+$T = \sqrt{2}$ with four-velocity $U = \tfrac{1}{\sqrt{2}}(\partial_u +
+\partial_v)$ ($\dd u/\dd\tau = 1/\sqrt{2}$). Along this central free-fall
+observer, the circularly polarized carrier phase $ru + \phi = (r/\sqrt{2})\tau
++ \phi$ has reduced coordinate scale $\lbar_u = 1/r$, full coordinate period
+$2\pi/r$, and exact full rest-frame carrier wavelength
+$\lambda_{\mathrm{rest}} = \sqrt{2}\,2\pi/r$ (flat diamond volume $V_0 = \pi/6$).
+Previous blind pair-triangulation spectroscopy (the archival \texttt{S3}
+baseline summarized in Sect.~\ref{sec:results}) used $N = 2^{22}\text{--}2^{23}$
+events on its primary $q=4$ ladder ($r \le 160$, $\alpha \in [3.14, 3.67]$),
+where the \emph{reduced} scale $\lbar_{\mathrm{rest}} = \sqrt{2}/r$ fell to
+$0.511\,\lphys$ while the \emph{full} carrier cycle remained $3.21\,\lphys > 1$,
+and heuristic phase decoherence is expected as $\alpha \to 2^+$ once
+$O(N^{-1/2})$ volume-count jitter exceeds $\lbar_u$.
 
 In this paper we investigate global $3{+}1\mathrm{D}$ causal-cone refinement
-below $\alpha = 2$ and below $\lphys$ on exact circularly polarized vacuum
-plane waves, keeping the entire mathematical derivation self-contained and all
-empirical claims strictly conservative:
+below $\alpha = 2$ and below $\lphys$ on known-family, on-grid circularly
+polarized vacuum plane waves, keeping the entire mathematical derivation
+self-contained and all empirical claims strictly conservative:
 \begin{enumerate}
-\item \emph{Heuristic resolution scaling and non-convex Brinkmann rigidity
+\item \emph{Heuristic resolution scaling and a non-convex Brinkmann soft valley
 (Sects.~\ref{sec:geometry}--\ref{sec:rigidity}):} We derive the exact Rosen
 causal-order law, its conformal Minkowski chart, and a heuristic shell-score
 scaling relation $\alpha > \max(1/\gamma,\, 4/(2+\gamma))$ linking coordinate
 precision $\sigma \sim N^{-\gamma}$ to coherent spin-2 cone spectroscopy. We
-show that while straight-ray perturbations of a $3{+}1\mathrm{D}$ causal
-embedding hit order violations at $O(N^{-2})$, the exact zero-violation
-feasible set $\{X : v(X) = 0\}$ is non-convex and admits a collective
+contrast typical straight-ray perturbations against the nonlinear feasible set
+$\{X : v(X) = 0\}$, which is non-convex and admits a collective
 Schwarzian--Brinkmann cubic soft valley. In $18$ held-out truth-assisted probes
 ($q=4$, $N \in \{2048, 4096, 8192\}$), the projected conformal null-coordinate
 residual contracts as $N^{-\gamma_{\mathrm{val}}}$ with
@@ -124,17 +129,19 @@ self-normalized spin-2 spectroscopy with $W^2$-weighted quadratic detrending
 and a phase-only local $G_7$ scan.
 \item \emph{Held-out confirmatory campaign below $\alpha = 2$ and below
 $\lphys$ (Sect.~\ref{sec:results} and Appendix~\ref{app:prereg}):} Across
-$184$ held-out blind spectral runs and $18$ truth-assisted valley probes in
-\texttt{S4d} ($N \le 16{,}384$, $512\times$ fewer events than the archived
-$N = 2^{23}$ triangulation run, conditional on untangler remediation after
-three earlier \texttt{G0} feasibility-aborted campaigns \texttt{S4}--\texttt{S4c}),
-all $184/184$ blind runs achieve exact $v = 0$ with open-diamond margin
-$\ge 2.0\times 10^{-4}$ (and $18/18$ valley probes achieve $v_{\mathrm{proj}} = 0$),
-$0/82$ null runs across five regimes (including curved warped and spin-2
-sheared controls) exceed $Z_{\mathrm{th}} = 3.75$ ($\max Z_{\mathrm{scan}} = 3.259$),
-deep sub-discreteness wave detection at $\alpha = 1.85$ reaches $16/16$
-($100\%$) at full rest-frame cycle $\lambda_{\mathrm{rest}} = 0.57\,\lphys$
-($q=4$) with zero wave--null distribution overlap and positive scaling slope
+$184$ blind spectral runs ($168$ fixed-$N$ and $16$ Poisson) and $18$
+truth-assisted valley probes in \texttt{S4d} ($N \le 16{,}384$, $512\times$
+fewer events than the archived $N = 2^{23}$ triangulation run, conditional on
+untangler remediation after three earlier \texttt{G0} feasibility-aborted
+campaigns \texttt{S4}--\texttt{S4c}, with an observer--phase seed coupling
+disclosed in the $16$ Poisson runs), all $184/184$ blind runs achieve exact
+$v = 0$ with open-diamond margin $\ge 2.00\times 10^{-4}$ by construction (and
+$18/18$ valley probes achieve $v_{\mathrm{proj}} = 0$), $0/82$ null runs across
+five regimes (including curved warped and spin-2 sheared controls) exceed
+$Z_{\mathrm{th}} = 3.75$ ($\max Z_{\mathrm{scan}} = 3.259$), deep
+sub-discreteness wave detection at $\alpha = 1.85$ reaches $16/16$ ($100\%$)
+at full carrier cycle $\lambda_{\mathrm{rest}} = 0.57\,\lphys$ ($q=4$) with no
+sample overlap against matched nulls and positive scaling slope
 $+0.346 \pm 0.030$ (SE), and weak-focusing ($q=1$) separation reaches $+1.183$
 (two-sided Welch $p = 2.2\times 10^{-5}$, $17/22$ wavenumber locks, $13/22$
 detections) at $0.61\,\lphys$. In accordance with our preregistered gate
@@ -153,7 +160,7 @@ coordinates, and physical volume density as distinct operational layers.
 \subsection{Circular vacuum plane waves and curved non-wave controls}
 Inside a Rosen slab $S = I \times \mathbb{R} \times \mathbb{R}^2$ with
 $I = (-\pi/(2\sqrt{q}),\,\pi/(2\sqrt{q})) \supset [-\tfrac12,\tfrac12]$ for
-$0 < q < \pi^2$ \cite{brinkmann25,ek62,penrose,gibbons75}, consider the plane-wave metric
+$0 < q < \pi^2$ \cite{brinkmann25,rosen37,ek62,penrose,gibbons75}, consider the plane-wave metric
 \begin{equation}
  \dd s^2 = -2\,\dd u\,\dd v + \gamma_{ij}(u)\,\dd x^i \dd x^j,
  \qquad i,j \in \{1,2\}.
@@ -173,13 +180,20 @@ where $R(\theta)$ is the planar rotation matrix. In Rosen coordinates the only
 nonvanishing Ricci component is $R_{uu} = 2q - \sinh^2(2\beta)/(2\lbar^2)$, so
 the constraint $\sinh(2\beta) = 2\lbar\sqrt{q}$ makes \eqref{eq:circular} an
 \emph{exact vacuum} solution ($R_{ab} = 0$) for every $q \in (0,\pi^2)$ and
-$\lbar > 0$. Its Brinkmann tidal curvature eigenvalues are
-$\pm\sqrt{q\,[r^2 + 4q\sec^2(\sqrt{q}\,u)]}$ (midpoint amplitude
-$C_{\mathrm{peak}} = \sqrt{q(r^2 + 4q)}$), with transverse metric strain
-$t = \tanh(2\beta) = 2\lbar\sqrt{q}/\sqrt{1 + 4q\lbar^2}$. Setting $\beta = 0$
-defines the conformally flat comparison background $\gamma_0(u) = a(u)^2 I_2$,
-which matches the isotropic focusing envelope $a(u)$ and coarse-grained energy
-flux $R_{uu} = 2q$ while carrying zero Weyl curvature ($C_{abcd} \equiv 0$).
+$\lbar > 0$. In a transverse orthonormal frame tied to the null coordinate
+$\partial_u$, its Brinkmann tidal curvature profile $R_{uAuB}$ has eigenvalues
+$\pm\sqrt{q\,[r^2 + 4q\sec^2(\sqrt{q}\,u)]}$ (minimum at the midpoint $u = 0$,
+$C_{\mathrm{mid}} := |R_{uAuB}(0)| = \sqrt{q(r^2 + 4q)}$); along the central
+free-fall geodesic $U = \tfrac{1}{\sqrt{2}}(\partial_u + \partial_v)$
+($\dd u/\dd\tau = 1/\sqrt{2}$), the orthonormal electric Weyl tidal tensor is
+$E_{AB} = R_{\mu A\nu B} U^\mu U^\nu = \tfrac12 R_{uAuB}$, giving the
+null-boost-invariant dimensionless tidal strength
+$(\Delta u)^2 C_{\mathrm{mid}} = T^2 |E_{\mathrm{mid}}| = C_{\mathrm{mid}}$,
+with transverse metric strain $t = \tanh(2\beta) = 2\lbar\sqrt{q}/\sqrt{1 + 4q\lbar^2}$.
+Setting $\beta = 0$ defines the conformally flat comparison background
+$\gamma_0(u) = a(u)^2 I_2$, which shares the isotropic focusing envelope $a(u)$
+(carrying non-vacuum null-dust Ricci curvature $R_{uu} = 2q$ matching the
+background focusing equation $a''/a = -q$, while $C_{abcd} \equiv 0$).
 
 To verify specificity when the detector's one-parameter focusing prior
 $\cos(\sqrt{q}\,u)$ is misspecified or when static spin-2 Weyl tidal curvature
@@ -197,10 +211,10 @@ with $\theta_0 = 0.42\text{ rad}$. Here \texttt{warped\_background}
 $u$-parity and $R_{uu} = -2a_w''/a_w > 2.44$ at $q = 4$, whereas
 \texttt{sheared\_background} \eqref{eq:sheared} preserves $\sqrt{|\det g_s|} =
 a(u)^2$, satisfies $R_{uu} = 2(q - \beta_s'^2) \in [7.976, 7.995]$ at $q=4$,
-and carries smooth non-oscillatory spin-2 Weyl curvature with orthonormal
-Brinkmann tidal eigenvalue magnitude
-$|\beta_s'' - 2\sqrt{q}\tan(\sqrt{q}\,u)\beta_s'| \in [0, 0.625]$ (crossing
-zero at $u \approx 0.087$; eigenvalue splitting $2|\cdots| \in [0, 1.251]$).
+and carries smooth non-oscillatory spin-2 Weyl curvature with Brinkmann
+profile $|R_{uAuB}| = |\beta_s'' - 2\sqrt{q}\tan(\sqrt{q}\,u)\beta_s'| \in
+[0, 0.625]$ (crossing zero at $u \approx 0.087$; profile eigenvalue splitting
+$2|\cdots| \in [0, 1.251]$, rest-frame $|E_{AB}| = \tfrac12|R_{uAuB}| \le 0.313$).
 
 \begin{proposition}[Exact algebraic causal relation on Rosen slabs]\label{prop:order}
 On a Rosen slab $S$ with metric~\eqref{eq:rosen} and future orientation
@@ -235,14 +249,22 @@ integral matrix to $M(u_1,u_2) = m(u_1,u_2) I_2 + E_{\lbar}(u_1,u_2)$, where
  \qquad T(\psi) = \begin{pmatrix}\cos\psi & \sin\psi\\ \sin\psi & -\cos\psi\end{pmatrix}.
  \label{eq:Elam}
 \end{align}
-The physical volume element $\sqrt{|\det g|} = \cosh(2\beta)\,a(u)^2$
-($\cosh(2\beta) = \sqrt{1 + 4q\lbar^2}$) depends only on $u$, enabling exact
-rejection-free Poisson sprinkling inside $I(p_-, p_+)$ via Gauss-quadrature CDF
-inversion of the slice measure $\pi\sqrt{|\det g|}\,\det\bigl(M(-\tfrac12,u)^{-1}
-+ M(u,\tfrac12)^{-1}\bigr)^{-1/2}$. At $q = 4$, $V_{\mathrm{phys}} = 0.7521$
+In the rescaled $(u, v, y)$ chart, the physical volume element
+$\sqrt{|\det g_y|} = \cosh(2\beta)\,a(u)^2$ (with
+$\cosh(2\beta) = \sqrt{1 + 4q\lbar^2}$) depends only on $u$, enabling numerical
+rejection-free sprinkling inside $I(p_-, p_+)$ via high-order Gauss-quadrature
+CDF inversion of the slice volume measure
+\[
+ \pi\sqrt{|\det g_y|}\,
+ \det\!\bigl(M(-\tfrac12,u)^{-1} + M(u,\tfrac12)^{-1}\bigr)^{-1/2}.
+\]
+At $q = 4$, $V_{\mathrm{phys}} = 0.7521$
 (background), $0.7927$ (warped), $0.7516$ (sheared); at $q = 1$,
-$V_{\mathrm{phys}} = 0.5622$ (background). All physical discreteness lengths
-$\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ include the exact $\cosh(2\beta)$ factor.
+$V_{\mathrm{phys}} = 0.5622$ (background). All \texttt{S4d} physical
+discreteness lengths $\lphys = (V_{\mathrm{phys}}/N)^{1/4}$ include the exact
+$\cosh(2\beta)$ factor (whereas the earlier archived \texttt{S3} JSON used a
+legacy wave-volume convention omitting $\cosh(2\beta)$, shifting \texttt{S3}
+\texttt{W1} by $0.05\%$ from $6.744$ to $6.747$).
 
 \subsection{Exact conformal Minkowski chart and \texorpdfstring{$\mathrm{Beta}(2,2)$}{Beta(2,2)} volume law}
 For the conformally flat background $\gamma_0(q)$ ($E_{\lbar} = 0$), let
@@ -271,13 +293,16 @@ to $\rho_q(a) = \cos^4(\sqrt{q}\,u) = \bigl[1 + (k M_q (a - \tfrac12))^2\bigr]^{
 ($k = \sqrt{q}$), creating an $11.7{:}1$ ($\sec^4(1) = 11.73$) center-to-tip
 density contrast at $q = 4$ (versus $1.7{:}1$ at $q = 1$ and $1{:}1$ at $q = 0$).
 
-Because null boosts fixing $a$ preserve $\rho_q(a)$ and the Minkowski measure,
-the cross-sectional 3-volume of any Minkowski Alexandrov interval $I(x_i, x_j)$
-at fixed $a = a_i + s(a_j - a_i)$ ($s \in [0,1]$) integrates over $b$ and the
-transverse disk $|\vec{Y}|^2 \le \min\bigl((a-a_i)(b-b_i),\,(a_j-a)(b_j-b)\bigr)$
-to the exact $\mathrm{Beta}(2,2)$ weight $6s(1-s)$ times $\frac{\pi}{24}\tau_{ij}^4$.
-Hence the normalized physical interval volume fraction is \emph{exact} for every
-causal pair $x_i \preceq_0 x_j$ regardless of transverse displacement:
+Because null rotations $(a, b, \vec{Y}) \mapsto (a, b + 2\vec{c}\cdot\vec{Y} +
+|\vec{c}|^2 a, \vec{Y} + \vec{c}\,a)$ with $\vec{c} = -\Delta\vec{Y}/\Delta a$
+fix $a$, preserve $\rho_q(a)$ and the Minkowski measure, and align any causal
+pair $x_i \preceq_0 x_j$ to $\Delta\vec{Y} = 0$, the cross-sectional 3-volume
+of $I(x_i, x_j)$ at fixed $a = a_i + s(a_j - a_i)$ ($s \in [0,1]$) integrates
+over $b$ and the transverse disk
+$|\vec{Y}|^2 \le \min\bigl((a-a_i)(b-b_i),\,(a_j-a)(b_j-b)\bigr)$ to the exact
+$\mathrm{Beta}(2,2)$ weight $6s(1-s)\,\dd s$ times $\frac{\pi}{24}\tau_{ij}^4$.
+Hence the normalized continuum physical interval volume fraction is \emph{exact}
+for every causal pair $x_i \preceq_0 x_j$ regardless of transverse displacement:
 \begin{equation}
  \frac{V_q(x_i, x_j)}{V_q(p_-, p_+)}
  = \frac{I_q(a_i, a_j)}{I_q(0, 1)}\,\bigl[(T_j - T_i)^2 - |\vec{x}_j - \vec{x}_i|^2\bigr]^2,
@@ -286,10 +311,12 @@ causal pair $x_i \preceq_0 x_j$ regardless of transverse displacement:
  \label{eq:beta22}
 \end{equation}
 Setting $x_i = p_-$ ($a_1 = 0$) or $x_j = p_+$ ($a_2 = 1$) gives closed-form
-expected past and future fractions $p_i^{\mathrm{pred}}(X;q)$ and
-$f_i^{\mathrm{pred}}(X;q)$ directly from order popcounts.
+continuum past and future volume fractions $p_i^{\mathrm{pred}}(X;q)$ and
+$f_i^{\mathrm{pred}}(X;q)$, which match observed strict popcount fractions
+$p_i, f_i$ divided by $N$ up to finite-$N$ fluctuations (and an $(N-1)/N$
+self-exclusion factor on fixed-$N$ sprinklings).
 
-\subsection{Heuristic \texorpdfstring{$\sigma = N^{-\gamma}$}{sigma = N^-gamma} shell-score scaling and the \texorpdfstring{$(4/3, 2)$}{(4/3, 2)} bracket}
+\subsection{Heuristic \texorpdfstring{$\sigma = N^{-\gamma}$}{sigma = N\textasciicircum(-gamma)} shell-score scaling and the \texorpdfstring{$(4/3, 2)$}{(4/3, 2)} bracket}
 Integrating \eqref{eq:Elam} by parts on any interval $[u_1, u_2]$ with
 $u_2 - u_1 \gg \lbar$ pulls down one factor of $\lbar = 1/r$, so
 $E_{\lbar}(u_1, u_2) = O(t\lbar) = O(\lbar^2)$. For a pair with $u_j > u_i$ on
@@ -351,7 +378,7 @@ with coherent SNR growth exponent
 \begin{equation}
  s_{\mathrm{th}}(\alpha; \gamma) = 1 + \frac{\gamma}{2} - \frac{2}{\alpha}
  \qquad\bigl(s_{\mathrm{th}}(1.85; 1) = +0.419,\;
- s_{\mathrm{th}}(1.85; 0.761) = +0.300\bigr).
+ s_{\mathrm{th}}(1.85; 0.761) = +0.299\bigr).
  \label{eq:snr_slope}
 \end{equation}
 \item The crossover $1/\gamma = 4/(2+\gamma)$ occurs at $\gamma = 2/3$
@@ -365,18 +392,21 @@ threshold $N\lbar \to \infty$ ($\alpha > 1$). Without coordinates, however, $N$
 events carry $4N$ continuous embedding degrees of freedom that partially absorb
 the wave's endpoint shifts, as we examine next.
 
-\section{Non-convex Brinkmann rigidity and Route-C shear absorption}\label{sec:rigidity}
+\section{Non-convex Brinkmann soft valley and partial shear absorption}\label{sec:rigidity}
 
 \subsection{The Schwarzian--Brinkmann cubic soft valley}
 In $3{+}1\mathrm{D}$ Minkowski space, fixing the causal diamond tips
 $p_-, p_+$ reduces the $15$-parameter conformal group to a $7$-parameter
 tip-preserving subgroup $G_7$ (dilation $\log\lambda$, spatial $\mathrm{SO}(3)$
 rotations $\vec{\omega}$, and three special conformal boosts $\vec{\eta}$).
-Along any fixed straight ray $X_{\mathrm{true}} + \varepsilon\,\delta X$
-orthogonal to $G_7$, the $O(N^2)$ pairs have minimum light-cone margin
-$O(N^{-2})$, so straight-line feasibility breaks at $\varepsilon_{\max} \sim N^{-2}$.
-Crucially, however, straight-line rigidity does \emph{not} bound the width of
-the full nonlinear feasible set $\{X \in \mathbb{R}^{4N} : v(X) = 0\}$.
+Heuristically, along a generic unit-norm straight ray
+$X_{\mathrm{true}} + \varepsilon\,\delta X$ orthogonal to $G_7$ with global
+support across all events, the $O(N^2)$ pairs have minimum light-cone margin
+$O(N^{-2})$, so typical global straight-line perturbations hit order violations
+at $\varepsilon_{\max} \sim N^{-2}$ (sparse localized perturbations supported
+on $O(1)$ events perturb only $O(N)$ pairs and break later). Crucially,
+straight-line feasibility does \emph{not} capture the full nonlinear feasible
+set $\{X \in \mathbb{R}^{4N} : v(X) = 0\}$.
 
 To probe a smooth, low-order non-conformal collective deformation of a
 $3{+}1\mathrm{D}$ causal diamond, consider an arbitrary smooth monotone
@@ -402,14 +432,16 @@ transforms as
  \{f, a\} = \frac{f'''}{f'} - \frac{3}{2}\!\left(\frac{f''}{f'}\right)^2.
  \label{eq:schwarzian}
 \end{equation}
-Whenever $f$ is a Mobius transformation ($\{f, a\} = 0$),
-\eqref{eq:brinkmann_triple} is an exact conformal map in $G_7$ (verified to
-$0/262{,}144$ pair sign mismatches). For the lowest non-Mobius tip-fixing mode
-$f(a) = a + A\,u_0(1 - 4u_0^2)$ ($u_0 = a - \tfrac12$, $\{f, a\} = -24A + O(A^2)$),
-all $O(A)$ first-derivative cone distortions cancel and only the higher-order
-Schwarzian shear survives. By coordinating $O(1/N)$ local event adjustments
-around near-null cones, a $3{+}1\mathrm{D}$ causal set can deform smoothly along
-this curved valley while maintaining strictly zero violations ($v = 0$).
+Whenever $f$ is a M\"obius transformation ($\{f, a\} = 0$),
+\eqref{eq:brinkmann_triple} is an exact conformal map in $G_7$ (checked to
+$0/262{,}144$ pair sign mismatches in unarchived exploratory verification). For
+the lowest non-M\"obius tip-fixing mode $f(a) = a + A\,u_0(1 - 4u_0^2)$
+($u_0 = a - \tfrac12$, $\{f, a\} = -24A + O(A^2)$), all first-derivative cone
+distortions cancel and only the third-derivative Schwarzian shear (linear in
+$A$) survives. Relaxing local near-null constraints around this pushed
+configuration allows the proximal solver below to locate zero-violation
+($v = 0$) realizations far from $X_{\mathrm{true}}$ (without claiming a
+connected $v = 0$ path between the endpoints).
 
 In our held-out truth-assisted valley probe (\texttt{V\_valley\_q4}, $q = 4.0$,
 $n = 6$ realizations each at $N \in \{2048, 4096, 8192\}$; Fig.~\ref{fig:landscape}b),
@@ -417,26 +449,46 @@ each realization pushes $X_{\mathrm{true}}$ to $A = 0.25$ via
 \eqref{eq:brinkmann_triple} and runs L-BFGS-B proximal continuation
 $\mathcal{L}_{\mathrm{hinge}}(X; 0) + \tfrac12\mu\|X - X_{\mathrm{push}}\|^2$
 with $\mu \in (10^{-2}, 10^{-4}, 10^{-6}, 0.0)$ ($350$ iterations per nonzero
-stage, $1200$ iterations at $\mu = 0$, open-diamond boundary penalty
-$\texttt{tip\_m} = 10^{-4}, \texttt{tip\_weight} = 20$), followed by interior
-$G_7$ alignment to $X_{\mathrm{true}}$. Note that the frozen observable key
-\texttt{u\_rms} measures the interior ($T \in [0.2, 0.8]$) conformal
-null-coordinate residual $a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$
-where $a = T + Z = u_0 + \tfrac12$; since $\dd u/\dd a = M_q \cos^2(\sqrt{q}\,u)
-\in [0.45, 1.56]$ on the interior at $q = 4$, the contraction exponent of
-$\Delta a$ matches that of Rosen $\Delta u$ up to bounded Jacobian weighting:
+stage, $1200$ iterations at $\mu = 0$), where the unnormalized squared-hinge
+objective over all ordered pairs $i \neq j$ is
+\begin{align}
+ \mathcal{L}_{\mathrm{hinge}}(X; m)
+ &= \frac{1}{2}\sum_{i \neq j}\bigl[\max(0,\, m - \sigma_{ij} g_{ij})\bigr]^2 \notag\\
+ &\quad + \frac{w_{\mathrm{tip}}}{2}\sum_{i=1}^N \Bigl(
+   \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (T_i - |\vec{x}_i|)\bigr)\bigr]^2
+   + \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (1 - T_i - |\vec{x}_i|)\bigr)\bigr]^2
+ \Bigr),
+ \label{eq:hinge}
+\end{align}
+with $\sigma_{ij} = +1$ if $x_i \prec x_j$ and $-1$ otherwise,
+$m_{\mathrm{tip}} = \max(m, 10^{-4})$, and $w_{\mathrm{tip}} = 20$ here ($50$
+in the blind observer). Each projected embedding $X_{\mathrm{proj}}$ is then
+$G_7$-aligned to $X_{\mathrm{true}}$ on the interior core mask
+$T \in [0.2, 0.8],\; |\vec{x}| \le 0.70\,\min(T, 1-T)$ to produce
+$X_{\mathrm{proj}}^{\mathrm{al}}$. Note that the frozen observable key
+\texttt{u\_rms} measures the interior-core conformal null-coordinate residual
+$a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$ where $a = T + Z = u_0 + \tfrac12$.
+On this core mask, $|Z| \le |\vec{x}| \le 0.70\,\min(T, 1-T)$ restricts
+$a \in [0.06, 0.94]$, so at $q = 4$ the Jacobian
+$\dd u/\dd a = M_q \cos^2(\sqrt{q}\,u)$ lies in $[0.54, 1.56]$ ($[0.45, 1.56]$
+across all $u \in [-\tfrac12, \tfrac12]$); this bounded factor relates
+$\mathrm{RMS}(\Delta u)$ and $\mathrm{RMS}(\Delta a)$ up to a constant factor
+without guaranteeing identical three-point finite-$N$ regression slopes:
 \begin{itemize}
 \item Every realization ($18/18$) achieves exact $v_{\mathrm{proj}} = 0$ while
-remaining far from $X_{\mathrm{true}}$: $G_7$-aligned interior $a_{\mathrm{rms}}$
-equals $(2.00 \pm 0.06)\times 10^{-2}$ (SD; $40.9/N$) at $N = 2048$,
-$(1.19 \pm 0.04)\times 10^{-2}$ (SD; $48.7/N$) at $N = 4096$, and
-$(6.97 \pm 0.50)\times 10^{-3}$ (SD; $57.1/N$) at $N = 8192$ (degree-3
-polynomials capture mean $97.8\%$, minimum $96.9\%$ of variance).
-\item Every midpoint chord $\tfrac12(X_{\mathrm{true}} + X_{\mathrm{proj}})$
+remaining far from $X_{\mathrm{true}}$: $G_7$-aligned interior-core
+$a_{\mathrm{rms}}$ equals $(2.00 \pm 0.06)\times 10^{-2}$ (SD; $40.9/N$) at
+$N = 2048$, $(1.19 \pm 0.04)\times 10^{-2}$ (SD; $48.7/N$) at $N = 4096$, and
+$(6.97 \pm 0.50)\times 10^{-3}$ (SD; $57.1/N$) at $N = 8192$ (a degree-3
+polynomial fit in $(T-\tfrac12, Z, Y_1, Y_2)$ on the interior core accounts for
+uncentered sum-of-squares ratio $\sum\mathrm{smooth}^2/\sum(\Delta a)^2$ of
+mean $97.8\%$, minimum $96.9\%$).
+\item Every midpoint chord $\tfrac12(X_{\mathrm{true}} + X_{\mathrm{proj}}^{\mathrm{al}})$
 violates $120\text{--}300$ causal relations ($18/18$, all exceeding the frozen
 $\ge 20$ threshold), numerically confirming the non-convexity of the
 zero-violation causal realization space along this mode.
-\item Across the three probed sizes, the held-out OLS contraction exponent is
+\item Across the three probed sizes ($N \in \{2048, 4096, 8192\}$), the
+held-out OLS contraction exponent of $a_{\mathrm{rms}}$ is
 \begin{equation}
  \gamma_{\mathrm{val}} = 0.7612 \pm 0.0200\text{ (SE)}, \qquad
  95\%\text{ CI } [0.7188,\, 0.8035]
@@ -444,144 +496,188 @@ zero-violation causal realization space along this mode.
 \end{equation}
 (local slopes $0.748$ on $2\mathrm{k}\to 4\mathrm{k}$ and $0.771$ on
 $4\mathrm{k}\to 8\mathrm{k}$; pure cubic coefficient $A_{\mathrm{eff}}$ decays
-faster with local slopes $1.331$ and $1.190$, while local cell residuals
-$a_{\mathrm{loc}}$ scale as $N^{-0.87}$ on the valley boundary). Because this
-probe tests one deformation family at a single amplitude ($A = 0.25$) and three
-finite sizes ($N \le 8192$) and its $95\%$ CI excludes $1.0$, we neither claim
-pure $N^{-1}$ contraction nor treat \eqref{eq:gamma_val} as an asymptotic
-global diameter proof or blind estimator upper bound; rather, $\gamma_{\mathrm{val}}
-\in [0.72, 0.80]$ lies $13.1$ regression standard errors above $1/2$, consistent
-with the finite-$N$ sub-$\alpha=2$ sensitivity observed in Sect.~\ref{sec:results}.
+faster with local slopes $1.331$ and $1.190$, while post-polynomial local cell
+residuals $a_{\mathrm{loc}}$ scale as $N^{-0.87}$ on the valley boundary).
+Because this probe tests one truth-assisted deformation family at a single
+amplitude ($A = 0.25$) and three finite sizes ($N \le 8192$) and its $95\%$ CI
+excludes $1.0$, we neither claim pure $N^{-1}$ contraction nor treat
+\eqref{eq:gamma_val} as an asymptotic global diameter proof, a Rosen $\Delta u$
+finite-$N$ slope, or a blind estimator error bound; rather,
+$\gamma_{\mathrm{val}} \in [0.72, 0.80]$ lies $13.1$ regression standard errors
+above $1/2$, consistent with the finite-$N$ sub-$\alpha=2$ sensitivity observed
+in Sect.~\ref{sec:results}.
 \end{itemize}
-At finite $N \le 16{,}384$, the projected valley residual ($41\text{--}57/N$) is
-roughly $6\text{--}8\times$ wider than the local cell jitter ($6.3\text{--}7.5/N$,
-scaling as $N^{-0.87}$) and carries a direct physical signature: sliding along
-$A > 0$ flattens the central $\cos^4(\sqrt{q}\,u)$ density peak, shifting
-$\hat{q}$ downward by $\Delta q \approx -0.3\text{ to }-1.1$. Consequently,
-locking the embedding to the poset's own internal past/future interval counts
-$(p_i, f_i)$ via \eqref{eq:beta22} pulls strong-focusing embeddings off the
-Brinkmann wall using strictly internal order information.
+At the probed sizes $N \le 8192$, the projected valley residual ($41\text{--}57/N$)
+is roughly $6\text{--}8\times$ wider than the truth-assisted local cell
+residual ($6.3\text{--}7.5/N$, scaling as $N^{-0.87}$) and carries a direct
+physical signature: in unarchived exploratory diagnostics, sliding along $A > 0$
+flattens the central $\cos^4(\sqrt{q}\,u)$ density peak, shifting $\hat{q}$
+downward by $\Delta q \approx -0.3\text{ to }-1.1$. Consequently, locking the
+embedding to the poset's own internal past/future interval counts $(p_i, f_i)$
+via \eqref{eq:beta22} pulls strong-focusing embeddings off the Brinkmann wall
+using strictly internal order information.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=152mm]{Fig1.pdf}
 \caption{Heuristic resolution landscape and $3{+}1\mathrm{D}$ Brinkmann
 curved-valley scaling from held-out confirmatory data. \textbf{a} Full
-rest-frame wavelength $\lambda_{\mathrm{rest}}/\lphys$ vs.\ event count $N$,
-contrasting the $\alpha < 4/3$ shell shot-noise heuristic floor, the
-$\alpha = 2$ pairwise-triangulation ceiling, the archival \texttt{S3}
-pair-triangulation runs ($q=4$, $N = 2^{22}\text{--}2^{23}$, full cycle
-$3.21\text{--}6.75\,\lphys$), and \texttt{S4d} blind cone-refinement
-spectroscopy along $\alpha = 1.85$ ($N = 2048\text{--}16{,}384$, penetrating
-strictly below $\lphys$ to $0.57\,\lphys$ at $q=4$ and $0.61\,\lphys$ at $q=1$
-using $512\times$ fewer events than \texttt{S3} at $N = 2^{23}$). \textbf{b}
-Held-out truth-assisted \texttt{V\_valley\_q4} ($q=4$, $n=18$) scaling of the
-interior conformal $a$-residual RMS ($a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$,
-frozen key \texttt{u\_rms}; $\gamma_{\mathrm{val}} = 0.761$, $95\%$ CI
-$[0.719, 0.804]$, steeper than $N^{-1/2}$) and local cell residuals
-($\propto N^{-0.87}$); all $18/18$ realizations satisfy $v_{\mathrm{proj}} = 0$
-with $120\text{--}300$ midpoint chord violations.}
+central-observer carrier wavelength $\lambda_{\mathrm{rest}}/\lphys$ vs.\ event
+count $N$, contrasting the $\alpha < 4/3$ shell shot-noise heuristic floor, the
+$\alpha = 2$ pairwise-triangulation ceiling, the archival \texttt{S3} primary
+$q=4$ pair-triangulation ladder ($N = 2^{22}\text{--}2^{23}$, full cycle
+$3.21\text{--}6.75\,\lphys$ under the archived \texttt{S3} legacy volume
+convention, or $3.21\text{--}6.74\,\lphys$ with $\cosh 2\beta$), and
+\texttt{S4d} blind cone-refinement spectroscopy along $\alpha = 1.85$
+($N = 2048\text{--}16{,}384$, penetrating strictly below $\lphys$ to
+$0.57\,\lphys$ at $q=4$ and $0.61\,\lphys$ at $q=1$ using $512\times$ fewer
+events than the archived \texttt{S3} $N = 2^{23}$ run). \textbf{b} Held-out
+truth-assisted \texttt{V\_valley\_q4} ($q=4$, $n=18$) scaling of the
+interior-core conformal $a$-residual RMS ($a_{\mathrm{rms}} \equiv
+\mathrm{RMS}(\Delta a)$, frozen key \texttt{u\_rms}; $\gamma_{\mathrm{val}} =
+0.761$, $95\%$ CI $[0.719, 0.804]$, steeper than $N^{-1/2}$) and post-polynomial
+local cell residuals ($\propto N^{-0.87}$); all $18/18$ realizations satisfy
+$v_{\mathrm{proj}} = 0$ with $120\text{--}300$ midpoint chord violations.}
 \label{fig:landscape}
 \end{figure}
 
 \subsection{Partial single-event shear absorption and boundary-shell matching}
-A second geometric phenomenon governs wave-signal survival in any flat-chart
-causal embedding. Because \eqref{eq:wavekick} is a difference of endpoint terms
-at $u_i$ and $u_j$, individual event coordinates carry $4N$ continuous degrees
-of freedom that can partially absorb the leading endpoint-localized wave kicks
-within each event's light-cone neighborhood; however, because the transverse
-quadrupole $(\Delta\vec{Y}_{ij}^T \widetilde{T} \Delta\vec{Y}_{ij})$ varies
-with neighbor direction across overlapping cones, no flat-Minkowski coordinate
-adjustment can simultaneously cancel the multi-event Weyl curvature signal. In
-exploratory controlled diagnostics at $q \in \{1, 4\}$ comparing oracle truth
-coordinates against unbiased noisy-initialized $v = 0$ embeddings, this partial
-absorption leaves an empirical $\sim 43\%$ residual spectral amplitude.
+A second geometric phenomenon governs wave-signal survival in flat-chart causal
+embeddings. Because \eqref{eq:wavekick} is a difference of endpoint terms at
+$u_i$ and $u_j$, individual event coordinates carry $4N$ continuous degrees of
+freedom that can partially absorb leading endpoint-localized wave kicks within
+each event's light-cone neighborhood, while the direction-dependent transverse
+quadrupole $(\Delta\vec{Y}_{ij}^T \widetilde{T} \Delta\vec{Y}_{ij})$ prevents
+single-event shifts from canceling overlapping cones simultaneously. In
+unarchived exploratory diagnostics at $q \in \{1, 4\}$ comparing oracle truth
+coordinates against noisy-initialized $v = 0$ embeddings produced by our
+refinement pipeline, this partial absorption left an empirical $\sim 43\%$
+residual spectral amplitude.
 
-Simultaneously, strong repulsive logistic centering at $\beta \gg N$ evacuates
-all non-twin pairs out of the tight boundary shell $0 \le s_{ij} g_{ij} \lesssim 2/N$
-(because the number of pairs within margin $2/N$ is $O(N) < 4N$ degrees of
-freedom), suppressing active-face weights if scored at $\beta_{\mathrm{score}} \ge 2N$.
-Because blind $v = 0$ embeddings retain local cell residuals $\sim 6\text{--}7.5/N$,
-terminating refinement at a gentle zero-evacuation margin $m = 0.25/N$ and
-matching the score inverse width to $\beta_{\mathrm{score}} = 0.5N$ preserves
-the populated $[0.25/N, 2/N]$ contact shell and empirically recovers
-$\sim 25\text{--}30\%$ higher blind SNR than evacuated high-$\beta$ embeddings
-while keeping null tails flat.
+Simultaneously, in our refinement experiments, strong repulsive logistic
+centering at $\beta \gg N$ evacuated non-twin pairs out of the tight boundary
+shell $0 \le s_{ij}\tilde{g}_{ij} \lesssim 2/N$ (heuristically, the number of
+pairs inside a $O(1/N)$ margin is $O(N)$, comparable to the $4N$ coordinate
+degrees of freedom), suppressing active-face weights when scored at
+$\beta_{\mathrm{score}} \ge 2N$. Because the tested $v = 0$ embeddings retain
+multi-$1/N$ local cell residuals (e.g., $6.3\text{--}7.5/N$ in the truth-assisted
+$N \le 8192$ valley probe), terminating refinement at a gentle zero-evacuation
+margin $m = 0.25/N$ and matching the score inverse width to
+$\beta_{\mathrm{score}} = 0.5N$ preserved the populated $[0.25/N, 2/N]$ contact
+shell and recovered $\sim 25\text{--}30\%$ higher blind SNR in unarchived
+exploratory comparisons against high-$\beta$ centering while keeping null tails
+flat.
 
 \section{Blind cone refinement and matched-shell spectroscopy}\label{sec:observer}
 Our detector, implemented in
-\nolinkurl{experiments/exploratory/subspacing_cone_observer.py}, enforces a
-strict clean-room input interface: the entry point \texttt{observe\_cone}
+\texttt{experiments/\allowbreak exploratory/\allowbreak subspacing\_cone\_observer.py},
+enforces a clean-room input interface: the entry point \texttt{observe\_cone}
 receives \emph{only} a boolean causal-order callback \texttt{order\_query(rows, cols)}
 on randomly permuted event indices, event count $N$, and a deterministic
 observer seed, importing no generator, metric, or coordinate symbol (verified
-statically by AST audit). Importantly, ``order-only input'' is not ``prior-free'':
-the observer builds in four explicit structural assumptions shared across null
-and wave runs---(i) $3{+}1\mathrm{D}$ spacetime dimension, (ii) sampling from a
-single Alexandrov diamond with known extremal tips $p_\pm$ (implicit in the
-unit-diamond conformal target), (iii) the one-parameter isotropic focusing
-family $a(u) = \cos(\sqrt{q}\,u)$ for conformal gauge estimation, and (iv) a
-fixed blind search band $\Omega = \{36, 38, \dots, 320\}$ ($143$ bins) chosen
-prior to confirmatory execution. The pipeline comprises four stages:
+statically by AST audit; see Appendix~\ref{app:prereg} for a seed-stream
+coupling disclosed on the $16$ Poisson runs). Importantly, ``order-only input''
+is not ``prior-free'': the observer builds in four explicit structural
+assumptions shared across null and wave runs---(i) $3{+}1\mathrm{D}$ spacetime
+dimension, (ii) sampling from a single Alexandrov diamond with known extremal
+tips $p_\pm$ (implicit in the unit-diamond conformal target), (iii) the
+one-parameter isotropic focusing family $a(u) = \cos(\sqrt{q}\,u)$ for
+conformal gauge estimation, and (iv) a fixed blind search band
+$\Omega = \{36, 38, \dots, 320\}$ ($143$ bins) chosen prior to confirmatory
+execution. The pipeline comprises four stages:
 
 \begin{enumerate}
 \item \emph{Initialization and exact $v=0$ hard-wall untangling:}
 For each event $i$, GPU popcounts of the bit-packed causal matrices yield
 past/future fractions $(p_i, f_i)$ and rank time $t_{\mathrm{rank}}$. To
 prevent correlated topological sheet folds induced by flat-$q=0$ anchor
-triangulation at strong focusing ($q = 4$), the $20$-restart ($N \ge 8192$;
-$24$ for $N \le 4096$) untangler combines (i) unbiased $10\times 10$
-anchor-volume triangulation with $64$-anchor secondary fill (tried first on
-attempt $0$ for $N \ge 8192$ and alternating even restarts), (ii) a metric-free
-de-quadrupoled cone-overlap spectral initializer (\texttt{quad\_free\_ochiai\_init},
-tried first for $N \le 4096$ and on attempts $1, 5$ for $N \ge 8192$) computing
-normalized causal-cone overlap against $512$ mid-belt landmarks and projecting
-out degree-$1\text{--}3$ transverse polynomials before extracting the
-longitudinal axis, and (iii) an independent isotropic $3\mathrm{D}$
-ball-expansion fallback portfolio ($\beta \in \{2.5, 8, 30, 100, c_{\mathrm{top}}\}$),
-each perturbed by $10^{-5}$ twin-breaking micro-jitter. On the primary path,
-L-BFGS-B minimizes a one-sided diamond hard-wall logistic barrier up to
-$c_{\mathrm{top}} = \operatorname{clip}(0.05 N, 200, 600)$ (zero inward
-compression bias inside the diamond), followed by strict-feasibility hinge
-snapping (\texttt{polish\_strict\_feasible}) through descending positive
-micro-margins $(1.5\times 10^{-6}, 1.5\times 10^{-7}, 1.5\times 10^{-8})$
-with boundary weight $50$ and radial interior contraction
-(\texttt{min\_tip} $= 1.5\times 10^{-4}$) to achieve exact $v = 0$ inside the
-open diamond ($\min(T - |\vec{x}|, 1 - T - |\vec{x}|) > 0$). Only when $v > 0$
-persists does the solver engage $N^2$-scaled log-barrier continuation, exact
-outer null-corner rim relocation for isolated rim-trapped events, and a
-shielded hybrid fallback.
+triangulation at strong focusing ($q = 4$), the untangler branches on actual
+event count $N$ into three regimes:
+(a) $N \le 4096$ ($24$ restarts: attempt $0$ runs the metric-free
+de-quadrupoled cone-overlap spectral initializer \texttt{quad\_free\_ochiai\_init},
+attempts $1, 4, 8$ run unbiased anchor-volume triangulation
+\texttt{blind\_volume\_init}, and all remaining restarts run isotropic
+$3\mathrm{D}$ ball expansion \texttt{tiny\_ball\_init});
+(b) $4097 \le N \le 8191$ ($20$ restarts using the same cone-overlap-first
+order, exercised by $8/16$ Poisson realizations in \texttt{W8p\_q4} with
+$N_{\mathrm{actual}} < 8192$); and
+(c) $N \ge 8192$ ($20$ restarts: attempt $0$ and even attempts run
+\texttt{blind\_volume\_init}, attempts $1, 5$ run \texttt{quad\_free\_ochiai\_init},
+and remaining odd attempts run \texttt{tiny\_ball\_init}).
+Here \texttt{blind\_volume\_init} draws a target $10\times 10$ (minimum
+$6\times 6$, rank filter $\sigma_3/\sigma_1 \ge 0.02$) anchor biclique with up
+to $64$-anchor secondary fill; \texttt{quad\_free\_ochiai\_init} computes
+normalized cone overlap against $512$ mid-belt landmarks and projects out
+degree-$1\text{--}3$ transverse polynomials before extracting the longitudinal
+axis; and each initialization adds $10^{-5}$ twin-breaking micro-jitter. On the
+primary path, L-BFGS-B minimizes a one-sided diamond hard-wall logistic barrier
+over $\beta \in \{6, 25, 100, c_{\mathrm{top}}\}$ for anchor/overlap starts
+($\beta \in \{2.5, 8, 30, 100, c_{\mathrm{top}}\}$ for ball starts, with
+$c_{\mathrm{top}} = \operatorname{clip}(0.05 N, 200, 600)$ and wall weight
+$\max(20\beta, 500)$), followed by strict-feasibility hinge snapping
+(\texttt{polish\_strict\_feasible}) using \eqref{eq:hinge} ($w_{\mathrm{tip}} = 50$)
+through descending positive micro-margins $(1.5\times 10^{-6}, 1.5\times 10^{-7},
+1.5\times 10^{-8})$ (stopping early after any stage with $v = 0$ or $v > 50$)
+and uniform order-preserving radial contraction (\texttt{min\_tip} $= 1.5\times 10^{-4}$,
+subsequently $2.0\times 10^{-4}$ entering Stage~2) to achieve exact $v = 0$
+inside the open diamond. Only when $v > 0$ persists does the solver engage
+$N^2$-scaled log-barrier continuation, exact outer null-corner rim relocation
+for isolated rim-trapped events, and a shielded hybrid fallback.
 
 \item \emph{Blind seven-parameter conformal gauge and internal $\mathrm{Beta}(2,2)$ volume lock:}
 From the $v = 0$ conformal embedding $X$, the observer first centers isotropic
 conformal boosts and dilation, scans $256$ Fibonacci-sphere directions on $S^2$
 to locate the focusing axis $\hat{n} \to +Z$, and maximizes the exact
 normalized conformal background log-likelihood
-$\sum_i \bigl[\ln\rho_q(a_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\bigr]$
+\begin{equation}
+ \sum_{i=1}^N \Bigl[\ln\rho_q(a_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
+ \qquad
+ Z(q) = \int_{I_0}\rho_q(a)\,\dd^4 x = \frac{\pi(1 - \sqrt{q}\cot\sqrt{q})}{8 q M_q^2},
+ \label{eq:g7_mle}
+\end{equation}
 over $(q, G_7/\mathrm{SO}(2))$ (leaving the transverse $\mathrm{SO}(2)$ angle
-unfixed since the chirality-invariant spectrum is $\mathrm{SO}(2)$-invariant).
-Whenever the blind preliminary estimate indicates strong focusing contrast
-($\hat{q}_0 > 2.2$, fixed in pilot tuning), the observer runs two
-self-consistent passes minimizing
-$\mathcal{L}_{\mathrm{hinge}}(X; 0) + \lambda_{pf}\mathcal{L}_{pf}(X; \hat{q})$
-using $12$-point Gauss--Legendre quadrature of the exact $\mathrm{Beta}(2,2)$
-integral \eqref{eq:beta22} (verified max relative quadrature error
-$< 10^{-5}$ at $q = 4$ and $< 5\times 10^{-13}$ at $q = 1$) annealed to
-$\lambda_{pf} = 0$, preserving a strict $v = 0$ monotonicity invariant
-(\texttt{pts\_safe}) so coordinates are pulled off the Brinkmann valley wall
-without re-introducing order violations.
+unfixed; the unscanned spectrum \eqref{eq:zstat} is $\mathrm{SO}(2)$-invariant). Whenever the blind preliminary
+estimate indicates strong focusing contrast ($\hat{q}_0 > 2.2$, fixed in pilot
+tuning), the observer runs two self-consistent passes minimizing the
+unnormalized composite objective
+$\mathcal{L}_{\mathrm{hinge}}(X; 0) + \lambda_{pf}\mathcal{L}_{pf}(X; \hat{q})$,
+with
+\begin{equation}
+ \mathcal{L}_{pf}(X; q) = \frac{1}{2}\sum_{i=1}^N \Bigl[
+   \bigl(p_i^{\mathrm{pred}}(X; q) - p_i\bigr)^2
+   + \bigl(f_i^{\mathrm{pred}}(X; q) - f_i\bigr)^2
+ \Bigr],
+ \label{eq:lpf}
+\end{equation}
+using schedule $\lambda_{pf} \in (0.35, 0.03)$ ($180$ L-BFGS-B iterations each,
+$w_{\mathrm{tip}} = 50$) followed by strict-feasibility snapping
+($\lambda_{pf} = 0$). Both numerator and denominator of \eqref{eq:beta22} are
+evaluated by $12$-point Gauss--Legendre numerical quadrature (relative error on
+$I_q(0, 1)$ and $I_q(0, a)$ verified $< 2\times 10^{-5}$ at $q = 4$,
+$< 10^{-12}$ at $q = 1$, and $< 10^{-3}$ across $q \le 5.5$). Rather than
+enforcing $v = 0$ at every intermediate optimizer iterate, the observer stores
+the last verified $v = 0$ embedding (\texttt{pts\_safe}) and rolls back to it
+if a volume-lock pass fails to re-snap to $v = 0$.
 
 \item \emph{Zero-evacuation polish and oriented spin-2 cone-boundary score:}
 A gentle hinge polish at \texttt{margin} $= 0.25/N$ (with strict $v = 0$
-fallback) separates collapsed contact faces without evacuating $[0.25/N, 2/N]$.
-Evaluating the oriented future/past cone margin $g_{ij}$ and sign
-$s_{ij} \in \{\pm 1\}$ for all pairs with $|\Delta a_{ij}| \ge 0.05$, each
-event $i$ accumulates the complex spin-2 quadrupole cone-boundary score
+rollback) separates collapsed contact faces without evacuating $[0.25/N, 2/N]$.
+For every pair $(i, j)$ with $|\Delta a_{ij}| \ge 0.05$, define the
+\emph{oriented} future/past light-cone margin and causal indicator
+\begin{align}
+ \tilde{g}_{ij} &:= \operatorname{sgn}(\Delta a_{ij})(T_j - T_i) - |\vec{x}_j - \vec{x}_i|, \notag\\
+ s_{ij} &:= \begin{cases}
+  +1 & \text{if } (\Delta a_{ij} > 0,\, x_i \prec x_j) \text{ or } (\Delta a_{ij} < 0,\, x_j \prec x_i),\\
+  -1 & \text{otherwise.}
+ \end{cases}
+ \label{eq:ori_margin}
+\end{align}
+Each event $i$ accumulates the complex spin-2 quadrupole cone-boundary score
 (motivated by \eqref{eq:wavekick} and \cite{rao48}) at matched inverse shell
 width $\beta_{\mathrm{score}} = 0.5N$:
 \begin{equation}
  Q_i = \sum_{j:\,|\Delta a_{ij}| \ge 0.05} \epsilon_{ij}\,s_{ij}\,
- \sigma\!\bigl(-\beta_{\mathrm{score}}\,s_{ij}\,g_{ij}\bigr)\,
+ \sigma\!\bigl(-\beta_{\mathrm{score}}\,s_{ij}\,\tilde{g}_{ij}\bigr)\,
  \frac{(\Delta Y_1 - i\,\Delta Y_2)^2}{|\Delta a_{ij}|(|\Delta T_{ij}| + |\Delta\vec{x}_{ij}|)},
  \label{eq:rao_score}
 \end{equation}
@@ -630,29 +726,35 @@ with $\delta\omega_{y,z} \in \{0, \pm\delta\omega, \pm 2\delta\omega\}$ and
 $\delta c \in \{0, \pm 2/\sqrt{N}\}$. In the frozen code
 (\texttt{apply\_g7}), $p_7[0]$ is conformal dilation while $p_7[6]$ is a
 transverse $Y_2$ special-conformal boost (rather than a longitudinal $Z$-boost),
-coupling dilation with a transverse conformal tilt; because the identical grid
-is applied identically to all null and wave runs, empirical null calibration
-remains exact. Fixed decision thresholds $Z_{\mathrm{th}} = 3.75$ and
-wavenumber lock half-width $|\hat{\omega}_{\mathrm{scan}} - r| \le 4$ ($\pm 2$
-grid bins) were locked pre-data from a disjoint $64$-run exploratory pilot
-($0/34$ pilot nulls $\ge 3.75$, max $3.69$, performed prior to the \texttt{S4d}
-untangler edits).
+coupling dilation with a transverse conformal tilt; consequently, unlike the
+$\mathrm{SO}(2)$-invariant unscanned peak $Z_{\mathrm{mle}}$, the scanned
+statistic $Z_{\mathrm{scan}}$ is evaluated in the code's fixed transverse frame
+and is not closed under arbitrary $\mathrm{SO}(2)$ rotations. Because the
+identical grid and threshold are applied symmetrically to all null and wave
+runs, wave--null comparisons remain fair (empirical null rate $0/82$, pooled
+$95\%$ Wilson upper bound $0.045$, per-group upper bounds $0.107\text{--}0.149$).
+Fixed decision thresholds $Z_{\mathrm{th}} = 3.75$ and wavenumber lock
+half-width $|\hat{\omega}_{\mathrm{scan}} - r| \le 4$ ($\pm 2$ grid bins) were
+locked pre-data from a disjoint $64$-run exploratory pilot ($0/34$ pilot nulls
+$\ge 3.75$, max $3.69$, performed prior to the \texttt{S4d} untangler edits).
 \end{enumerate}
 
 \section{Confirmatory sub-2 results and comparison with triangulation}\label{sec:results}
 We executed a preregistered $202$-run held-out GPU campaign (\texttt{S4d},
-comprising $184$ blind spectral runs and $18$ truth-assisted Brinkmann valley
-probes in seed decade $57\mathrm{M}$: $57{,}000{,}000$--$57{,}500{,}017$,
-$11{,}300\text{ s}$ on an NVIDIA RTX~5090; see Table~\ref{tab:s4d_arms} and
-Figs.~\ref{fig:scaling}--\ref{fig:weak_and_nulls}), evaluating $20$ pre-specified
-gates (with two-sided $95\%$ CIs on all stochastic estimands: Wilson score
-intervals for proportions \cite{wilson27}, Student-$t$ intervals for means and
-OLS slopes, and Welch two-sample intervals for wave--null separations
-\cite{welch47}, sized pre-data for nominal $\ge 93\%$ pilot power, alongside
+comprising $184$ blind spectral runs---$168$ fixed-$N$ and $16$ Poisson---and
+$18$ truth-assisted Brinkmann valley probes in seed decade $57\mathrm{M}$:
+$57{,}000{,}000$--$57{,}500{,}017$, $11{,}300\text{ s}$ on an NVIDIA RTX~5090;
+see Table~\ref{tab:s4d_arms} and Figs.~\ref{fig:scaling}--\ref{fig:weak_and_nulls}),
+evaluating $20$ pre-specified gates (with two-sided $95\%$ CIs on all stochastic
+estimands: Wilson score intervals for proportions \cite{wilson27}, Student-$t$
+intervals for means and OLS slopes, and Welch two-sample intervals for
+wave--null separations \cite{welch47}, sized pre-data for nominal $\ge 93\%$
+pilot power---minimum $93.2\%$ across all $20$ gates under the pilot
+alternatives archived in the original \texttt{P4} design specification---alongside
 deterministic feasibility and chord-non-convexity checks). Full provenance,
-all $20$ gate verdicts, and operational incident disclosures for three earlier
-feasibility-aborted campaigns (\texttt{S4}--\texttt{S4c}) are archived in
-Appendix~\ref{app:prereg}.
+all $20$ gate verdicts, the Poisson seed-coupling disclosure, and operational
+incident logs for three earlier feasibility-aborted campaigns
+(\texttt{S4}--\texttt{S4c}) are archived in Appendix~\ref{app:prereg}.
 
 \begin{table}[t]
 \centering
@@ -660,13 +762,18 @@ Appendix~\ref{app:prereg}.
 the $18$ truth-assisted Brinkmann valley probes are reported in
 Fig.~\ref{fig:landscape}b; fixed blind band $\Omega = [36, 320]$,
 $Z_{\mathrm{th}} = 3.75$, lock tolerance $\pm 4$, two-sided $95\%$ CIs; all
-wave arms randomize carrier phase $\phi \sim U(0, 2\pi)$). All $184/184$ blind
+wave arms draw carrier phase $\phi \sim U(0, 2\pi)$ on-grid, with an
+observer--phase seed coupling in \texttt{W8p\_q4} disclosed in
+Sect.~\ref{sec:results} and Appendix~\ref{app:prereg}). All $184/184$ blind
 spectral runs achieve exact $v = 0$ with open-diamond margin
-$\text{tip\_min} \ge 2.0\times 10^{-4}$ (min $2.01\times 10^{-4}$), and all
-$18/18$ valley projections achieve $v_{\mathrm{proj}} = 0$. For comparison, the
-archived pair-triangulation run \texttt{S3} ($N = 2^{23}, q=4, r=160$) used
-$512\times$ more events than \texttt{W16\_q4} while remaining at full cycle
-$\lambda_{\mathrm{rest}} = 3.21\,\lphys$.}
+$\text{tip\_min} \ge 2.00\times 10^{-4}$ (min $2.007\times 10^{-4}$, enforced
+by construction via uniform contraction), and all $18/18$ valley projections
+achieve $v_{\mathrm{proj}} = 0$. The auxiliary curvature column lists the
+null-boost-invariant midpoint tidal strength
+$(\Delta u)^2 C_{\mathrm{mid}} = T^2 |E_{\mathrm{mid}}| = \sqrt{q(r^2 + 4q)}$.
+For comparison, the archived pair-triangulation run \texttt{S3}
+($N = 2^{23}, q=4, r=160$) used $512\times$ more events than \texttt{W16\_q4}
+while remaining at full carrier cycle $\lambda_{\mathrm{rest}} = 3.21\,\lphys$.}
 \label{tab:s4d_arms}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -674,7 +781,7 @@ $\lambda_{\mathrm{rest}} = 3.21\,\lphys$.}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
 Arm ($q, r, N$) & $\alpha_{\lbar}$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$ & $v{=}0$ & Det. / Lock & $Z_{\mathrm{scan}}$ [$95\%$ CI] & $Z_{\mathrm{mle}}$ & $|\hat{q}-q|$ ($\hat{q}-q$) \\
- & & ($\lbar_{\mathrm{rest}}/\lphys$) & ($T^2 C_{\mathrm{pk}}$) & & & ($Z\ge 3.75$ / $\pm 4$) & (max for nulls) & mean & \\
+ & & ($\lbar_{\mathrm{rest}}/\lphys$) & ($T^2 |E_{\mathrm{mid}}|$) & & & ($Z\ge 3.75$ / $\pm 4$) & (max for nulls) & mean & \\
 \midrule
 \texttt{N8\_q4} ($4, -, 8192$) & -- & -- & -- & 18 & 18/18 & 0/18 / -- & 2.586 [2.427, 2.745] (3.26) & 2.390 & 0.127 ($-0.091$) \\
 \texttt{N16\_q4} ($4, -, 16384$) & -- & -- & -- & 14 & 14/14 & 0/14 / -- & 2.457 [2.311, 2.604] (2.88) & 2.329 & 0.052 ($-0.040$) \\
@@ -682,13 +789,13 @@ Arm ($q, r, N$) & $\alpha_{\lbar}$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $
 \texttt{M\_shear\_q4} (shear $4, 8192$) & -- & -- & -- & 14 & 14/14 & 0/14 / -- & 2.402 [2.240, 2.564] (3.04) & 2.212 & 0.131 ($-0.130$) \\
 \texttt{N16\_q1} ($1, -, 16384$) & -- & -- & -- & 22 & 22/22 & 0/22 / -- & 2.664 [2.558, 2.770] (3.14) & 2.329 & 0.103 ($+0.040$) \\
 \midrule
-\texttt{W2\_q4} ($4, 62, 2048$) & 1.85 & 1.035 (0.165) & 0.064 (248.5) & 14 & 14/14 & 1/14 / 5/14 & 2.990 [2.684, 3.297] & 2.704 & 0.504 ($-0.504$) \\
-\texttt{W4\_q4} ($4, 90, 4096$) & 1.85 & 0.848 (0.135) & 0.044 (360.4) & 16 & 16/16 & 2/16 / 11/16 & 3.096 [2.800, 3.393] & 2.907 & 0.226 ($-0.225$) \\
-\texttt{W8\_q4} ($4, 130, 8192$) & 1.85 & 0.698 (0.111) & 0.031 (520.2) & 18 & 18/18 & 15/18 / 18/18 & 4.501 [4.123, 4.878] & 4.358 & 0.089 ($-0.050$) \\
-\texttt{W8p\_q4} ($4, 130, \text{Pois}$) & 1.85 & 0.698 (0.111) & 0.031 (520.2) & 16 & 16/16 & 14/16 / 16/16 & 4.529 [4.087, 4.971] & 4.363 & 0.088 ($-0.084$) \\
-\texttt{W16\_q4} ($4, 190, 16384$) & 1.85 & \textbf{0.568} (0.090) & 0.021 (760.2) & 16 & 16/16 & \textbf{16/16 / 16/16} & \textbf{5.756} [5.387, 6.125] & 5.558 & 0.066 ($-0.054$) \\
+\texttt{W2\_q4} ($4, 62, 2048$) & 1.85 & 1.035 (0.165) & 0.064 (124.3) & 14 & 14/14 & 1/14 / 5/14 & 2.990 [2.684, 3.297] & 2.704 & 0.504 ($-0.504$) \\
+\texttt{W4\_q4} ($4, 90, 4096$) & 1.85 & 0.848 (0.135) & 0.044 (180.2) & 16 & 16/16 & 2/16 / 11/16 & 3.096 [2.800, 3.393] & 2.907 & 0.226 ($-0.225$) \\
+\texttt{W8\_q4} ($4, 130, 8192$) & 1.85 & 0.698 (0.111) & 0.031 (260.1) & 18 & 18/18 & 15/18 / 18/18 & 4.501 [4.123, 4.878] & 4.358 & 0.089 ($-0.050$) \\
+\texttt{W8p\_q4} ($4, 130, \text{Pois}$) & 1.85 & 0.698 (0.111) & 0.031 (260.1) & 16 & 16/16 & 14/16 / 16/16 & 4.529 [4.087, 4.971] & 4.363 & 0.088 ($-0.084$) \\
+\texttt{W16\_q4} ($4, 190, 16384$) & 1.85 & \textbf{0.568} (0.090) & 0.021 (380.1) & 16 & 16/16 & \textbf{16/16 / 16/16} & \textbf{5.756} [5.387, 6.125] & 5.558 & 0.066 ($-0.054$) \\
 \midrule
-\texttt{W16\_q1} ($1, 190, 16384$) & 1.85 & \textbf{0.611} (0.097) & 0.011 (380.0) & 22 & 22/22 & 13/22 / 17/22 & 3.847 [3.394, 4.300] & 3.053 & 0.079 ($+0.040$) \\
+\texttt{W16\_q1} ($1, 190, 16384$) & 1.85 & \textbf{0.611} (0.097) & 0.011 (190.0) & 22 & 22/22 & 13/22 / 17/22 & 3.847 [3.394, 4.300] & 3.053 & 0.079 ($+0.040$) \\
 \bottomrule
 \end{tabular}%
 }
@@ -700,54 +807,65 @@ Conditional on the final untangler remediation adopted after three earlier
 Appendix~\ref{app:prereg}), every blind spectral run in \texttt{S4d}
 ($184/184$, including all $14$ macroscopically sheared Weyl controls
 \texttt{M\_shear\_q4}) attained exact zero causal violations ($v = 0$) with
-open-diamond margin $\text{tip\_min} \ge 2.01\times 10^{-4}$, and all $18/18$
-valley projections attained $v_{\mathrm{proj}} = 0$ (on \texttt{V\_valley\_q4},
-the frozen JSON \texttt{tip\_min} field records the unprojected truth
-coordinate's lower-tip margin, $2.32\times 10^{-6}\text{--}5.50\times 10^{-4}$,
-while projection enforces a $\texttt{tip\_m}=10^{-4}, \texttt{tip\_weight}=20$
-boundary penalty). Across all $82$ held-out null realizations spanning five
-distinct geometries (\texttt{N8\_q4}, \texttt{N16\_q4}, \texttt{M\_warp\_q4},
-\texttt{M\_shear\_q4}, and \texttt{N16\_q1}), false positives were
-\textbf{$0/82$} ($0.0\%$, Fig.~\ref{fig:scaling}b and
+open-diamond margin $\text{tip\_min} \ge 2.00\times 10^{-4}$ (observed minimum
+$2.007\times 10^{-4}$, enforced by construction via uniform order-preserving
+contraction), and all $18/18$ valley projections attained $v_{\mathrm{proj}} = 0$
+(on \texttt{V\_valley\_q4}, the frozen JSON \texttt{tip\_min} field records the
+unprojected truth coordinate's lower-tip margin, $2.32\times 10^{-6}\text{--}
+5.50\times 10^{-4}$, so post-projection open-diamond tip margins are not
+independently logged in the archive, while projection includes a
+$m_{\mathrm{tip}} = 10^{-4}, w_{\mathrm{tip}} = 20$ penalty). Across all $82$
+held-out null realizations spanning five distinct geometries (\texttt{N8\_q4},
+\texttt{N16\_q4}, \texttt{M\_warp\_q4}, \texttt{M\_shear\_q4}, and
+\texttt{N16\_q1}), false positives were \textbf{$0/82$} ($0.0\%$, pooled
+$95\%$ Wilson upper bound $0.045$; Fig.~\ref{fig:scaling}b and
 Fig.~\ref{fig:weak_and_nulls}b); not a single null exceeded $3.50$
 ($\max Z_{\mathrm{scan}} = 3.259$, $95$th percentile $3.042$, median $2.510$).
-In particular, $W^2$-weighted quadratic detrending suppressed the borderline
-triggers previously observed on spin-2 sheared backgrounds ($0/14$, mean
-$Z_{\mathrm{scan}} = 2.402$, $\max 3.043$, lower than flat-background nulls),
-while isotropic warped backgrounds yielded $0/14$ ($\max 3.088$) even as broken
-$u$-parity shifted blind $\hat{q}$ by $+0.362$. Blind focusing MAE
-$|\hat{q} - q|$ averaged $0.094$ ($95\%$ CI $[0.063, 0.125]$) across standard
-$q=4$ nulls and $0.103$ ($[0.055, 0.152]$) on $q=1$ nulls (with modest baseline
-signed negative residuals of $-0.091$ on \texttt{N8\_q4} and $-0.040$ on
-\texttt{N16\_q4}, Table~\ref{tab:s4d_arms}).
+In particular, spin-2 sheared backgrounds produced $0/14$ triggers (mean
+$Z_{\mathrm{scan}} = 2.402$, $\max 3.043$, lower than conformally flat
+background nulls; plausibly aided by $W^2$-weighted quadratic detrending,
+though no paired ablation was run in the frozen archive), while isotropic
+warped backgrounds yielded $0/14$ ($\max 3.088$) even as broken $u$-parity
+shifted blind $\hat{q}$ by $+0.362$. Blind focusing MAE $|\hat{q} - q|$
+averaged $0.094$ ($95\%$ CI $[0.063, 0.125]$) across standard $q=4$ nulls and
+$0.103$ ($[0.055, 0.152]$) on $q=1$ nulls (with modest baseline signed negative
+residuals of $-0.091$ on \texttt{N8\_q4} and $-0.040$ on \texttt{N16\_q4},
+Table~\ref{tab:s4d_arms}).
 
 \subsection{Deep sub-discreteness detection (\texorpdfstring{$0.57\,\lphys$}{0.57 l\_phys}) and positive sub-2 scaling}
 Along the fixed sub-2 exponent $\alpha = 1.85$ at $q = 4.0$ (all wave arms
-drawing independent random carrier phases $\phi \sim U(0, 2\pi)$), blind wave
-sensitivity rises monotonically across three doublings (four ladder sizes,
-$N = 2048$ to $16{,}384$; Fig.~\ref{fig:scaling}a):
+drawing carrier phases $\phi \sim U(0, 2\pi)$ at on-grid target wavenumbers),
+blind wave sensitivity rises monotonically across three doublings (four ladder
+sizes, $N = 2048$ to $16{,}384$; Fig.~\ref{fig:scaling}a):
 \begin{itemize}
-\item At $N = 8192$ ($r = 130$, full rest-frame cycle $0.70\,\lphys$), fixed-$N$
+\item At $N = 8192$ ($r = 130$, full carrier cycle $0.70\,\lphys$), fixed-$N$
 \texttt{W8\_q4} achieves $18/18$ ($100\%$) wavenumber locks, $15/18$ ($83.3\%$)
 detections, and Welch separation $+1.914\,[+1.512, +2.316]$ above \texttt{N8\_q4}
 (noting that \texttt{G4a} and \texttt{G4b} pass narrowly near their frozen
-lower bounds $0.60$ and $+1.50$). Matched unconditioned Poisson($8192$) runs
-(\texttt{W8p\_q4}) show closely consistent performance ($16/16$ locks, $14/16$
-detections, mean $4.529$ vs.\ $4.501$, separation $+1.943$;
-Fig.~\ref{fig:weak_and_nulls}b), supporting robustness against fixed-$N$
-conditioning at these sample sizes without claiming a formal equivalence proof.
-\item At $N = 16{,}384$ ($r = 190$, full rest-frame cycle \textbf{$0.57\,\lphys$},
-reduced rest-frame scale $0.090\,\lphys$), \texttt{W16\_q4} achieves
+lower bounds $0.60$ and $+1.50$). Unconditioned Poisson($8192$) runs
+(\texttt{W8p\_q4}) record $16/16$ locks, $14/16$ detections, mean $4.529$ vs.\
+$4.501$, and separation $+1.943$ (Fig.~\ref{fig:weak_and_nulls}b). Two
+implementation caveats qualify \texttt{W8p\_q4} as a technical observation
+rather than an independent Poisson robustness proof: (i) $8/16$ realizations
+had $N_{\mathrm{actual}} < 8192$ ($7988\text{--}8190$) and therefore took the
+cone-overlap-first Stage~1 initialization branch, and (ii) a frozen seed-offset
+collision set $\texttt{obs\_seed} = \texttt{seed} + 5000 = \texttt{phi\_seed}$
+(Appendix~\ref{app:prereg}; used solely for initialization selection with no
+phase-recovery path, though not an independent random stream). The fixed-$N$
+arms (\texttt{W8\_q4}, \texttt{W16\_q4}, \texttt{W16\_q1}) are unaffected.
+\item At $N = 16{,}384$ ($r = 190$, full carrier cycle \textbf{$0.57\,\lphys$},
+reduced scale $0.090\,\lphys$), \texttt{W16\_q4} achieves
 \textbf{$16/16$ ($100\%$) detections} ($Z_{\mathrm{scan}} \in [4.86, 7.20]$,
 mean $5.756 \pm 0.693$ (SD)) and \textbf{$16/16$ ($100\%$) wavenumber locks},
 with unscanned $Z_{\mathrm{mle}} = 5.558$, blind focusing MAE
 $|\hat{q} - 4| = 0.066$ ($95\%$ CI $[0.039, 0.093]$; signed mean $-0.054$), and
-Welch separation $+3.299\,[+2.910, +3.688]$ over \texttt{N16\_q4} ($\max 2.879$)---a
-$+1.98$ zero-overlap gap between the lowest wave and highest null. Compared
-with the highest-$N$ archived \texttt{S3} pair-triangulation run ($N = 2^{23},
-r = 160$, $\lambda_{\mathrm{rest}} = 3.21\,\lphys$, under different $r$ and
-threshold settings), this archived \texttt{W16\_q4} run penetrates $5.6\times$
-deeper below $\lphys$ using $512\times$ fewer events ($1{,}024\times$ fewer at
+Welch separation $+3.299$ ($95\%$ CI $[+2.910, +3.688]$) over \texttt{N16\_q4}
+($\max 2.879$)---a $+1.98$ gap with no sample overlap between the lowest wave
+and highest null in these runs. Compared with the highest-$N$ archived
+\texttt{S3} pair-triangulation run ($N = 2^{23}, r = 160$,
+$\lambda_{\mathrm{rest}} = 3.21\,\lphys$, under different $r$ and threshold
+settings), this archived \texttt{W16\_q4} run penetrates $5.6\times$ deeper
+below $\lphys$ using $512\times$ fewer events ($1{,}024\times$ fewer at
 \texttt{W8\_q4}, $0.70\,\lphys$).
 \item Across all $64$ fixed-$N$ ladder runs (\texttt{W2}--\texttt{W16}), the
 preregistered OLS log--log growth exponent is
@@ -757,16 +875,18 @@ preregistered OLS log--log growth exponent is
  \label{eq:g6_slope}
 \end{equation}
 clearly clearing the preregistered $+0.20$ gate (\texttt{G6}) and confirming
-positive sensitivity growth at $\alpha = 1.85$. Notably, the preregistered CI
-$[+0.287, +0.405]$ lies strictly below the idealized $\gamma = 1$ heuristic
-asymptote $s_{\mathrm{th}}(1.85; 1) = +0.419$, and sits naturally between the
-heuristic prediction evaluated at the measured valley exponent
-$s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}} = 0.761) = +0.300$ and
-$s_{\mathrm{th}}(1.85; 1) = +0.419$ (reflecting both finite-$N$ extreme-value
-flooring at $\sim 2.5$ and sub-unit localization). As post-hoc exploratory
+positive sensitivity growth at $\alpha = 1.85$. In post-hoc comparison against
+the heuristic shell-score formula \eqref{eq:snr_slope}, the preregistered $95\%$
+CI $[+0.287, +0.405]$ \emph{contains} the value evaluated at the measured valley
+exponent, $s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}}) = +0.299$, and
+terminates below the idealized $\gamma = 1$ value $s_{\mathrm{th}}(1.85; 1) = +0.419$,
+with the point estimate $+0.346$ lying between them (while \texttt{G6} measures
+finite-sample $\ln Z_{\mathrm{scan}}$ growth above the $\sim 2.5$ extreme-value
+floor rather than asymptotic pair-model SNR directly). As post-hoc exploratory
 sensitivity checks above the noise floor, the \texttt{W8} $\to$ \texttt{W16}
-two-rung log--log slope is $+0.367 \pm 0.075$ (SE) and excluding \texttt{W2}
-(\texttt{W4} $\to$ \texttt{W16}) gives $+0.453$ ($+0.476$ on $Z_{\mathrm{mle}}$).
+two-rung log--log slope is $+0.367 \pm 0.075$ (unpooled two-sample SE; pooled
+OLS SE $0.076$) and excluding \texttt{W2} (\texttt{W4} $\to$ \texttt{W16})
+gives $+0.453$ ($+0.476$ on $Z_{\mathrm{mle}}$).
 \end{itemize}
 
 \begin{figure}[t]
@@ -776,14 +896,15 @@ two-rung log--log slope is $+0.367 \pm 0.075$ (SE) and excluding \texttt{W2}
 (\texttt{S4d}, $184$ held-out blind spectral runs). \textbf{a} Log--log growth
 of $Z_{\mathrm{scan}}$ along $\alpha = 1.85$ ($q=4$, fixed-$N$ blue circles,
 Poisson-$N$ purple diamond) with preregistered OLS slope
-$+0.346\,[+0.287, +0.405]$ (SE $0.030$) compared against the heuristic
-shell-score bracket $s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}}) = +0.300$ to
-$s_{\mathrm{th}}(1.85; 1) = +0.419$ and flat, warped, and sheared nulls (open
-teal markers). \textbf{b} Complete empirical distributions (jittered runs,
-mean $\pm 95\%$ CI, right-column detection and $\pm 4$ lock counts) showing
-$0/82$ null false alarms ($\max 3.26$, green band) versus $16/16$ zero-overlap
-detection at $0.57\,\lphys$ (\texttt{W16\_q4}) and transparent onset/weak-focusing
-behavior at \texttt{W4\_q4} and \texttt{W16\_q1}.}
+$+0.346\,[+0.287, +0.405]$ (SE $0.030$) compared against the post-hoc heuristic
+shell-score bracket $s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}}) = +0.299$ to
+$s_{\mathrm{th}}(1.85; 1) = +0.419$ and $q=4$ nulls (open teal squares:
+conformally flat background; $\triangle$: warped; $\nabla$: sheared).
+\textbf{b} Complete empirical distributions (jittered runs, mean $\pm 95\%$ CI,
+right-column detection and $\pm 4$ lock counts) showing $0/82$ null false
+alarms ($\max 3.26$, green band) versus $16/16$ non-overlapping sample
+detections at $0.57\,\lphys$ (\texttt{W16\_q4}) and transparent
+onset/weak-focusing behavior at \texttt{W4\_q4} and \texttt{W16\_q1}.}
 \label{fig:scaling}
 \end{figure}
 
@@ -792,15 +913,18 @@ behavior at \texttt{W4\_q4} and \texttt{W16\_q1}.}
 \includegraphics[width=152mm]{Fig3.pdf}
 \caption{Blind wavenumber locking and conformal focusing recovery across
 \texttt{S4d}. \textbf{a} Wavenumber offset $\hat{\omega}_{\mathrm{scan}} - r$
-inside the pre-specified $\pm 4$ lock band (shaded) and clipped off-band misses
-(open amber triangles), showing $50/50$ ($100\%$) within-band locking across
-all $N \ge 8192$ $q=4$ arms (\texttt{W8}, \texttt{W8p}, \texttt{W16}; median
-offset $0$, \texttt{W16\_q4} mean $+0.88$) and $17/22$ ($77.3\%$) locking at
-weak focusing ($q=1$). \textbf{b} Signed blind focusing error $\hat{q} - q$
-(mean $\pm 95\%$ CI, shaded $\pm 0.20$ accuracy band, right-column arm MAE),
-showing wave-induced excess downward bias at $N \le 4096$ (\texttt{W2},
-\texttt{W4}) subsiding for $N \ge 8192$ to the baseline $q=4$ null residual
-($-0.04$ to $-0.09$; arm MAE $\le 0.089$) and small residual $+0.040$ at $q=1$.}
+across all six wave arms (\texttt{W2}--\texttt{W16\_q1}) inside the
+pre-specified $\pm 4$ lock band (shaded) and off-band misses clipped at
+$\pm 10.2$ (open amber triangles; actual off-band offsets extend up to $+208$),
+showing $50/50$ ($100\%$) within-band locking across all $N \ge 8192$ $q=4$
+arms (\texttt{W8}, \texttt{W8p}, \texttt{W16}; median offset $0$,
+\texttt{W16\_q4} mean $+0.88$) and $17/22$ ($77.3\%$) locking at weak focusing
+($q=1$). \textbf{b} Signed blind focusing error $\hat{q} - q$ (mean $\pm 95\%$
+CI, shaded $\pm 0.20$ signed-error reference band---distinct from the
+\texttt{G5c} MAE upper bound $0.12$---and right-column arm MAE), showing larger
+downward residuals at $N \le 4096$ (\texttt{W2}, \texttt{W4}) subsiding for
+$N \ge 8192$ to the baseline $q=4$ null residual ($-0.04$ to $-0.09$; arm MAE
+$\le 0.089$) and small residual $+0.040$ at $q=1$.}
 \label{fig:lock_and_q}
 \end{figure}
 
@@ -809,21 +933,24 @@ Evaluating all $20$ preregistered gates without any post-hoc adjustment yields
 $17/20$ passes and three boundary misses (verbatim composite verdict
 \texttt{MIXED\_OR\_FAIL}, Appendix~\ref{app:prereg}; symmetrically,
 \texttt{G4a} and \texttt{G4b} represent narrow boundary passes at $0.608$ vs.\
-$0.60$ and $+1.512$ vs.\ $+1.50$). The physical behavior of the three missed
+$0.60$ and $+1.512$ vs.\ $+1.50$). The empirical behavior of the three missed
 gates is directly visible in Figs.~\ref{fig:lock_and_q}--\ref{fig:weak_and_nulls}:
 \begin{enumerate}
 \item \emph{Low-$N$ onset (\texttt{W4\_q4}, $N = 4096, 0.85\,\lphys$):}
 Wavenumber locking reached $11/16$ ($68.8\%$, $95\%$ Wilson CI $[0.444, 0.858]$
-vs.\ bound $\ge 0.55$, gate \texttt{G3a}) and Welch separation over
-\texttt{N8\_q4} (an unmatched-$N$ comparator fixed in the frozen design)
-reached $+0.510$ ($95\%$ CI $[+0.183, +0.837]$ vs.\ $\ge +0.45$, gate
-\texttt{G3b}). Both point estimates exceeded their frozen criteria, while the
-lower $95\%$ CI crossed the threshold because (i) at $N \le 4096$, wave cone
-strain induces an excess downward focusing bias $\hat{q} - 4 = -0.225 \pm 0.153$
-(SD; $-0.504 \pm 0.176$ SD at $N=2048$, Fig.~\ref{fig:lock_and_q}b) before
-subsiding to the baseline null level ($-0.04$ to $-0.09$) for $N \ge 8192$, and
-(ii) the small $n=6$ pre-remediation pilot had underestimated the finite-$N$
-onset standard deviation ($0.25$ vs.\ realized $0.556$).
+vs.\ bound $\ge 0.55$, gate \texttt{G3a}, where the wide CI reflects binomial
+uncertainty on $n = 16$ runs) and Welch separation over \texttt{N8\_q4} (an
+unmatched-$N$ comparator fixed in the frozen design) reached $+0.510$ ($95\%$
+CI $[+0.183, +0.837]$ vs.\ $\ge +0.45$, gate \texttt{G3b}). Both point
+estimates exceeded their frozen criteria, while the lower $95\%$ CIs crossed
+the thresholds: (i) for \texttt{G3b}, the small $n = 6$ pre-remediation pilot
+had underestimated the finite-$N$ onset $Z_{\mathrm{scan}}$ standard deviation
+($0.25$ vs.\ realized $0.556$); and (ii) at $N \le 4096$, \texttt{W4\_q4} and
+\texttt{W2\_q4} exhibit larger downward focusing residuals ($\hat{q} - 4 =
+-0.225 \pm 0.153$ SD and $-0.504 \pm 0.176$ SD, Fig.~\ref{fig:lock_and_q}b)
+than $N \ge 8192$ ($-0.04$ to $-0.09$), plausibly linked to stronger finite-$N$
+wave cone strain (though \texttt{S4d} did not include matched $N = 2048, 4096$
+$q = 4$ nulls to isolate wave vs.\ finite-$N$ background contributions).
 \item \emph{Weak-focusing control (\texttt{W16\_q1}, $q = 1.0, N = 16{,}384,
 0.61\,\lphys$):} Here the physical wave strain $t \propto \sqrt{q}$ is half
 that of $q = 4$ ($t = 0.0105$) and the internal $(p_i, f_i)$ volume lock
@@ -837,31 +964,33 @@ reaches $13/22$ ($59.1\%$, Wilson CI $[0.387, 0.767]$ vs.\ $\ge 0.45$, gate
 sub-threshold runs: four are frequency locked ($Z_{\mathrm{scan}} \in \{2.56,
 2.69, 3.16, 3.43\}$), of which one ($3.43$) exceeds the $82$-run global null
 maximum ($3.26$), two ($3.16, 3.43$) exceed the matched \texttt{N16\_q1} null
-maximum ($3.14$), and two ($2.56, 2.69$, both at band edge $\hat{\omega} = 194$)
-lie within the \texttt{N16\_q1} null bulk (mean $2.66$). The remaining five
-runs are unlocked and sub-threshold ($Z_{\mathrm{scan}} \in [2.41, 2.67]$);
-because per-run axis errors are not logged in the frozen archive, we note as a
-plausible mechanism---rather than a run-by-run verified diagnosis---that weak
-$q = 1$ one-point density MLE axis uncertainty $\sigma_\omega \propto
-1/(q\sqrt{N})$ occasionally exceeds the $\pm 4/(q\sqrt{N})$ local scan window,
-consistent with the larger mean scan gain at $q = 1$ ($Z_{\mathrm{scan}} -
-Z_{\mathrm{mle}} = +0.79$ vs.\ $+0.20$ at $q = 4$).
+maximum ($3.14$), and two ($2.56, 2.69$, both at the upper lock-tolerance edge
+$\hat{\omega} = 194$) lie within the \texttt{N16\_q1} null bulk (mean $2.66$).
+The remaining five runs are unlocked and sub-threshold ($Z_{\mathrm{scan}} \in
+[2.41, 2.67]$); because per-run axis errors are not logged in the frozen
+archive, we note as a plausible mechanism---rather than a run-by-run verified
+diagnosis---that weak $q = 1$ one-point density MLE axis uncertainty
+$\sigma_\omega \propto 1/(q\sqrt{N})$ occasionally exceeds the
+$\pm 4/(q\sqrt{N})$ local scan window, consistent with the larger mean scan
+gain at $q = 1$ ($Z_{\mathrm{scan}} - Z_{\mathrm{mle}} = +0.79$ vs.\ $+0.20$ at
+$q = 4$).
 \end{enumerate}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=152mm]{Fig4.pdf}
-\caption{Weak-focusing ($q=1$) detection anatomy and null/Poisson survival
-curves (\texttt{S4d}). \textbf{a} Paired $(Z_{\mathrm{mle}}, Z_{\mathrm{scan}})$
+\caption{Weak-focusing ($q=1$) detection anatomy and empirical exceedance step
+functions (\texttt{S4d}). \textbf{a} Paired $(Z_{\mathrm{mle}}, Z_{\mathrm{scan}})$
 scatter at $q=1, N=16{,}384$ ($0.61\,\lphys$): $0/22$ nulls exceed $3.14$
 (open teal diamonds), $13/22$ waves both lock and exceed $Z_{\mathrm{th}}=3.75$
 (blue circles), $4/22$ lock below $3.75$ (gold circles; $3.43$ above global
 null max, $3.16$ above \texttt{N16\_q1} max, two in the null bulk), and $5/22$
-are unlocked sub-threshold runs (open slate squares). \textbf{b} Empirical
-exceedance curves $P(Z_{\mathrm{scan}} \ge z)$ showing tight null collapse
-across all five null geometries ($0/82 \ge 3.75$, including warped and sheared
-controls) alongside closely consistent fixed-$N$ (\texttt{W8\_q4}) and
-Poisson-$N$ (\texttt{W8p\_q4}) wave curves and zero-overlap deep detection at
+are unlocked sub-threshold runs (open slate squares). \textbf{b} Exact
+empirical step functions $P(Z_{\mathrm{scan}} \ge z)$ showing tight null
+collapse across all five null geometries ($0/82 \ge 3.75$, including warped and
+sheared controls) alongside closely consistent fixed-$N$ (\texttt{W8\_q4}) and
+Poisson-$N$ (\texttt{W8p\_q4}, subject to the seed caveat in
+Appendix~\ref{app:prereg}) wave curves and non-overlapping sample detection at
 \texttt{W16\_q4} ($0.57\,\lphys$).}
 \label{fig:weak_and_nulls}
 \end{figure}
@@ -869,47 +998,77 @@ Poisson-$N$ (\texttt{W8p\_q4}) wave curves and zero-overlap deep detection at
 \section{Limitations, scope boundaries, and outlook}\label{sec:limits}
 Three physical and methodological boundaries frame our conclusions conservatively.
 
-First, our testbed studies stationary, monochromatic circularly polarized
-vacuum plane waves with one-parameter background focusing $a(u) = \cos(\sqrt{q}\,u)$
-and known diamond tips $p_\pm$. While our detector maintains $0/28$ false alarms
-on misspecified warped Ricci and smooth spin-2 sheared Weyl controls, extending
-cone-margin spectroscopy to localized wavepackets, linear polarizations, or
-black-hole perturbation spacetimes without known diamond endpoints remains an
-open challenge.
+First, our testbed studies known-family, on-grid circularly polarized vacuum
+plane waves with one-parameter background focusing $a(u) = \cos(\sqrt{q}\,u)$
+(whose envelope and tidal eigenvalues vary with $u$) and known diamond tips
+$p_\pm$. Moreover, the volume-lock switch $\hat{q}_0 > 2.2$ separates the two
+tested regimes ($q = 4$ always locked; $q = 1$ never locked), leaving
+intermediate focusing ($q \approx 2$) and $q = 1$ warped/sheared controls
+untested. While our detector maintains $0/28$ false alarms on $q = 4$ warped
+Ricci and smooth spin-2 sheared Weyl controls, extending cone-margin
+spectroscopy to off-grid carriers, localized wavepackets, linear polarizations,
+or black-hole perturbation spacetimes without known diamond endpoints remains
+an open challenge.
 
 Second, as declared prior to confirmatory data collection, probing deeper into
-the sub-2 bracket at $\alpha = 1.65$ ($N \le 16{,}384, r \le 356$) runs into a
-finite-$N$ prefactor floor: because partial single-event absorption leaves an
-empirical $\sim 43\%$ multi-event amplitude in our exploratory $q \in \{1, 4\}$
-diagnostics, the matched-shell signal at $N = 16{,}384$ ($\approx 2.1$) sits
-below the $143$-bin blind extreme-value ceiling ($\approx 2.5$). Under the
-heuristic growth rate $N^{3/2 - 2/1.65} = N^{+0.288}$ (and slower if effective
-$\gamma < 1$), exploratory extrapolation suggests $N \sim 10^5$ or larger would
-be required to probe $\alpha = 1.65$ reliably. Extending GPU cone refinement
-from $O(N^2)$ dense bit-packed loops to spatial-cone-pruned $O(N\log N)$ or
-multi-GPU architectures is the natural next step to test $\alpha \in (1.5, 1.7)$
-directly and measure blind coordinate localization scaling alongside the
-Brinkmann valley beyond $N = 8192$.
+the sub-2 bracket at $\alpha = 1.65$ ($N \le 16{,}384, r \le 356$) runs into
+two barriers: (i) the target wavenumber $r = 356$ at $N = 16{,}384$ (and
+$r \approx 1072$ at $N = 10^5$) already lies outside the frozen search band
+$\Omega = [36, 320]$, requiring an expanded frequency grid and re-calibrated
+null threshold; and (ii) in unarchived exploratory fixed-frequency diagnostics
+at $q \in \{1, 4\}$, partial single-event absorption leaves an empirical
+$\sim 43\%$ multi-event amplitude, placing the matched-shell signal at
+$N = 16{,}384$ ($\approx 2.1$) below the $143$-bin blind extreme-value ceiling
+($\approx 2.5$). Under the heuristic growth rate $N^{3/2 - 2/1.65} = N^{+0.288}$
+(and slower if effective $\gamma < 1$), exploratory extrapolation---presupposing
+an expanded search band and re-calibrated threshold---suggests $N \sim 10^5$ or
+larger would be required to probe $\alpha = 1.65$ reliably. Extending GPU cone
+refinement from $O(N^2)$ dense bit-packed loops to spatial-cone-pruned
+$O(N\log N)$ or multi-GPU architectures is the natural next step to test
+$\alpha \in (1.5, 1.7)$ directly and measure blind coordinate localization
+scaling alongside the Brinkmann valley beyond $N = 8192$.
 
 Third, like other narrowband spectral statistics, $Z_{\mathrm{scan}}$
-reconstructs oscillatory spin-2 presence, chirality-invariant wavenumber $r$,
-and background focusing $q$ rather than all ten pointwise Weyl tensor
-components. Operationally, causal-order spacetime reconstruction now spans two
-complementary regimes: local fifth-degree interval-clock jets for long-wavelength
-and static tidal fields ($r \lesssim 4$) and global cone-refinement matched-shell
-spectroscopy for rapidly oscillating gravitational waves deep inside the
-sub-discreteness regime ($\lambda_{\mathrm{rest}} < \lphys$, $\alpha < 2$).
+reconstructs oscillatory spin-2 carrier presence and chirality-invariant
+wavenumber $r$ (while $q$ is estimated separately from the one-point conformal
+density MLE), rather than all ten pointwise Weyl tensor components.
+Operationally, causal-order spacetime reconstruction now spans two
+complementary regimes: local interval-volume and geodesic-deviation curvature
+estimators \cite{myrheim,gs07,bd10,madsen,ib} for slowly varying curvature and
+global cone-refinement matched-shell spectroscopy for rapidly oscillating
+known-family plane waves inside the sub-discreteness regime
+($\lambda_{\mathrm{rest}} < \lphys$, $\alpha < 2$).
 
 \appendix
 \section{Preregistration provenance, full 20-gate table, and operational incident log}\label{app:prereg}
 
 All confirmatory runs followed a strict three-commit provenance protocol
 (\texttt{P} design $\to$ \texttt{F} pre-data manifest freeze with SHA-256 source
-digests $\to$ \texttt{R} held-out GPU execution and clean-room independent audit)
+digests $\to$ \texttt{R} held-out GPU execution and automated self-verification)
 on clean git worktrees with pairwise-disjoint integer seed blocks enforced
 programmatically against all spent legacy, exploratory ($<2\mathrm{M}$),
 and prior confirmatory ranges (\texttt{S1} $51\mathrm{M}$, \texttt{S2}
-$52\mathrm{M}$, \texttt{S3} $53\mathrm{M}$).
+$52\mathrm{M}$, \texttt{S3} $53\mathrm{M}$). Nominal pre-data power
+calculations ($\ge 93.2\%$ minimum across all $20$ gates under pilot
+alternative assumptions $p = 0.90\text{--}0.94$) are archived in
+\texttt{docs/\allowbreak prereg/\allowbreak subspacing\_s4\_confirmatory.md}
+(commit \texttt{87c1008}), inherited unchanged by \texttt{S4d}.
+
+\paragraph{Observer--phase seed coupling disclosure (\texttt{W8p\_q4}).}
+In the frozen campaign runner, each spectral job passes the deterministic
+observer seed $\texttt{obs\_seed} = \texttt{seed} + 5000$ to
+\texttt{observe\_cone}. For the $16$ Poisson realizations in \texttt{W8p\_q4},
+the job table sets $\texttt{seed} = 57{,}330{,}000 + i$ and
+$\texttt{phi\_seed} = 57{,}335{,}000 + i$ ($i = 0, \dots, 15$), causing
+$\texttt{obs\_seed} = \texttt{phi\_seed}$ identically across all $16$ runs.
+Code inspection confirms that \texttt{observe\_cone} uses \texttt{obs\_seed}
+solely for initialization sampling (anchor/landmark draws and micro-jitter)
+with no phase-recovery path, and all $168$ fixed-$N$ runs (including
+\texttt{W8\_q4}, \texttt{W16\_q4}, and \texttt{W16\_q1}) draw $\phi$ from the
+primary sprinkling generator rather than $\texttt{seed} + 5000$. Nonetheless,
+because the observer and phase RNG streams are not independent on
+\texttt{W8p\_q4}, \texttt{W8p\_q4} is reported as a technical observation
+rather than an independent Poisson robustness proof.
 
 \paragraph{Operational feasibility aborts (\texttt{S4}--\texttt{S4c}) and seed retirements.}
 Prior to \texttt{S4d} ($57\mathrm{M}$), three earlier frozen campaigns failed
@@ -930,45 +1089,61 @@ diamond-tip buffer.
 \item \texttt{S4c} ($56\mathrm{M}$, \texttt{2439d2e} $\to$ \texttt{2580ca8} $\to$
 \texttt{fb5c6a3}): completed $78/78$ runs with $v = 0$ ($0/60$ null false
 positives across \texttt{N8\_q4}, \texttt{N16\_q4}, \texttt{M\_warp\_q4},
-\texttt{M\_shear\_q4}, plus $14$ \texttt{W2\_q4} and $4$ \texttt{W4\_q4}) before
-terminating via the automatic fail-closed \texttt{G0} guard on job $79$
-(\texttt{W4\_q4}) when all four anchor-triangulation restarts folded on the
-same causal set.
+\texttt{M\_shear\_q4}, plus $14$ \texttt{W2\_q4} and $4$ \texttt{W4\_q4} at
+$0.848\,\lphys$) before terminating via the automatic fail-closed \texttt{G0}
+guard on job $79$ (\texttt{W4\_q4}) when all four anchor-triangulation restarts
+folded on the same causal set.
 \end{itemize}
-Crucially, none of the primary sub-spacing arms (\texttt{W8\_q4},
-\texttt{W8p\_q4}, \texttt{W16\_q4}, \texttt{W16\_q1}, \texttt{N16\_q1},
-\texttt{V\_valley\_q4}) executed in \texttt{S4}--\texttt{S4c}; remediation for
-\texttt{S4d} (\texttt{4961db6} $\to$ \texttt{6673113} $\to$ \texttt{46d5cb5})
-added the metric-free de-quadrupoled cone-overlap initializer, uncorrelated
+None of the $N \ge 8192$ wave arms, $q = 1$ arms, or valley probes
+(\texttt{W8\_q4}, \texttt{W8p\_q4}, \texttt{W16\_q4}, \texttt{W16\_q1},
+\texttt{N16\_q1}, \texttt{V\_valley\_q4}) executed in \texttt{S4}--\texttt{S4c};
+because \texttt{S4c} did observe partial outcomes on $60$ nulls, $14$
+\texttt{W2\_q4}, and $4$ \texttt{W4\_q4} prior to untangler remediation, gates
+\texttt{G1}, \texttt{G1m}, \texttt{G2a}, and \texttt{G3a}/\texttt{G3b} in
+\texttt{S4d} represent fresh-seed re-executions under unchanged frozen
+thresholds rather than first-ever exposures. Remediation for \texttt{S4d}
+(\texttt{4961db6} $\to$ \texttt{6673113} $\to$ \texttt{46d5cb5}) added the
+metric-free de-quadrupoled cone-overlap initializer, uncorrelated
 ball-expansion restarts, and outer rim relocation (verified $200/200$ $v=0$ on
 disjoint $<1\mathrm{M}$ stress seeds prior to freezing \texttt{F4d}), leaving
 all $20$ statistical gates, sample sizes, and thresholds ($Z_{\mathrm{th}} = 3.75$,
 lock $\pm 4$) unchanged. For archival accuracy, two minor textual discrepancies
 in the frozen pre-data notes are recorded here without modifying frozen files:
-\nolinkurl{subspacing_s4_confirmatory.md} summarized \texttt{S3} as
-$\alpha = 2.0$ (actual \texttt{S3} arms spanned $\alpha \in [3.14, 3.67]$), and
-\nolinkurl{subspacing_s4c_incident.md} referred to the planned spectral
+\texttt{subspacing\_s4\_confirmatory.md} summarized \texttt{S3} as
+$\alpha = 2.0$ (the archived \texttt{S3} primary $q = 4$ ladder spanned
+$\alpha \in [3.14, 3.67]$, with all \texttt{S3} wave arms $\alpha \in [3.14, 4.60]$),
+and \texttt{subspacing\_s4c\_incident.md} referred to the planned spectral
 initializer as ``Funk--Hecke'' whereas the frozen \texttt{S4d} implementation
 is \texttt{quad\_free\_ochiai\_init}.
 
-\paragraph{Automated verification receipt and scope.}
-The repository verification script
-(\nolinkurl{experiments/check_subspacing_s4d_confirmatory.py}, receipt
-\nolinkurl{docs/prereg/frozen/subspacing_s4d/audit_receipt.json}, generated at
-frozen commit \texttt{F4d} = \texttt{6673113} prior to committing \texttt{R4d} =
+\paragraph{Self-verification receipt and scope.}
+{\emergencystretch 2.5em
+Our automated self-verification script
+(\texttt{experiments/\allowbreak check\_\allowbreak subspacing\_\allowbreak
+s4d\_\allowbreak confirmatory.py}, with its receipt archived at \texttt{docs/\allowbreak
+prereg/\allowbreak frozen/\allowbreak subspacing\_\allowbreak s4d/\allowbreak
+audit\_\allowbreak receipt.json}, generated at frozen commit
+\texttt{F4d} = \texttt{6673113} prior to committing \texttt{R4d} =
 \texttt{46d5cb5}) confirmed: (i) Git ancestry $\texttt{P4d} \le \texttt{F4d}$
 (with $\texttt{F4d} \le \texttt{R4d}$ verified separately in repository history)
 and $13/13$ listed SHA-256 source digests (noting that the shared helper
-\nolinkurl{check_subspacing_s4_confirmatory.py} is pinned by the commit tree
-outside that $13$-file list, and digest matching is sensitive to LF/CRLF line
-endings across platforms); (ii) zero forbidden truth-side AST imports in
-\nolinkurl{subspacing_cone_observer.py}; (iii) $0/1{,}596$ causal-order
-mismatches between the CPU \texttt{OrderOracle} and direct
-\texttt{scipy.integrate.quad} numerical integration across all seven geometries
-(max matrix error $1.94\times 10^{-15}$); (iv) exact recomputation of all $20$
-gates ($0$ disagreements, Table~\ref{tab:s4d_gates}); and (v) exact ($0.0$ diff)
-deterministic GPU replays across six representative arms including
-\texttt{W16\_q4} and \texttt{V\_valley\_q4}.
+\texttt{check\_\allowbreak subspacing\_\allowbreak s4\_\allowbreak
+confirmatory.py} is pinned by the commit tree outside that $13$-file list, and
+digest matching is sensitive to LF/CRLF line endings across platforms); (ii)
+zero forbidden truth-side AST imports in
+\texttt{subspacing\_\allowbreak cone\_\allowbreak observer.py}; (iii) $0$
+causal-order mismatches between the CPU \texttt{OrderOracle} and direct
+\texttt{scipy.integrate.quad} numerical integration across seven non-trivial
+wave and curved-control regimes (excluding the closed-form conformally flat
+backgrounds; $798$ informative ordered pairs with $u_2 > u_1$, $1{,}596$
+directed checks total, max matrix error $1.94\times 10^{-15}$); (iv) exact
+recomputation of all $20$ gates ($0$ disagreements, Table~\ref{tab:s4d_gates});
+and (v) exact ($0.0$ diff) deterministic GPU spot replays across six
+representative arms (\texttt{M\_warp\_q4}, \texttt{W2\_q4}, \texttt{W4\_q4},
+\texttt{W8\_q4}, and \texttt{W16\_q4} comparing scalar $Z_{\mathrm{scan}},
+\hat{q}, \hat{\omega}, v$; \texttt{V\_valley\_q4} comparing scalar
+\texttt{u\_rms}; $q = 1$, Poisson, sheared, and standard nulls were not
+included in those six spot replays).\par}
 
 \begin{table}[t]
 \centering
@@ -985,7 +1160,7 @@ on \texttt{G0} and chord non-convexity; verbatim composite verdict
 \toprule
 Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict \\
 \midrule
-\texttt{G0} & Exact $v=0$, $\text{tip\_min}>0$ ($188$ conformal; $202/202$ incl.\ shear; $184/184$ blind $\ge 2\times 10^{-4}$) & $188/188$ & -- & $188/188$ & \textbf{PASS} \\
+\texttt{G0} & Exact $v=0$, $\text{tip\_min}>0$ ($188$ non-shear runs; $184/184$ blind $\ge 2.00\times 10^{-4}$ by construction; $18/18$ valley $v_{\mathrm{proj}}=0$, post-proj.\ tip margins unlogged, Sect.~\ref{sec:results}) & $188/188$ & -- & $188/188$ & \textbf{PASS} \\
 \texttt{G1} & Standard $q=4$ null FPR (\texttt{N8\_q4 + N16\_q4}) & $0/32$ ($0.0\%$) & $[0.000, 0.107]$ & $\le 0.21$ & \textbf{PASS} \\
 \texttt{G1m} & Curved/sheared null FPR (\texttt{M\_warp + M\_shear}) & $0/28$ ($0.0\%$) & $[0.000, 0.121]$ & $\le 0.24$ & \textbf{PASS} \\
 \texttt{G1q} & Weak-focusing $q=1$ null FPR (\texttt{N16\_q1}) & $0/22$ ($0.0\%$) & $[0.000, 0.149]$ & $\le 0.30$ & \textbf{PASS} \\
@@ -996,7 +1171,7 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 \texttt{G4a} & \texttt{W8\_q4} ($N=8192, 0.70\,\lphys$) TPR ($Z\ge 3.75$) & $15/18$ ($83.3\%$) & $[0.608, 0.942]$ & $\ge 0.60$ & \textbf{PASS} \\
 \texttt{G4b} & \texttt{W8\_q4} vs.\ \texttt{N8\_q4} Welch $\Delta Z_{\mathrm{scan}}$ & $+1.914$ & $[+1.512, +2.316]$ & $\ge +1.50$ & \textbf{PASS} \\
 \texttt{G4c} & \texttt{W8\_q4} wavenumber lock rate ($\pm 4$) & $18/18$ ($100\%$) & $[0.824, 1.000]$ & $\ge 0.60$ & \textbf{PASS} \\
-\texttt{G4pa} & Poisson-$N$ \texttt{W8p\_q4} TPR / lock rate & $14/16$ / $16/16$ & $[0.640, 0.965]$ / $[0.806, 1.000]$ & $\ge 0.55$ & \textbf{PASS} \\
+\texttt{G4pa} & Poisson-$N$ \texttt{W8p\_q4} TPR / lock rate (seed caveat, App.~\ref{app:prereg}) & $14/16$ / $16/16$ & $[0.640, 0.965]$ / $[0.806, 1.000]$ & $\ge 0.55$ & \textbf{PASS} \\
 \texttt{G4pb} & Poisson-$N$ \texttt{W8p\_q4} vs.\ \texttt{N8\_q4} Welch $\Delta Z$ & $+1.943$ & $[+1.481, +2.405]$ & $\ge +1.30$ & \textbf{PASS} \\
 \texttt{G5a} & Deep \texttt{W16\_q4} ($N=16384, 0.57\,\lphys$) TPR & $16/16$ ($100\%$) & $[0.806, 1.000]$ & $\ge 0.60$ & \textbf{PASS} \\
 \texttt{G5b} & \texttt{W16\_q4} vs.\ \texttt{N16\_q4} Welch $\Delta Z_{\mathrm{scan}}$ & $+3.299$ & $[+2.910, +3.688]$ & $\ge +1.80$ & \textbf{PASS} \\
@@ -1010,32 +1185,36 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 }
 \end{table}
 
-\section*{Statements and Declarations}
-\paragraph{Ethics and competing interests.}
-This study consists solely of mathematical analysis and synthetic
-discrete-spacetime simulations; no human, animal, or clinical data were used.
-The author declares no competing interests and received no external funding.
-
-\paragraph{AI Use Disclosure.}
+\section*{Data and Code Availability}
 {\emergencystretch 2em
-AI coding assistants (OpenAI Codex, Anthropic Claude Code, and Google
-Antigravity) participated substantively under the author's direction in
-developing CUDA kernels, simulation and audit scripts, unit tests, figures, and
-manuscript drafts. The author conceived the study, directed all scientific and
+All simulation code, blind observer modules, unit tests, frozen preregistration
+manifests, incident records, held-out results, and automated verification
+receipts are publicly archived at \url{https://github.com/lpaiu-cs/causal-spacetime}
+on branch \texttt{codex/subspacing-order-detector}. Specifically, the frozen
+confirmatory experimental code and held-out \texttt{S4d} results reside at
+commit \texttt{46d5cb5} (provenance chain \texttt{4961db6} $\to$
+\texttt{6673113} $\to$ \texttt{46d5cb5}), while this manuscript, figure
+generator (\texttt{docs/\allowbreak paper/\allowbreak subspacing\_wave/\allowbreak
+make\_figures.py}), and submission builder reside on the subsequent
+manuscript-release tip of the same branch (a versioned release tag and Zenodo
+DOI archive covering both the frozen data and manuscript bundle will be minted
+upon acceptance).\par}
+
+\section*{Author Disclosures}
+{\emergencystretch 2em
+\noindent\textbf{Competing interests and funding.} This study consists solely
+of mathematical analysis and synthetic discrete-spacetime simulations; no
+human, animal, or clinical data were used. The author declares no competing
+interests and received no external funding.
+
+\smallskip\noindent\textbf{AI use disclosure.} AI coding assistants (OpenAI
+Codex, Anthropic Claude Code, and Google Antigravity) participated
+substantively under the author's direction in developing CUDA kernels,
+simulation and verification scripts, unit tests, figures, and manuscript
+drafts. The author conceived the study, directed all scientific and
 preregistration decisions, locked all confirmatory criteria prior to held-out
 execution, assumes full responsibility for the final manuscript, and notes that
 all mathematical derivations and empirical claims await formal peer review.\par}
-
-\paragraph{Data and Code Availability.}
-{\emergencystretch 2em
-All simulation code, blind observer modules, unit tests, frozen preregistration
-manifests, incident records, held-out results, and machine verification receipts
-are publicly archived at \url{https://github.com/lpaiu-cs/causal-spacetime}
-(branch \texttt{codex/subspacing-order-detector}, exact confirmatory results
-commit \texttt{46d5cb5}, chain \texttt{4961db6} $\to$ \texttt{6673113} $\to$
-\texttt{46d5cb5}; a versioned release tag and Zenodo DOI archive will be minted
-upon acceptance). All figures reproduce directly from frozen repository JSON
-archives via \nolinkurl{docs/paper/subspacing_wave/make_figures.py}.\par}
 
 \begin{thebibliography}{99}\small
 \bibitem{zeeman} Zeeman, E.C.: Causality implies the Lorentz group. J. Math. Phys. \textbf{5}, 490--493 (1964). \doi{10.1063/1.1704140}
@@ -1043,17 +1222,18 @@ archives via \nolinkurl{docs/paper/subspacing_wave/make_figures.py}.\par}
 \bibitem{malament} Malament, D.B.: The class of continuous timelike curves determines the topology of spacetime. J. Math. Phys. \textbf{18}, 1399--1404 (1977). \doi{10.1063/1.523436}
 \bibitem{blms} Bombelli, L., Lee, J., Meyer, D., Sorkin, R.D.: Space-time as a causal set. Phys. Rev. Lett. \textbf{59}, 521--524 (1987). \doi{10.1103/PhysRevLett.59.521}
 \bibitem{surya} Surya, S.: The causal set approach to quantum gravity. Living Rev. Relativ. \textbf{22}, 5 (2019). \doi{10.1007/s41114-019-0023-1}
-\bibitem{myrheim} Myrheim, J.: Statistical geometry. CERN preprint TH-2538 (1978).
 \bibitem{henson06} Henson, J.: Constructing an interval of Minkowski space from a causal set. Class. Quantum Grav. \textbf{23}, L29--L35 (2006). \doi{10.1088/0264-9381/23/4/L02}
+\bibitem{myrheim} Myrheim, J.: Statistical geometry. CERN preprint TH-2538 (1978).
 \bibitem{gs07} Gibbons, G.W., Solodukhin, S.N.: The geometry of small causal diamonds. Phys. Lett. B \textbf{649}, 317--324 (2007). \doi{10.1016/j.physletb.2007.03.068}
 \bibitem{bd10} Benincasa, D.M.T., Dowker, F.: Scalar curvature of a causal set. Phys. Rev. Lett. \textbf{104}, 181301 (2010). \doi{10.1103/PhysRevLett.104.181301}
 \bibitem{madsen} Madsen, N.: Reconstruction of the Riemann tensor from causal order and element counts. arXiv:2610.36695 (2026). \url{https://arxiv.org/abs/2610.36695}
 \bibitem{ib} Ibrahim, N., Bombelli, L.: The Weyl tensor for gravitational-wave causal sets: thickness of geodesic analogs and geodesic deviation. arXiv:2611.09056 (2026). \url{https://arxiv.org/abs/2611.09056}
 \bibitem{brinkmann25} Brinkmann, H.W.: Einstein spaces which are mapped conformally on each other. Math. Ann. \textbf{94}, 119--145 (1925). \doi{10.1007/BF01208647}
+\bibitem{rosen37} Rosen, N.: Plane polarized waves in the general theory of relativity. Phys. Z. Sowjetunion \textbf{12}, 366--372 (1937).
 \bibitem{ek62} Ehlers, J., Kundt, W.: Exact solutions of the gravitational field equations. In: Witten, L. (ed.) \textit{Gravitation: An Introduction to Current Research}, pp. 49--101. Wiley, New York (1962).
 \bibitem{penrose} Penrose, R.: A remarkable property of plane waves in general relativity. Rev. Mod. Phys. \textbf{37}, 215--220 (1965). \doi{10.1103/RevModPhys.37.215}
 \bibitem{gibbons75} Gibbons, G.W.: Quantized fields propagating in plane-wave spacetimes. Commun. Math. Phys. \textbf{45}, 191--202 (1975). \doi{10.1007/BF01629249}
-\bibitem{rao48} Rao, C.R.: Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation. Math. Proc. Camb. Phil. Soc. \textbf{44}, 50--57 (1948). \doi{10.1017/S0305004100023987}
+\bibitem{rao48} Rao, C.R.: Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation. Proc. Camb. Phil. Soc. \textbf{44}, 50--57 (1948). \doi{10.1017/S0305004100023987}
 \bibitem{wilson27} Wilson, E.B.: Probable inference, the law of succession, and statistical inference. J. Am. Stat. Assoc. \textbf{22}, 209--212 (1927). \doi{10.1080/01621459.1927.10502953}
 \bibitem{welch47} Welch, B.L.: The generalization of ``Student's'' problem when several different population variances are involved. Biometrika \textbf{34}, 28--35 (1947). \doi{10.1093/biomet/34.1-2.28}
 \end{thebibliography}

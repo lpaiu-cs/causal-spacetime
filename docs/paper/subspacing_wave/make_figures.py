@@ -1,8 +1,9 @@
 """Generate publication-quality vector figures Fig1.pdf--Fig4.pdf.
 
-Reads strictly from frozen confirmatory JSON archives (S3 baseline and primary S4d
-57M results), computing every plotted curve and annotation directly from the
-archives. Uses 152 mm two-panel vector layouts, >= 6.0 pt annotation / 7.5--9 pt
+Reads frozen confirmatory JSON archives (S3 baseline and primary S4d 57M
+results), verifying frozen decision constants (Z_th=3.75, lock tolerance +-4)
+against the archive and computing plotted points and annotations from the JSON
+data. Uses 152 mm two-panel vector layouts, >= 6.0 pt annotation / 7.5--9 pt
 axis typography, panel labels a/b, and colorblind-safe Okabe-Ito-derived encodings.
 """
 
@@ -38,6 +39,8 @@ GRID = "#E2E8F0"
 SHADE = "#F1F5F9"
 
 FIG_W = 5.98  # 152 mm
+Z_TH = 3.75
+LOCK_TOL = 4.0
 
 
 def _setup_rc() -> None:
@@ -86,11 +89,23 @@ def _load_s4d() -> tuple[dict, dict[str, list[dict]]]:
     by_arm: dict[str, list[dict]] = {}
     for row in s4d["runs"]:
         by_arm.setdefault(row["arm"], []).append(row)
+        if row.get("kind") == "spectral":
+            if bool(row["detected"]) != (float(row["z_scan"]) >= Z_TH):
+                raise AssertionError(
+                    f"Z_TH={Z_TH} mismatch on {row['arm']} seed {row['seed']}"
+                )
+            if float(row.get("r", 0.0)) > 0.0 and "freq_locked" in row:
+                exp_lk = abs(float(row["f_scan"]) - float(row["r"])) <= LOCK_TOL
+                if bool(row["freq_locked"]) != exp_lk:
+                    raise AssertionError(
+                        f"LOCK_TOL={LOCK_TOL} mismatch on {row['arm']} "
+                        f"seed {row['seed']}"
+                    )
     return s4d, by_arm
 
 
 def _save(fig, name: str, preview_dir: Path | None) -> None:
-    fig.savefig(HERE / f"{name}.pdf")
+    fig.savefig(HERE / f"{name}.pdf", metadata={"CreationDate": None})
     if preview_dir is not None:
         preview_dir.mkdir(parents=True, exist_ok=True)
         fig.savefig(preview_dir / f"{name}.png", dpi=220)
@@ -459,7 +474,7 @@ def make_fig2(preview_dir: Path | None = None) -> None:
     y_hi = z8_geom * (n_ref / 8192.0) ** s_hi
     ax_a.fill_between(n_ref, y_lo, y_hi, color=AMBER, alpha=0.12, zorder=2)
     heur_lbl = (
-        f"heuristic $[{s_lo:+.2f}, {s_hi:+.2f}]$ "
+        f"post-hoc $[{s_lo:+.3f}, {s_hi:+.3f}]$ "
         "($\\gamma_{\\mathrm{val}}\u20131$)"
     )
     ax_a.plot(
@@ -588,28 +603,29 @@ def make_fig3(preview_dir: Path | None = None) -> None:
         ylog=False,
     )
     w_arms = [
+        ("W2_q4", "W2\n($2\\mathrm{k}$)"),
         ("W4_q4", "W4\n($4\\mathrm{k}$)"),
         ("W8_q4", "W8\n($8\\mathrm{k}$)"),
         ("W8p_q4", "W8p\n(Pois.)"),
         ("W16_q4", "W16\n($16\\mathrm{k}$)"),
         ("W16_q1", "W16\n($q{=}1$)"),
     ]
-    ax_a.axhspan(-4.0, 4.0, color="#EFF6FF", alpha=0.95, zorder=0)
+    ax_a.axhspan(-LOCK_TOL, LOCK_TOL, color="#EFF6FF", alpha=0.95, zorder=0)
     ax_a.axhline(0.0, color=BLUE, linestyle="-", linewidth=0.7, alpha=0.6, zorder=1)
-    ax_a.axhline(4.0, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
-    ax_a.axhline(-4.0, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
+    ax_a.axhline(LOCK_TOL, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
+    ax_a.axhline(-LOCK_TOL, color=BLUE, linestyle="--", linewidth=0.75, zorder=1)
 
     rng = np.random.default_rng(2)
     for idx, (key, _lbl) in enumerate(w_arms):
         rows = by_arm[key]
         df = np.array([r["f_scan"] - r["r"] for r in rows], dtype=float)
-        in_band = np.abs(df) <= 4.0
+        in_band = np.abs(df) <= LOCK_TOL
         col = PURPLE if key == "W16_q1" else BLUE
         jx = rng.uniform(-0.18, 0.18, size=len(df))
         ax_a.scatter(
             idx + jx[in_band],
             df[in_band],
-            s=22,
+            s=20,
             color=col,
             alpha=0.72,
             zorder=4,
@@ -622,7 +638,7 @@ def make_fig3(preview_dir: Path | None = None) -> None:
             ax_a.scatter(
                 idx + jx[~in_band],
                 y_clip,
-                s=22,
+                s=20,
                 marker="^",
                 facecolors="white",
                 edgecolors=AMBER,
@@ -636,30 +652,30 @@ def make_fig3(preview_dir: Path | None = None) -> None:
             f"{lk}/{len(df)}",
             ha="center",
             va="bottom",
-            fontsize=7.1,
+            fontsize=6.8,
             fontweight="bold",
             color=col if lk == len(df) else INK,
         )
 
     ax_a.text(
-        0.03,
+        0.02,
         0.93,
         "locked ($\\pm 4$ band)",
         transform=ax_a.transAxes,
-        fontsize=6.6,
+        fontsize=6.4,
         color=BLUE,
     )
     ax_a.text(
-        0.52,
+        0.43,
         0.93,
-        "$\\triangle$ off-band (clipped)",
+        "$\\triangle$ off-band (clipped $\\pm 10.2$)",
         transform=ax_a.transAxes,
-        fontsize=6.5,
+        fontsize=6.2,
         color=AMBER,
     )
     ax_a.set_xticks(range(len(w_arms)))
-    ax_a.set_xticklabels([lbl for _, lbl in w_arms], fontsize=7.2)
-    ax_a.set_xlim(-0.55, len(w_arms) - 0.45)
+    ax_a.set_xticklabels([lbl for _, lbl in w_arms], fontsize=6.8)
+    ax_a.set_xlim(-0.58, len(w_arms) - 0.42)
     ax_a.set_ylim(-14.8, 14.8)
     ax_a.set_yticks([-10, -4, 0, 4, 10])
 
@@ -709,7 +725,7 @@ def make_fig3(preview_dir: Path | None = None) -> None:
         )
         qa = arms[key]["q_abs_err"]["mean"]
         ax_b.text(
-            0.31,
+            0.50,
             y_pos,
             f"$|\\Delta q|={qa:.3f}$",
             va="center",
@@ -722,7 +738,7 @@ def make_fig3(preview_dir: Path | None = None) -> None:
     warp_fp = arms["M_warp_q4"]["detected_k"]
     warp_n = arms["M_warp_q4"]["n"]
     ax_b.text(
-        -0.85,
+        -0.84,
         -1.15,
         (
             f"Warp control ($a_w \\neq \\cos$): $\\hat{{q}}-q={warp_dq:+.3f}$ "
@@ -730,11 +746,18 @@ def make_fig3(preview_dir: Path | None = None) -> None:
         ),
         fontsize=6.1,
         color=TEAL,
+        zorder=6,
+        bbox={
+            "boxstyle": "round,pad=0.18",
+            "facecolor": "white",
+            "edgecolor": "none",
+            "alpha": 0.94,
+        },
     )
     ax_b.set_yticks(ys)
     ax_b.set_yticklabels([lbl for _, lbl, _ in q_arms], fontsize=6.9)
-    ax_b.set_xlim(-0.88, 0.72)
-    ax_b.set_ylim(-1.48, len(q_arms) - 0.35)
+    ax_b.set_xlim(-0.88, 0.96)
+    ax_b.set_ylim(-1.55, len(q_arms) - 0.35)
 
     _save(fig, "Fig3", preview_dir)
 
@@ -795,12 +818,12 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         [r["z_mle"] for r in w_lk_sub],
         [r["z_scan"] for r in w_lk_sub],
         marker="o",
-        s=26,
+        s=32,
         color=GOLD,
         edgecolors=INK,
-        linewidths=0.7,
-        label=f"W16 locked, $Z<3.75$ ({len(w_lk_sub)}/{len(w1)})",
-        zorder=4,
+        linewidths=0.85,
+        label=f"W16 locked, $Z<{Z_TH:.2f}$ ({len(w_lk_sub)}/{len(w1)})",
+        zorder=7,
     )
     ax_a.scatter(
         [r["z_mle"] for r in w_miss],
@@ -811,16 +834,21 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         edgecolors=SLATE,
         linewidths=1.0,
         label=f"W16 unlocked subthreshold ({len(w_miss)}/{len(w1)})",
-        zorder=4,
+        zorder=5,
     )
     ax_a.text(
-        5.08, 3.83, "$Z_{\\mathrm{th}}=3.75$", fontsize=6.6, color=AMBER, ha="right"
+        5.08,
+        3.83,
+        f"$Z_{{\\mathrm{{th}}}}={Z_TH:.2f}$",
+        fontsize=6.6,
+        color=AMBER,
+        ha="right",
     )
     ax_a.set_xlim(1.75, 5.15)
     ax_a.set_ylim(2.05, 6.45)
     ax_a.legend(fontsize=6.0, frameon=False, loc="upper left")
 
-    # Panel b: Empirical survival P(Z_scan >= z) for all 5 nulls vs W8/W8p/W16
+    # Panel b: Exact empirical exceedance step function P(Z_scan >= z)
     _style(
         ax_b,
         "b",
@@ -840,20 +868,24 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         ("W8p_q4", "W8p Poisson-$N$", PURPLE, "--", 1.5),
         ("W16_q4", f"W16 (${w16_lam:.2f}\\,\\ell$)", INK, "-", 1.6),
     ]
-    z_grid = np.linspace(1.9, 7.6, 300)
     for key, lbl, col, ls, lw in curves:
-        arr = np.array([r["z_scan"] for r in by_arm[key]], dtype=float)
-        surv = np.mean(arr[:, None] >= z_grid[None, :], axis=0)
-        ax_b.plot(z_grid, surv, color=col, linestyle=ls, linewidth=lw, label=lbl)
+        s_vals = np.sort(np.array([r["z_scan"] for r in by_arm[key]], dtype=float))
+        n_s = len(s_vals)
+        xs = np.concatenate(([1.9], s_vals, [7.6]))
+        # Exact left-continuous P(Z >= z): drops by 1/n right after each sample
+        ys_step = np.concatenate(([1.0], np.arange(n_s - 1, -1, -1) / n_s, [0.0]))
+        ax_b.step(
+            xs, ys_step, where="post", color=col, linestyle=ls, linewidth=lw, label=lbl
+        )
 
     null_arms = ("N8_q4", "N16_q4", "M_warp_q4", "M_shear_q4", "N16_q1")
     null_fp = sum(int(r["detected"]) for k in null_arms for r in by_arm[k])
     null_tot = sum(len(by_arm[k]) for k in null_arms)
-    ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
+    ax_b.axvline(Z_TH, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
     ax_b.text(
         3.83,
         0.08,
-        f"$Z_{{\\mathrm{{th}}}}=3.75$\n({null_fp}/{null_tot} nulls)",
+        f"$Z_{{\\mathrm{{th}}}}={Z_TH:.2f}$\n({null_fp}/{null_tot} nulls)",
         fontsize=6.5,
         color=AMBER,
     )

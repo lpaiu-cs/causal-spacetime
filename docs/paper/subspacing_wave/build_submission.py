@@ -1,10 +1,11 @@
 """Assemble the submission package for the subspacing gravitational-wave manuscript.
 
 Usage: build_submission.py OUTDIR [TECTONIC]
-Validates the ASCII-only single-file TeX contract, required figure list, and
-abstract word count (150-250 words) before compiling manuscript.pdf inside a clean
-isolated source/ directory, packaging manuscript_source.zip, writing abstract.txt,
-and building cover_letter.pdf via pandoc if available.
+Validates the ASCII-only single-file TeX contract, referenced Fig*.pdf assets,
+and abstract word count (150-250 words, failing on any unhandled TeX macro)
+inside an isolated temporary staging directory before atomically replacing
+OUTDIR with manuscript.pdf, manuscript_source.zip, abstract.txt, and
+cover_letter.md / cover_letter.pdf.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -40,7 +42,7 @@ PLAIN = (
     (r"\\infty(?![a-zA-Z])", " inf"),
     (r"\\max(?![a-zA-Z])", " max"),
     (r"\\pm(?![a-zA-Z])", " +/- "),
-    (r"\\times(?![a-zA-Z])", " x "),
+    (r"\\times(?![a-zA-Z])", "x"),
     (r"\\to(?![a-zA-Z])", " -> "),
     (r"\\gtrsim(?![a-zA-Z])", " approx. >= "),
     (r"\\lesssim(?![a-zA-Z])", " approx. <= "),
@@ -48,30 +50,18 @@ PLAIN = (
     (r"\\geq(?![a-zA-Z])", " >= "),
     (r"\\le(?![a-zA-Z])", " <= "),
     (r"\\ge(?![a-zA-Z])", " >= "),
-    (r"\\approx(?![a-zA-Z])", " ~ "),
+    (r"\\approx(?![a-zA-Z])", " approx. "),
+    (r"\\sim(?![a-zA-Z])", " approx. "),
     (r"\\in\b", " in "),
     (r"\\ll(?![a-zA-Z])", " << "),
     (r"\\,", " "),
     (r"\\_", "_"),
     (r"\\%", "%"),
+    (r"\{,\}", ","),
     (r"--", "-"),
     (r"\\\{", "LBRACE"),
     (r"\\\}", "RBRACE"),
-    (r"\^\{([^}]+)\}", r"^(\1)"),
-    (r"\$", ""),
-    (r"[{}]", ""),
-    (r"LBRACE", "{"),
-    (r"RBRACE", "}"),
     (r"~", " "),
-    (r"\\sim", " ~ "),
-    (r"\\[a-zA-Z]+", " "),
-    (r"([(/|])\s+", r"\1"),
-    (r"\^\(\s*-\s+", r"^(-"),
-    (r"\^\(\s+", r"^("),
-    (r"_\s+", "_"),
-    (r"\s+/", "/"),
-    (r"\s+", " "),
-    (r"\s+([,.;:)\]])", r"\1"),
 )
 
 
@@ -84,10 +74,56 @@ def _resolve_tectonic(tectonic: str | Path | None) -> Path:
     return DEFAULT_TECTONIC
 
 
+def _unwrap_exponents(text: str) -> str:
+    """Convert braced TeX exponents ^{...} to ^(...) handling nested braces."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == "^" and i + 1 < n and text[i + 1] == "{":
+            depth = 0
+            j = i + 1
+            while j < n:
+                if text[j] == "{":
+                    depth += 1
+                elif text[j] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            if depth != 0:
+                raise ValueError("Unbalanced braces in TeX exponent")
+            inner = text[i + 2 : j].replace("{", "").replace("}", "").strip()
+            out.append(f"^({inner})")
+            i = j + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
 def abstract_text(tex: str) -> str:
     text = tex.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
     for pattern, replacement in PLAIN:
         text = re.sub(pattern, replacement, text)
+    unknown = sorted(set(re.findall(r"\\[a-zA-Z]+", text)))
+    if unknown:
+        raise ValueError(
+            f"Unhandled LaTeX macro(s) in abstract plain-text conversion: {unknown}"
+        )
+    text = _unwrap_exponents(text)
+    text = text.replace("$", "").replace("{", "").replace("}", "")
+    text = text.replace("LBRACE", "{").replace("RBRACE", "}")
+    for pat, rep in (
+        (r"([(/|])\s+", r"\1"),
+        (r"\^\(\s*-\s+", r"^(-"),
+        (r"\^\(\s+", r"^("),
+        (r"_\s+", "_"),
+        (r"\s+/", "/"),
+        (r"\s+", " "),
+        (r"\s+([,.;:)\]])", r"\1"),
+    ):
+        text = re.sub(pat, rep, text)
     return text.strip()
 
 
@@ -119,56 +155,75 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
 
     tectonic_bin = _resolve_tectonic(tectonic)
     out_path = Path(out).resolve()
-    out_path.mkdir(parents=True, exist_ok=True)
-    source = out_path / "source"
-    if source.exists():
-        shutil.rmtree(source)
-    source.mkdir(parents=True, exist_ok=True)
-    (source / "main.tex").write_text(tex, encoding="utf-8", newline="\n")
-    for fig in figs:
-        shutil.copyfile(fig, source / fig.name)
-
-    subprocess.run(
-        [str(tectonic_bin), "--outdir", str(out_path), "main.tex"],
-        cwd=source,
-        check=True,
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    stage_dir = Path(
+        tempfile.mkdtemp(prefix=f".{out_path.name}_stage_", dir=out_path.parent)
     )
-    (out_path / "main.pdf").replace(out_path / "manuscript.pdf")
-    with zipfile.ZipFile(
-        out_path / "manuscript_source.zip", "w", zipfile.ZIP_DEFLATED
-    ) as bundle:
-        bundle.write(source / "main.tex", "main.tex")
+    try:
+        source = stage_dir / "source"
+        source.mkdir(parents=True, exist_ok=True)
+        (source / "main.tex").write_text(tex, encoding="utf-8", newline="\n")
         for fig in figs:
-            bundle.write(source / fig.name, fig.name)
+            shutil.copyfile(fig, source / fig.name)
 
-    (out_path / "abstract.txt").write_text(
-        abstract + "\n", encoding="utf-8", newline="\n"
-    )
-    cover_pdf = out_path / "cover_letter.pdf"
-    if (HERE / "cover_letter.md").exists():
-        shutil.copyfile(HERE / "cover_letter.md", out_path / "cover_letter.md")
-        pandoc_bin = shutil.which("pandoc")
-        if pandoc_bin:
-            subprocess.run(
-                [
-                    pandoc_bin,
-                    str(HERE / "cover_letter.md"),
-                    "-o",
-                    str(cover_pdf),
-                    f"--pdf-engine={tectonic_bin}",
-                    "-V",
-                    "papersize=a4",
-                    "-V",
-                    "geometry:margin=22mm",
-                    "-V",
-                    "fontsize=11pt",
-                    "-V",
-                    "pagestyle=empty",
-                ],
-                check=True,
-            )
-        elif cover_pdf.exists():
-            cover_pdf.unlink()
+        subprocess.run(
+            [str(tectonic_bin), "--outdir", str(stage_dir), "main.tex"],
+            cwd=source,
+            check=True,
+        )
+        (stage_dir / "main.pdf").replace(stage_dir / "manuscript.pdf")
+        with zipfile.ZipFile(
+            stage_dir / "manuscript_source.zip", "w", zipfile.ZIP_DEFLATED
+        ) as bundle:
+            bundle.write(source / "main.tex", "main.tex")
+            for fig in figs:
+                bundle.write(source / fig.name, fig.name)
+
+        (stage_dir / "abstract.txt").write_text(
+            abstract + "\n", encoding="utf-8", newline="\n"
+        )
+        if (HERE / "cover_letter.md").exists():
+            shutil.copyfile(HERE / "cover_letter.md", stage_dir / "cover_letter.md")
+            pandoc_bin = shutil.which("pandoc")
+            if pandoc_bin:
+                subprocess.run(
+                    [
+                        pandoc_bin,
+                        str(HERE / "cover_letter.md"),
+                        "-o",
+                        str(stage_dir / "cover_letter.pdf"),
+                        f"--pdf-engine={tectonic_bin}",
+                        "-V",
+                        "papersize=a4",
+                        "-V",
+                        "geometry:margin=22mm",
+                        "-V",
+                        "fontsize=11pt",
+                        "-V",
+                        "pagestyle=empty",
+                    ],
+                    check=True,
+                )
+
+        # Atomic swap: keep previous OUTDIR intact until staging completes fully
+        backup = out_path.with_name(f".{out_path.name}_prev")
+        if backup.exists():
+            shutil.rmtree(backup)
+        if out_path.exists():
+            out_path.replace(backup)
+        try:
+            stage_dir.replace(out_path)
+        except Exception:
+            if backup.exists() and not out_path.exists():
+                backup.replace(out_path)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup)
+    except Exception:
+        if stage_dir.exists():
+            shutil.rmtree(stage_dir)
+        raise
+
     print(
         f"abstract words: {words}; figures: {len(figs)}; package written to {out_path}"
     )
