@@ -185,6 +185,7 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
             bundle.write(source / "main.tex", "main.tex")
             for fig in figs:
                 bundle.write(source / fig.name, fig.name)
+        shutil.rmtree(source)
 
         (stage_dir / "abstract.txt").write_text(
             abstract + "\n", encoding="utf-8", newline="\n"
@@ -204,11 +205,11 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
                     str(stage_dir / "cover_letter.pdf"),
                     f"--pdf-engine={tectonic_bin}",
                     "-V",
-                    "papersize=a4",
+                    "papersize=letter",
                     "-V",
-                    "geometry:margin=19mm",
+                    "geometry:margin=20mm",
                     "-V",
-                    "fontsize=10pt",
+                    "fontsize=10.5pt",
                     "-V",
                     "pagestyle=empty",
                 ],

@@ -1,30 +1,29 @@
-% Build: tectonic note.tex   (pdfLaTeX also works; keep source strictly ASCII)
-\documentclass[11pt,a4paper]{article}
+% Build: tectonic note.tex   (APS pdfLaTeX / REVTeX 4.2 compatible; keep source strictly ASCII)
+\documentclass[aps,prd,reprint,superscriptaddress,nofootinbib,nobibnotes,floatfix,amsmath,amssymb]{revtex4-2}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{lmodern}
 \fi
-\usepackage[margin=24mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xurl}
+\usepackage{amsthm,booktabs,graphicx,microtype,xurl}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\usepackage{caption}
-\captionsetup{font=small,labelfont=bf,labelsep=space}
-\captionsetup[figure]{name=Fig.}
 \newtheorem{proposition}{Proposition}[section]
 \newcommand{\dd}{\mathrm d}
 \newcommand{\lbar}{\bar{\lambda}}
 \newcommand{\lphys}{\ell_{\mathrm{phys}}}
 \newcommand{\Tdiam}{T_{\mathrm{diam}}}
-\newcommand{\doi}[1]{\url{https://doi.org/#1}}
-\title{Sub-discreteness gravitational-wave spectroscopy from\\
-$3{+}1\mathrm{D}$ causal-cone refinement and a non-convex Brinkmann soft valley}
-\author{Juneyoung Kim\thanks{Corresponding author. E-mail: \texttt{lpaiu.cs@gmail.com}}\\
-\small Independent researcher, Seoul, Republic of Korea}
-\date{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+
 \begin{document}
-\maketitle
+
+\title{Sub-discreteness gravitational-wave spectroscopy from $3{+}1\mathrm{D}$ causal-cone refinement and a non-convex Brinkmann soft valley}
+
+\author{Juneyoung Kim}
+\email{lpaiu.cs@gmail.com}
+\affiliation{Independent researcher, Seoul, Republic of Korea}
+
+\date{\today}
 
 \begin{abstract}
 In a $3{+}1\mathrm{D}$ Alexandrov diamond sprinkled with $N$ events by physical
@@ -51,8 +50,7 @@ locks, $13/22$ detections) at $0.61\,\lphys$, passing $17/20$ preregistered
 gates (composite verdict \texttt{MIXED\_OR\_FAIL}).
 \end{abstract}
 
-\noindent\textbf{Keywords:} causal sets, gravitational waves, sub-discreteness
-resolution, causal-cone refinement, Brinkmann plane waves, Weyl curvature
+\maketitle
 
 \section{Introduction}\label{sec:intro}
 In causal set theory, discrete causal order plus event counts encode continuum
@@ -102,12 +100,12 @@ $I = (-\pi/(2\sqrt{q}),\,\pi/(2\sqrt{q})) \supset [-\tfrac12,\tfrac12]$
 With wavenumber $r = 1/\lbar > 0$, phase $\phi \in [0, 2\pi)$,
 $a(u) = \cos(\sqrt{q}\,u)$, $\theta(u) = \tfrac12(r u + \phi)$, and planar
 rotation $R(\theta)$, the circularly polarized family is
-\begin{equation}
- \gamma_{\lbar}(u) = a(u)^2\,R(\theta)\,\operatorname{diag}\!\bigl(e^{2\beta},
- e^{-2\beta}\bigr) R(\theta)^T,
- \qquad \sinh(2\beta) = 2\lbar\sqrt{q}.
+\begin{align}
+ \gamma_{\lbar}(u) &= a(u)^2\,R(\theta)\,\operatorname{diag}\!\bigl(e^{2\beta},
+ e^{-2\beta}\bigr) R(\theta)^T, \notag\\
+ \sinh(2\beta) &= 2\lbar\sqrt{q}.
  \label{eq:circular}
-\end{equation}
+\end{align}
 Here $R_{uu} = 2q - \sinh^2(2\beta)/(2\lbar^2) = 0$ (exact vacuum). The
 Brinkmann tidal eigenvalues are $\pm\sqrt{q[r^2 + 4q\sec^2(\sqrt{q}\,u)]}$ with
 midpoint $C_{\mathrm{mid}} := |R_{uAuB}(0)| = \sqrt{q(r^2 + 4q)}$, rest-frame
@@ -122,10 +120,11 @@ non-oscillatory Weyl shear, we add two NEC-satisfying non-wave controls
 ($\theta_0 = 0.42\text{ rad}$):
 \begin{align}
  a_w(u) &= \cos(\sqrt{q}\,u)\bigl[1 + 0.18\,u - 0.30\,(u^2 - \tfrac{1}{12})\bigr],
- \quad \gamma_w(u) = a_w(u)^2 I_2, \label{eq:warped}\\
+ \notag\\
+ \gamma_w(u) &= a_w(u)^2 I_2, \label{eq:warped}\\
  \gamma_s(u) &= a(u)^2\,R(\theta_0)\,\operatorname{diag}\!\bigl(e^{2\beta_s(u)},
- e^{-2\beta_s(u)}\bigr) R(\theta_0)^T,
- \quad \beta_s(u) = 0.08\,u + 0.03\,u^2. \label{eq:sheared}
+ e^{-2\beta_s(u)}\bigr) R(\theta_0)^T, \notag\\
+ \beta_s(u) &= 0.08\,u + 0.03\,u^2. \label{eq:sheared}
 \end{align}
 At $q = 4$, \texttt{warped\_background} \eqref{eq:warped} is conformally flat
 with broken $u$-parity and $R_{uu} = -2a_w''/a_w > 2.44$. Meanwhile,
@@ -158,18 +157,18 @@ Rescaling $y = x/\sqrt{\cosh(2\beta)}$ for~\eqref{eq:circular} fixes
 $p_- = (-\tfrac12, 0, 0)$, $p_+ = (\tfrac12, 1, 0)$ and writes the kernel as
 $M(u_1,u_2) = m(u_1,u_2) I_2 + E_{\lbar}(u_1,u_2)$:
 \begin{align}
- m(u_1,u_2) &= \int_{u_1}^{u_2} \frac{\dd w}{\cos^2(\sqrt{q}\,w)}
- = \frac{\tan(\sqrt{q}\,u_2) - \tan(\sqrt{q}\,u_1)}{\sqrt{q}}, \label{eq:mfunc}\\
+ m(u_1,u_2) &= \int_{u_1}^{u_2} \frac{\dd w}{\cos^2(\sqrt{q}\,w)} \notag\\
+ &= \frac{\tan(\sqrt{q}\,u_2) - \tan(\sqrt{q}\,u_1)}{\sqrt{q}}, \label{eq:mfunc}\\
  E_{\lbar}(u_1,u_2) &= -t \int_{u_1}^{u_2} \frac{T(r w + \phi)}{\cos^2(\sqrt{q}\,w)}\,\dd w,
- \qquad T(\psi) = \begin{pmatrix}\cos\psi & \sin\psi\\ \sin\psi & -\cos\psi\end{pmatrix}.
+ \notag\\
+ T(\psi) &= \begin{pmatrix}\cos\psi & \sin\psi\\ \sin\psi & -\cos\psi\end{pmatrix}.
  \label{eq:Elam}
 \end{align}
 Background sets $E_{\lbar} = 0$; controls keep $y = x$ with exact kernels
-\[
- K_w = \biggl(\int_{u_1}^{u_2} \frac{\dd w}{a_w(w)^2}\biggr) I_2,
- \qquad
- K_s = \int_{u_1}^{u_2} \frac{\cosh(2\beta_s)\,I_2 - \sinh(2\beta_s)\,T(2\theta_0)}{a(w)^2}\,\dd w.
-\]
+\begin{align*}
+ K_w &= \biggl(\int_{u_1}^{u_2} \frac{\dd w}{a_w(w)^2}\biggr) I_2, \\
+ K_s &= \int_{u_1}^{u_2} \frac{\cosh(2\beta_s)\,I_2 - \sinh(2\beta_s)\,T(2\theta_0)}{a(w)^2}\,\dd w.
+\end{align*}
 Since $\sqrt{|\det g_y|} = \cosh(2\beta)\,a(u)^2$ ($\cosh 2\beta = \sqrt{1+4q\lbar^2}$
 for waves, $1$ for controls; $a_w^2$ on warped) depends only on $u$,
 rejection-free sprinkling in $I(p_-, p_+)$ inverts the CDF of the slice measure
@@ -183,19 +182,20 @@ include $\cosh(2\beta)$ (omitting it in archived \texttt{S3} shifted
 \subsection{Conformal chart and \texorpdfstring{$\mathrm{Beta}(2,2)$}{Beta(2,2)} volume law}
 With $M_q = m(-\tfrac12, \tfrac12) = 2\tan(\tfrac12\sqrt{q})/\sqrt{q}$
 ($M_0 = 1$), double-null coordinates $(a, b, \vec{Y}) \in (0,1)^2\times\mathbb{R}^2$,
-\begin{equation}
- a = \frac{m(-\tfrac12, u)}{M_q} = \frac{1}{2} + \frac{\tan(\sqrt{q}\,u)}{\sqrt{q}\,M_q},
- \qquad b = v,
+\begin{align}
+ a &= \frac{m(-\tfrac12, u)}{M_q} = \frac{1}{2} + \frac{\tan(\sqrt{q}\,u)}{\sqrt{q}\,M_q},
+ \notag\\
+ b &= v,
  \qquad \vec{Y} = \frac{y}{\sqrt{2 M_q}},
  \label{eq:confmap}
-\end{equation}
+\end{align}
 and $T = \tfrac12(a+b)$, $Z = \tfrac12(a-b)$ make the background conformally
 flat:
-\begin{equation}
- \dd s_0^2 = 2 M_q \cos^2(\sqrt{q}\,u)\,\bigl(-\dd a\,\dd b + |\dd\vec{Y}|^2\bigr)
- = 2 M_q \cos^2(\sqrt{q}\,u)\,\bigl(-\dd T^2 + \dd Z^2 + |\dd\vec{Y}|^2\bigr),
+\begin{align}
+ \dd s_0^2 &= 2 M_q \cos^2(\sqrt{q}\,u)\,\bigl(-\dd a\,\dd b + |\dd\vec{Y}|^2\bigr) \notag\\
+ &= 2 M_q \cos^2(\sqrt{q}\,u)\,\bigl(-\dd T^2 + \dd Z^2 + |\dd\vec{Y}|^2\bigr),
  \label{eq:confflat}
-\end{equation}
+\end{align}
 mapping $I(p_-, p_+)$ to the unit Minkowski diamond; writing
 $x_i = (T_i, \vec{x}_i)$ with $\vec{x} := (Z, Y_1, Y_2) \in \mathbb{R}^3$, the
 light-cone margin is $g_{ij} = (T_j - T_i) - |\vec{x}_j - \vec{x}_i| \ge 0$ iff
@@ -206,13 +206,13 @@ center-to-tip contrast at $q = 4$ and $1.7{:}1$ at $q = 1$). Because null
 rotations fixing $a$ preserve $\rho_q(a)$ and Minkowski volume while aligning
 any causal pair to $\Delta\vec{Y} = 0$, integrating fixed-$a$ slices over $b$
 and the transverse disk gives the exact normalized interval volume fraction
-\begin{equation}
+\begin{align}
  \frac{V_q(x_i, x_j)}{V_q(p_-, p_+)}
- = \frac{I_q(a_i, a_j)}{I_q(0, 1)}\,\bigl[(T_j - T_i)^2 - |\vec{x}_j - \vec{x}_i|^2\bigr]^2,
- \qquad
- I_q(a_1, a_2) := \int_0^1 6 s(1-s)\,\rho_q\!\bigl((1-s)a_1 + s a_2\bigr)\,\dd s.
+ &= \frac{I_q(a_i, a_j)}{I_q(0, 1)}\,\bigl[(T_j - T_i)^2 - |\vec{x}_j - \vec{x}_i|^2\bigr]^2,
+ \notag\\
+ I_q(a_1, a_2) &:= \int_0^1 6 s(1-s)\,\rho_q\!\bigl((1-s)a_1 + s a_2\bigr)\,\dd s.
  \label{eq:beta22}
-\end{equation}
+\end{align}
 Setting $x_i = p_-$ or $x_j = p_+$ gives continuum past/future volume fractions
 $p_i^{\mathrm{pred}}(X;q), f_i^{\mathrm{pred}}(X;q)$ matching observed
 popcount fractions $p_i, f_i$ up to finite-$N$ fluctuations.
@@ -222,18 +222,19 @@ Integrating~\eqref{eq:Elam} by parts for $u_2 - u_1 \gg \lbar$ gives
 $E_{\lbar} = O(t\lbar) = O(\lbar^2)$. Expanding $M^{-1} \simeq m^{-1}I_2 - m^{-2}E_{\lbar}$
 for a near-null pair ($u_j > u_i$) yields the leading endpoint-localized
 causal-margin increment $\delta g_{ij} := g_{ij}^{\mathrm{wave}} - g_{ij}^{\mathrm{bg}}$:
-\begin{equation}
- \delta g_{ij} \simeq -\frac{t\,\lbar}{m(u_i, u_j)(|T_j - T_i| + |\vec{x}_j - \vec{x}_i|)}
- \,\Delta\vec{Y}_{ij}^T \!\left[
+\begin{align}
+ \delta g_{ij} &\simeq -\frac{t\,\lbar}{m(u_i, u_j)(|T_j - T_i| + |\vec{x}_j - \vec{x}_i|)}
+ \notag\\
+ &\quad \times \Delta\vec{Y}_{ij}^T \!\left[
    \frac{\widetilde{T}(r u_j + \phi)}{\cos^2(\sqrt{q}\,u_j)}
    - \frac{\widetilde{T}(r u_i + \phi)}{\cos^2(\sqrt{q}\,u_i)}
- \right] \Delta\vec{Y}_{ij}
- = O(\lbar^2),
+ \right] \Delta\vec{Y}_{ij} \notag\\
+ &\quad = O(\lbar^2),
  \label{eq:wavekick}
-\end{equation}
-with zero-mean periodic antiderivative
+\end{align}
+where the zero-mean periodic antiderivative is
 $\widetilde{T}(\psi) = \bigl(\begin{smallmatrix}\sin\psi & -\cos\psi \\ -\cos\psi & -\sin\psi\end{smallmatrix}\bigr)$
-(using $\Delta y_{ij}$ adds $1/(2M_q)$); past and future neighbors of event $i$
+(using $\Delta y_{ij}$ adds a factor $1/(2M_q)$); past and future neighbors of event $i$
 carry opposite signs.
 
 As a model-specific sensitivity guide (motivated by Rao's score test
@@ -243,20 +244,20 @@ $\delta \sim \sigma$ under an independent-pair approximation as $N = r^\alpha \t
 Phase coherence requires $\sigma r \lesssim 1$ ($\alpha > 1/\gamma$), while
 $M(\delta) \sim N^2\delta$ pairs each carry excess $\sim \lbar^2/\delta$
 against $\sqrt{M(\delta)} = N\delta^{1/2}$ shot noise, giving
-\begin{equation}
- \mathrm{SNR}(\alpha, \gamma) \sim \frac{N^2 \lbar^2}{N\delta^{1/2}}
- = N^{1 + \frac{\gamma}{2} - \frac{2}{\alpha}}
- \quad\Longrightarrow\quad
+\begin{align}
+ \mathrm{SNR}(\alpha, \gamma) &\sim \frac{N^2 \lbar^2}{N\delta^{1/2}}
+ = N^{1 + \frac{\gamma}{2} - \frac{2}{\alpha}} \notag\\
+ &\Longrightarrow\quad
  \alpha > \max\!\left(\frac{1}{\gamma},\;\frac{4}{2 + \gamma}\right),
  \label{eq:unified_alpha}
-\end{equation}
+\end{align}
 with heuristic growth slope
 \begin{equation}
- s_{\mathrm{th}}(\alpha; \gamma) = 1 + \frac{\gamma}{2} - \frac{2}{\alpha}
- \qquad\bigl(s_{\mathrm{th}}(1.85; 1) = +0.419,\;
- s_{\mathrm{th}}(1.85; 0.761) = +0.299\bigr).
+ s_{\mathrm{th}}(\alpha; \gamma) = 1 + \frac{\gamma}{2} - \frac{2}{\alpha},
  \label{eq:snr_slope}
 \end{equation}
+giving $s_{\mathrm{th}}(1.85; 1) = +0.419$ and
+$s_{\mathrm{th}}(1.85; 0.761) = +0.299$.
 Thus $\gamma = 1/2$ (volume triangulation) meets a coherence ceiling near
 $\alpha = 2$, while $\gamma = 1$ reaches the independent-pair shot-noise floor
 $\alpha = 4/3$, crossing over at $\gamma = 2/3$ ($\alpha = 3/2$). By contrast,
@@ -272,21 +273,20 @@ orthogonal to $G_7$ break order at $\varepsilon_{\max} \sim N^{-2}$, the
 nonlinear feasible set $\{X : v(X) = 0\}$ is non-convex and admits a collective
 soft mode along $\tilde{a} = f(a)$ fixing $a = 0, 1$ paired with the Brinkmann
 triple displacement \cite{brinkmann25}
-\begin{equation}
- \tilde{a} = f(a), \qquad
- \tilde{\vec{Y}} = \sqrt{f'(a)}\,\vec{Y}, \qquad
- \tilde{b} = b + \frac{1}{2}\frac{f''(a)}{f'(a)}\,|\vec{Y}|^2.
+\begin{align}
+ \tilde{a} &= f(a), \qquad
+ \tilde{\vec{Y}} = \sqrt{f'(a)}\,\vec{Y}, \notag\\
+ \tilde{b} &= b + \frac{1}{2}\frac{f''(a)}{f'(a)}\,|\vec{Y}|^2.
  \label{eq:brinkmann_triple}
-\end{equation}
+\end{align}
 First-derivative cross terms cancel identically, yielding
-\begin{equation}
+\begin{align}
  \dd\tilde{a}\,\dd\tilde{b} - |\dd\tilde{\vec{Y}}|^2
- = f'(a)\!\left[\bigl(\dd a\,\dd b - |\dd\vec{Y}|^2\bigr)
- + \frac{1}{2}\,\{f, a\}\,|\vec{Y}|^2\,\dd a^2\right],
- \qquad
- \{f, a\} = \frac{f'''}{f'} - \frac{3}{2}\!\left(\frac{f''}{f'}\right)^2.
+ &= f'(a)\Bigl[\bigl(\dd a\,\dd b - |\dd\vec{Y}|^2\bigr) \notag\\
+ &\quad + \frac{1}{2}\,\{f, a\}\,|\vec{Y}|^2\,\dd a^2\Bigr], \notag\\
+ \{f, a\} &= \frac{f'''}{f'} - \frac{3}{2}\!\left(\frac{f''}{f'}\right)^2.
  \label{eq:schwarzian}
-\end{equation}
+\end{align}
 M\"obius maps ($\{f, a\} = 0$) lie in $G_7$; the lowest non-M\"obius cubic mode
 $f(a) = a + A\,u_0(1 - 4u_0^2)$ ($u_0 = a - \tfrac12$, $\{f, a\} = -24A + O(A^2)$)
 leaves only third-derivative Schwarzian shear, enabling proximal projection to
@@ -299,12 +299,12 @@ $\mathcal{L}_{\mathrm{hinge}}(X; 0) + \tfrac12\mu\|X - X_{\mathrm{push}}\|^2$
 over $\mu \in (10^{-2}, 10^{-4}, 10^{-6}, 0)$ (L-BFGS-B, with
 strict-feasibility fallback if needed), where
 \begin{align}
- \mathcal{L}_{\mathrm{hinge}}(X; m)
- &= \frac{1}{2}\sum_{i \neq j}\bigl[\max(0,\, m - \sigma_{ij} g_{ij})\bigr]^2 \notag\\
- &\quad + \frac{w_{\mathrm{tip}}}{2}\sum_{i=1}^N \Bigl(
-   \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (T_i - |\vec{x}_i|)\bigr)\bigr]^2
-   + \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (1 - T_i - |\vec{x}_i|)\bigr)\bigr]^2
- \Bigr),
+ &\mathcal{L}_{\mathrm{hinge}}(X; m)
+ = \frac{1}{2}\sum_{i \neq j}\bigl[\max(0,\, m - \sigma_{ij} g_{ij})\bigr]^2 \notag\\
+ &\quad + \frac{w_{\mathrm{tip}}}{2}\sum_{i=1}^N \Bigl\{
+   \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (T_i - |\vec{x}_i|)\bigr)\bigr]^2 \notag\\
+ &\qquad + \bigl[\max\bigl(0,\, m_{\mathrm{tip}} - (1 - T_i - |\vec{x}_i|)\bigr)\bigr]^2
+ \Bigr\},
  \label{eq:hinge}
 \end{align}
 $\sigma_{ij} = +1$ if $x_i \prec x_j$ and $-1$ otherwise,
@@ -323,11 +323,11 @@ conformal residual $a_{\mathrm{rms}} \equiv \mathrm{RMS}(\Delta a)$ (frozen key
 $(1.19 \pm 0.04)\times 10^{-2}$ ($48.7/N$), and $(6.97 \pm 0.50)\times 10^{-3}$
 ($57.1/N$) (SD; uncentered degree-3 fit ratio mean $97.8\%$, min $96.9\%$),
 yielding OLS contraction exponent
-\begin{equation}
- \gamma_{\mathrm{val}} = 0.7612 \pm 0.0200\text{ (SE)}, \qquad
- 95\%\text{ CI } [0.7188,\, 0.8035]
+\begin{align}
+ \gamma_{\mathrm{val}} &= 0.7612 \pm 0.0200\text{ (SE)}, \notag\\
+ 95\%\text{ CI} &= [0.7188,\, 0.8035]
  \label{eq:gamma_val}
-\end{equation}
+\end{align}
 (group-mean local slopes $0.748, 0.771$; pure cubic $A_{\mathrm{eff}}$ decays
 steeper with slopes $1.331, 1.190$; post-polynomial local residuals $a_{\mathrm{loc}}$
 scale near $N^{-0.87}$, $6.3\text{--}7.5/N$). This finite-$N$, single-amplitude
@@ -344,7 +344,7 @@ across overlapping cones; ending refinement at a gentle margin $m = 0.25/N$
 rather than aggressive high-$\beta$ centering prevents boundary-shell
 evacuation and matches the score width $\beta_{\mathrm{score}} = 0.5N$.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=152mm]{Fig1.pdf}
 \caption{Resolution landscape and Brinkmann valley scaling. \textbf{a} Full
@@ -358,11 +358,13 @@ down to $0.57\,\lphys$ ($q=4$) and $0.61\,\lphys$ ($q=1$). \textbf{b} Held-out
 ($\propto N^{-0.87}$); all $18/18$ runs attain $v_{\mathrm{proj}} = 0$ with
 $120\text{--}300$ chord violations.}
 \label{fig:landscape}
-\end{figure}
+\end{figure*}
 
 \section{Blind cone refinement and matched-shell spectroscopy}\label{sec:observer}
-The observer (\texttt{subspacing\_cone\_observer.py}, \texttt{observe\_cone})
-takes only a boolean callback \texttt{order\_query} on randomly permuted labels, $N$, and a deterministic
+The observer (\texttt{subspacing\_\allowbreak cone\_\allowbreak observer.py},
+\texttt{observe\_\allowbreak cone}) takes only a boolean callback
+\texttt{order\_query} on randomly permuted labels, $N$, and a
+deterministic
 seed, importing no truth-side symbol (AST-checked; Appendix~\ref{app:prereg}
 notes the \texttt{W8p\_q4} seed coupling). Four priors apply identically to
 null and wave runs: $3{+}1\mathrm{D}$ dimension, diamond tips $p_\pm$,
@@ -390,22 +392,22 @@ centering and a $256$-point Fibonacci axis scan ($\hat{n} \to +Z$), the
 observer maximizes the conformal log-likelihood over
 $(q, g) \in [0, 9.4]\times \mathrm{SO}(2)\backslash G_7$ (writing $\tilde{x}_i = g(x_i)$
 and $\tilde{a}_i = \tilde{T}_i + \tilde{Z}_i$),
-\begin{equation}
- \sum_{i=1}^N \Bigl[\ln\rho_q(\tilde{a}_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
- \qquad
- Z(q) = \int_{I_0}\rho_q(a)\,\dd^4 x = \frac{\pi(1 - \sqrt{q}\cot\sqrt{q})}{8 q M_q^2}.
+\begin{align}
+ &\sum_{i=1}^N \Bigl[\ln\rho_q(\tilde{a}_i) + \ln|\det J_{G_7}(x_i)| - \ln Z(q)\Bigr],
+ \notag\\
+ &Z(q) = \int_{I_0}\rho_q(a)\,\dd^4 x = \frac{\pi(1 - \sqrt{q}\cot\sqrt{q})}{8 q M_q^2}.
  \label{eq:g7_mle}
-\end{equation}
+\end{align}
 For $\hat{q}_0 > 2.2$, two passes minimize
 $\mathcal{L}_{\mathrm{hinge}}(X; 0) + \lambda_{pf}\mathcal{L}_{pf}(X; \hat{q})$
 at $\lambda_{pf} \in (0.35, 0.03)$, with
-\begin{equation}
- \mathcal{L}_{pf}(X; q) = \frac{1}{2}\sum_{i=1}^N \Bigl[
-   \bigl(p_i^{\mathrm{pred}}(X; q) - p_i\bigr)^2
-   + \bigl(f_i^{\mathrm{pred}}(X; q) - f_i\bigr)^2
+\begin{align}
+ \mathcal{L}_{pf}(X; q) &= \frac{1}{2}\sum_{i=1}^N \Bigl[
+   \bigl(p_i^{\mathrm{pred}}(X; q) - p_i\bigr)^2 \notag\\
+ &\quad + \bigl(f_i^{\mathrm{pred}}(X; q) - f_i\bigr)^2
  \Bigr],
  \label{eq:lpf}
-\end{equation}
+\end{align}
 followed by $\lambda_{pf} = 0$ snapping. Both integrals in~\eqref{eq:beta22}
 use $12$-point Gauss--Legendre quadrature (relative error $< 2\times 10^{-5}$
 at $q = 4$, $< 10^{-12}$ at $q = 1$; ratio error $< 9\times 10^{-5}$ over
@@ -421,18 +423,19 @@ indicator
 \begin{align}
  \tilde{g}_{ij} &:= \operatorname{sgn}(\Delta a_{ij})(T_j - T_i) - |\vec{x}_j - \vec{x}_i|, \notag\\
  s_{ij} &:= \begin{cases}
-  +1 & \text{if } (\Delta a_{ij} > 0,\, x_i \prec x_j) \text{ or } (\Delta a_{ij} < 0,\, x_j \prec x_i),\\
+  +1 & \text{if } (\Delta a_{ij} > 0,\, x_i \prec x_j) \\
+     & \quad\text{or } (\Delta a_{ij} < 0,\, x_j \prec x_i),\\
   -1 & \text{otherwise,}
  \end{cases}
  \label{eq:ori_margin}
 \end{align}
 and accumulate the spin-2 boundary score at $\beta_{\mathrm{score}} = 0.5N$:
-\begin{equation}
- Q_i = \sum_{j:\,|\Delta a_{ij}| \ge 0.05} \epsilon_{ij}\,s_{ij}\,
- \sigma\!\bigl(-\beta_{\mathrm{score}}\,s_{ij}\,\tilde{g}_{ij}\bigr)\,
- \frac{(\Delta Y_1 - i\,\Delta Y_2)^2}{|\Delta a_{ij}|(|\Delta T_{ij}| + |\Delta\vec{x}_{ij}|)},
+\begin{align}
+ Q_i &= \sum_{j:\,|\Delta a_{ij}| \ge 0.05} \epsilon_{ij}\,s_{ij}\,
+ \sigma\!\bigl(-\beta_{\mathrm{score}}\,s_{ij}\,\tilde{g}_{ij}\bigr) \notag\\
+ &\qquad \times \frac{(\Delta Y_1 - i\,\Delta Y_2)^2}{|\Delta a_{ij}|(|\Delta T_{ij}| + |\Delta\vec{x}_{ij}|)},
  \label{eq:rao_score}
-\end{equation}
+\end{align}
 where $\epsilon_{ij} = -\operatorname{sgn}(\Delta a_{ij})$ and
 $\sigma(x) = (1 + e^{-x})^{-1}$.
 
@@ -445,13 +448,12 @@ $\xi \in \{\hat{u}_i/0.38,\, (\hat{v}_i - \tfrac12)/0.38,\, |\hat{y}_i|/\sqrt{0.
 and focusing compensation
 $h_i = \cos^{-2}(\sqrt{\hat{q}}\,\hat{u}_i)$, the observer solves quadratic
 $W_i^2$-weighted least squares over $b_i = (1, \hat{u}_i, \hat{u}_i^2)^T$,
-\begin{equation}
- \hat{c} = \arg\min_{c \in \mathbb{C}^3}
- \sum_i W_i^2\,\bigl|h_i Q_i^{\mathrm{rob}} - b_i^T c\bigr|^2,
- \qquad
- z_i = W_i\bigl(h_i Q_i^{\mathrm{rob}} - b_i^T \hat{c}\bigr),
+\begin{align}
+ \hat{c} &= \arg\min_{c \in \mathbb{C}^3}
+ \sum_i W_i^2\,\bigl|h_i Q_i^{\mathrm{rob}} - b_i^T c\bigr|^2, \notag\\
+ z_i &= W_i\bigl(h_i Q_i^{\mathrm{rob}} - b_i^T \hat{c}\bigr),
  \label{eq:wls_detrend}
-\end{equation}
+\end{align}
 suppressing smooth shear trends~\eqref{eq:sheared}. Holding $z_i$ and
 $\sqrt{\sum_i |z_i|^2}$ fixed, the unscanned chirality-invariant peak is
 \begin{equation}
@@ -462,13 +464,12 @@ $\sqrt{\sum_i |z_i|^2}$ fixed, the unscanned chirality-invariant peak is
 \end{equation}
 The primary statistic $Z_{\mathrm{scan}}$ maximizes~\eqref{eq:zstat} via a
 phase-only scan over a $5\times 5\times 3 = 75$-point $G_7$ grid around the MLE,
-\begin{equation}
- p_7 = \bigl(\tfrac12\delta c,\, 0,\, \delta\omega_y,\, \delta\omega_z,\,
- 0,\, 0,\, \tfrac12\delta c\bigr),
- \qquad
- \delta\omega = \min\!\left(0.06,\,\frac{2}{\max(\hat{q}, 0.5)\sqrt{N}}\right),
+\begin{align}
+ p_7 &= \bigl(\tfrac12\delta c,\, 0,\, \delta\omega_y,\, \delta\omega_z,\,
+ 0,\, 0,\, \tfrac12\delta c\bigr), \notag\\
+ \delta\omega &= \min\!\left(0.06,\,\frac{2}{\max(\hat{q}, 0.5)\sqrt{N}}\right),
  \label{eq:g7_grid}
-\end{equation}
+\end{align}
 with $\delta\omega_{y,z} \in \{0, \pm\delta\omega, \pm 2\delta\omega\}$ and
 $\delta c \in \{0, \pm 2/\sqrt{N}\}$. Because $p_7[0]$ is dilation and
 $p_7[6]$ is a transverse $Y_2$ boost in \texttt{apply\_g7}, $Z_{\mathrm{scan}}$
@@ -489,7 +490,7 @@ gates used two-sided $95\%$ CIs on stochastic estimands (Wilson score
 $\ge 93.1\%$ ($93.16\%$ min) single-component pilot power alongside
 deterministic feasibility and non-convexity checks (Appendix~\ref{app:prereg}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Held-out \texttt{S4d} blind spectral arms ($184$ runs; $\Omega = [36, 320]$,
 $Z_{\mathrm{th}} = 3.75$, lock $\pm 4$, two-sided $95\%$ CIs; all waves draw
@@ -499,8 +500,8 @@ $\text{tip\_min} = 2.007\times 10^{-4}$); midpoint tidal invariant
 $\Tdiam^2 |E_{\mathrm{mid}}| = \sqrt{q(r^2+4q)}$.}
 \label{tab:s4d_arms}
 \scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
 Arm ($q, r, N$) & $\alpha$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$ & $v{=}0$ & Det. / Lock & $Z_{\mathrm{scan}}$ [$95\%$ CI] & $Z_{\mathrm{mle}}$ & $|\hat{q}-q|$ ($\hat{q}-q$) \\
@@ -522,7 +523,7 @@ Arm ($q, r, N$) & $\alpha$ & $\lambda_{\mathrm{rest}}/\lphys$ & Strain $t$ & $n$
 \bottomrule
 \end{tabular}%
 }
-\end{table}
+\end{table*}
 
 \subsection{Feasibility and null specificity}
 After untangler remediation following \texttt{S4}--\texttt{S4c}, all $184/184$
@@ -559,17 +560,18 @@ $N = 2^{23}, r = 160$ \texttt{S3} pair-triangulation run ($3.21\,\lphys$, which
 did not probe its minimal $N$), \texttt{W16\_q4} reaches a $5.6\times$ smaller
 $\lambda_{\mathrm{rest}}/\lphys$ with $512\times$ fewer events. Across all $64$
 fixed-$N$ ladder runs, the preregistered OLS scaling slope is
-\begin{equation}
- s_{\mathrm{obs}} = \frac{\dd\ln Z_{\mathrm{scan}}}{\dd\ln N}
- = +0.3458 \pm 0.0296\text{ (SE)}, \qquad 95\%\text{ CI } [+0.2866,\, +0.4051],
+\begin{align}
+ s_{\mathrm{obs}} &= \frac{\dd\ln Z_{\mathrm{scan}}}{\dd\ln N}
+ = +0.3458 \pm 0.0296\text{ (SE)}, \notag\\
+ 95\%\text{ CI} &= [+0.2866,\, +0.4051],
  \label{eq:g6_slope}
-\end{equation}
+\end{align}
 clearing the $+0.20$ gate (\texttt{G6}). Post-hoc, this CI contains
 $s_{\mathrm{th}}(1.85; \gamma_{\mathrm{val}}) = +0.299$ and ends below
 $s_{\mathrm{th}}(1.85; 1) = +0.419$ (two-rung mean-log slopes: $+0.05$,
 $+0.54$, and $+0.367 \pm 0.074$ unpooled SE, pooled OLS SE $0.076$).
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=152mm]{Fig2.pdf}
 \caption{Sub-2 scaling and $11$-arm distributions (\texttt{S4d}, $184$ runs).
@@ -580,9 +582,9 @@ $\triangle$: warped, $\nabla$: sheared). \textbf{b} Per-arm distributions
 (mean $\pm 95\%$ CI, detection/lock counts): $0/82$ nulls vs.\ $16/16$
 non-overlapping detections at $0.57\,\lphys$.}
 \label{fig:scaling}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=152mm]{Fig3.pdf}
 \caption{Wavenumber locking and focusing recovery (\texttt{S4d}). \textbf{a}
@@ -594,7 +596,7 @@ Signed error $\hat{q} - q$ (mean $\pm 95\%$ CI, $\pm 0.20$ reference band,
 right-column MAE), dropping to MAE $\le 0.089$ on wave arms with nominal
 $N \ge 8192$.}
 \label{fig:lock_and_q}
-\end{figure}
+\end{figure*}
 
 \subsection{Diagnosis of the three gate misses}
 Unadjusted evaluation passes $17/20$ gates (verbatim \texttt{MIXED\_OR\_FAIL},
@@ -618,7 +620,7 @@ unlocked ($[2.41, 2.67]$), consistent with larger $q=1$ axis uncertainty and
 mean scan gain ($+0.79$ vs.\ $+0.20$ at $q = 4$).
 \end{enumerate}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=152mm]{Fig4.pdf}
 \caption{Weak-focusing ($q=1$) anatomy and exceedance curves (\texttt{S4d}).
@@ -630,7 +632,7 @@ $\widehat{P}(Z_{\mathrm{scan}} \ge z)$ showing tight null collapse ($0/82$),
 closely matching \texttt{W8\_q4}/\texttt{W8p\_q4} (Appendix~\ref{app:prereg}),
 and $16/16$ non-overlapping detection at \texttt{W16\_q4}.}
 \label{fig:weak_and_nulls}
-\end{figure}
+\end{figure*}
 
 \section{Scope boundaries and outlook}\label{sec:limits}
 These results apply to known-family, on-grid circularly polarized vacuum plane
@@ -648,6 +650,26 @@ volume/geodesic curvature estimators and Weyl probes
 \cite{myrheim,gs07,bd10,madsen,ib} for slowly varying curvature and global
 cone-refinement spectroscopy for rapidly oscillating known-family plane waves
 below $\lphys$.
+
+\begin{acknowledgments}
+This study uses only mathematical analysis and synthetic simulations; the author
+declares no competing interests and received no external funding. OpenAI Codex,
+Anthropic Claude Code, and Google Antigravity assisted under the author's
+direction with CUDA kernels, simulation and verification scripts, unit tests,
+figures, and manuscript drafting; the author conceived the study, locked all
+confirmatory criteria pre-data, and assumes full responsibility for all results
+and text.
+\end{acknowledgments}
+
+\section*{DATA AVAILABILITY}
+All code, unit tests, frozen manifests, incident logs, held-out results, and
+automated self-verification receipts are publicly archived at
+\href{https://github.com/lpaiu-cs/causal-spacetime}{\texttt{https://github.com/\allowbreak lpaiu-cs/\allowbreak causal-spacetime}}
+on branch \texttt{codex/\allowbreak subspacing-\allowbreak order-\allowbreak detector},
+with frozen \texttt{S4d} code and results at commit \texttt{46d5cb5}
+(\texttt{4961db6} $\to$ \texttt{6673113} $\to$ \texttt{46d5cb5}), and this
+manuscript bundle on the subsequent release tip; a versioned release tag and
+Zenodo DOI will be minted upon acceptance.
 
 \appendix
 \section{Preregistration provenance, 20-gate ledger, and incident log}\label{app:prereg}
@@ -696,9 +718,9 @@ Weyl-jet arms, min full cycle $3.21\,\lphys$), and
 
 \paragraph{Self-verification receipt.}
 {\emergencystretch 2.5em
-Our automated verifier (\texttt{experiments/\allowbreak check\_\allowbreak
-subspacing\_\allowbreak s4d\_\allowbreak confirmatory.py}; receipt
-\texttt{docs/\allowbreak prereg/\allowbreak frozen/\allowbreak
+Our automated verification script
+(\texttt{experiments/\allowbreak check\_\allowbreak subspacing\_\allowbreak s4d\_\allowbreak confirmatory.py};
+receipt at \texttt{docs/\allowbreak prereg/\allowbreak frozen/\allowbreak
 subspacing\_\allowbreak s4d/\allowbreak audit\_\allowbreak receipt.json}, run
 at \texttt{6673113} before committing \texttt{46d5cb5}) confirmed: (i) ancestry
 $\texttt{P4d} \le \texttt{F4d}$ and $13/13$ SHA-256 digests (all $13$ Git blobs
@@ -715,7 +737,7 @@ matching all $20$ stored gate pass/fail flags (Table~\ref{tab:s4d_gates}); and
 $Z_{\mathrm{scan}}, \hat{q}, \hat{\omega}, v$; \texttt{V\_valley\_q4} on
 \texttt{u\_rms}).\par}
 
-\begin{table}[!htbp]
+\begin{table*}[t]
 \centering
 \caption{Complete \texttt{S4d} preregistered gate ledger ($202$ runs in
 $57\mathrm{M}$; two-sided $95\%$ CIs on stochastic estimands, deterministic
@@ -723,8 +745,8 @@ checks on \texttt{G0} and chord non-convexity; verbatim verdict
 \texttt{MIXED\_OR\_FAIL}, $17/20$ pass, zero post-hoc rescoring).}
 \label{tab:s4d_gates}
 \scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict \\
@@ -753,56 +775,33 @@ Gate & Estimand & Point estimate & Two-sided $95\%$ CI & Frozen bound & Verdict 
 \end{tabular}%
 }
 \par\vspace{3pt}
-\noindent\parbox{\linewidth}{\footnotesize $^*$All $170$ non-shear blind final
+\noindent\parbox{\textwidth}{\footnotesize $^*$All $170$ non-shear blind final
 embeddings (plus $14$ sheared controls, $184/184$ blind runs) attain $v=0$ with
 observed min $\text{tip\_min} = 2.007\times 10^{-4}$; the $18$ valley rows pass
 $v_{\mathrm{proj}}=0$ with a truth lower-tip proxy (post-hoc replay confirms
 $v=0$ and both tip margins $\ge 9.95\times 10^{-5}$ on all $18/18$
 $G_7$-aligned endpoints).}
-\end{table}
+\end{table*}
 
-\clearpage
-\section*{Data availability statement}
-{\emergencystretch 2em
-All code, unit tests, frozen manifests, incident logs, held-out results, and
-verification receipts are archived at
-\url{https://github.com/lpaiu-cs/causal-spacetime} (branch
-\texttt{codex/subspacing-order-detector}): frozen \texttt{S4d} code and results
-at commit \texttt{46d5cb5} (\texttt{4961db6} $\to$ \texttt{6673113} $\to$
-\texttt{46d5cb5}), and this manuscript bundle on the subsequent release tip
-(a versioned tag and Zenodo DOI will be minted upon acceptance).\par}
-
-\section*{Author Disclosures}
-{\emergencystretch 2em
-\noindent\textbf{Competing interests and funding.} This study uses only
-mathematical analysis and synthetic simulations; the author declares no
-competing interests and no external funding.
-
-\smallskip\noindent\textbf{AI use disclosure.} OpenAI Codex, Anthropic Claude
-Code, and Google Antigravity assisted under the author's direction with CUDA
-kernels, simulation/verification scripts, tests, figures, and manuscript
-drafting; the author conceived the study, locked all confirmatory criteria
-pre-data, and assumes full responsibility.\par}
-
-\begin{thebibliography}{99}\small
-\bibitem{zeeman} Zeeman, E.C.: Causality implies the Lorentz group. J. Math. Phys. \textbf{5}, 490--493 (1964). \doi{10.1063/1.1704140}
-\bibitem{hkm} Hawking, S.W., King, A.R., McCarthy, P.J.: A new topology for curved space-time which incorporates the causal, differential, and conformal structures. J. Math. Phys. \textbf{17}, 174--181 (1976). \doi{10.1063/1.522874}
-\bibitem{malament} Malament, D.B.: The class of continuous timelike curves determines the topology of spacetime. J. Math. Phys. \textbf{18}, 1399--1404 (1977). \doi{10.1063/1.523436}
-\bibitem{blms} Bombelli, L., Lee, J., Meyer, D., Sorkin, R.D.: Space-time as a causal set. Phys. Rev. Lett. \textbf{59}, 521--524 (1987). \doi{10.1103/PhysRevLett.59.521}
-\bibitem{surya} Surya, S.: The causal set approach to quantum gravity. Living Rev. Relativ. \textbf{22}, 5 (2019). \doi{10.1007/s41114-019-0023-1}
-\bibitem{henson06} Henson, J.: Constructing an interval of Minkowski space from a causal set. Class. Quantum Grav. \textbf{23}, L29--L35 (2006). \doi{10.1088/0264-9381/23/4/L02}
-\bibitem{myrheim} Myrheim, J.: Statistical geometry. CERN preprint TH-2538 (1978).
-\bibitem{gs07} Gibbons, G.W., Solodukhin, S.N.: The geometry of small causal diamonds. Phys. Lett. B \textbf{649}, 317--324 (2007). \doi{10.1016/j.physletb.2007.03.068}
-\bibitem{bd10} Benincasa, D.M.T., Dowker, F.: Scalar curvature of a causal set. Phys. Rev. Lett. \textbf{104}, 181301 (2010). \doi{10.1103/PhysRevLett.104.181301}
-\bibitem{madsen} Madsen, N.: Reconstruction of the Riemann tensor from causal order and element counts. arXiv:2610.36695 (2026). \url{https://arxiv.org/abs/2610.36695}
-\bibitem{ib} Ibrahim, N., Bombelli, L.: The Weyl tensor for gravitational-wave causal sets: thickness of geodesic analogs and geodesic deviation. arXiv:2611.09056 (2026). \url{https://arxiv.org/abs/2611.09056}
-\bibitem{brinkmann25} Brinkmann, H.W.: Einstein spaces which are mapped conformally on each other. Math. Ann. \textbf{94}, 119--145 (1925). \doi{10.1007/BF01208647}
-\bibitem{rosen37} Rosen, N.: Plane polarized waves in the general theory of relativity. Phys. Z. Sowjetunion \textbf{12}, 366--372 (1937).
-\bibitem{ek62} Ehlers, J., Kundt, W.: Exact solutions of the gravitational field equations. In: Witten, L. (ed.) \textit{Gravitation: An Introduction to Current Research}, pp. 49--101. Wiley, New York (1962).
-\bibitem{penrose} Penrose, R.: A remarkable property of plane waves in general relativity. Rev. Mod. Phys. \textbf{37}, 215--220 (1965). \doi{10.1103/RevModPhys.37.215}
-\bibitem{gibbons75} Gibbons, G.W.: Quantized fields propagating in plane-wave spacetimes. Commun. Math. Phys. \textbf{45}, 191--202 (1975). \doi{10.1007/BF01629249}
-\bibitem{rao48} Rao, C.R.: Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation. Proc. Camb. Phil. Soc. \textbf{44}, 50--57 (1948). \doi{10.1017/S0305004100023987}
-\bibitem{wilson27} Wilson, E.B.: Probable inference, the law of succession, and statistical inference. J. Am. Stat. Assoc. \textbf{22}, 209--212 (1927). \doi{10.1080/01621459.1927.10502953}
-\bibitem{welch47} Welch, B.L.: The generalization of ``Student's'' problem when several different population variances are involved. Biometrika \textbf{34}, 28--35 (1947). \doi{10.1093/biomet/34.1-2.28}
+\begin{thebibliography}{99}
+\bibitem{zeeman} E. C. Zeeman, Causality implies the Lorentz group, J. Math. Phys. \textbf{5}, 490 (1964), \doi{10.1063/1.1704140}.
+\bibitem{hkm} S. W. Hawking, A. R. King, and P. J. McCarthy, A new topology for curved space-time which incorporates the causal, differential, and conformal structures, J. Math. Phys. \textbf{17}, 174 (1976), \doi{10.1063/1.522874}.
+\bibitem{malament} D. B. Malament, The class of continuous timelike curves determines the topology of spacetime, J. Math. Phys. \textbf{18}, 1399 (1977), \doi{10.1063/1.523436}.
+\bibitem{blms} L. Bombelli, J. Lee, D. Meyer, and R. D. Sorkin, Space-time as a causal set, Phys. Rev. Lett. \textbf{59}, 521 (1987), \doi{10.1103/PhysRevLett.59.521}.
+\bibitem{surya} S. Surya, The causal set approach to quantum gravity, Living Rev. Relativ. \textbf{22}, 5 (2019), \doi{10.1007/s41114-019-0023-1}.
+\bibitem{henson06} J. Henson, Constructing an interval of Minkowski space from a causal set, Classical Quantum Gravity \textbf{23}, L29 (2006), \doi{10.1088/0264-9381/23/4/L02}.
+\bibitem{myrheim} J. Myrheim, Statistical geometry, CERN Report No. TH-2538, 1978.
+\bibitem{gs07} G. W. Gibbons and S. N. Solodukhin, The geometry of small causal diamonds, Phys. Lett. B \textbf{649}, 317 (2007), \doi{10.1016/j.physletb.2007.03.068}.
+\bibitem{bd10} D. M. T. Benincasa and F. Dowker, Scalar curvature of a causal set, Phys. Rev. Lett. \textbf{104}, 181301 (2010), \doi{10.1103/PhysRevLett.104.181301}.
+\bibitem{madsen} N. Madsen, Reconstruction of the Riemann tensor from causal order and element counts, \href{https://arxiv.org/abs/2610.36695}{arXiv:2610.36695} (2026).
+\bibitem{ib} N. Ibrahim and L. Bombelli, The Weyl tensor for gravitational-wave causal sets: thickness of geodesic analogs and geodesic deviation, \href{https://arxiv.org/abs/2611.09056}{arXiv:2611.09056} (2026).
+\bibitem{brinkmann25} H. W. Brinkmann, Einstein spaces which are mapped conformally on each other, Math. Ann. \textbf{94}, 119 (1925), \doi{10.1007/BF01208647}.
+\bibitem{rosen37} N. Rosen, Plane polarized waves in the general theory of relativity, Phys. Z. Sowjetunion \textbf{12}, 366 (1937).
+\bibitem{ek62} J. Ehlers and W. Kundt, Exact solutions of the gravitational field equations, in \textit{Gravitation: An Introduction to Current Research}, edited by L. Witten (Wiley, New York, 1962), pp. 49--101.
+\bibitem{penrose} R. Penrose, A remarkable property of plane waves in general relativity, Rev. Mod. Phys. \textbf{37}, 215 (1965), \doi{10.1103/RevModPhys.37.215}.
+\bibitem{gibbons75} G. W. Gibbons, Quantized fields propagating in plane-wave spacetimes, Commun. Math. Phys. \textbf{45}, 191 (1975), \doi{10.1007/BF01629249}.
+\bibitem{rao48} C. R. Rao, Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation, Proc. Cambridge Philos. Soc. \textbf{44}, 50 (1948), \doi{10.1017/S0305004100023987}.
+\bibitem{wilson27} E. B. Wilson, Probable inference, the law of succession, and statistical inference, J. Am. Stat. Assoc. \textbf{22}, 209 (1927), \doi{10.1080/01621459.1927.10502953}.
+\bibitem{welch47} B. L. Welch, The generalization of ``Student's'' problem when several different population variances are involved, Biometrika \textbf{34}, 28 (1947), \doi{10.1093/biomet/34.1-2.28}.
 \end{thebibliography}
 \end{document}
