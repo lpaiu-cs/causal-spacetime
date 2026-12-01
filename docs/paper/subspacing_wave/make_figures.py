@@ -239,7 +239,13 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         color=SLATE,
     )
     ax_a.text(
-        1.5e3, 0.125, "$\\alpha < 4/3$ shot-noise floor", fontsize=6.1, color=AMBER
+        1.5e3,
+        0.125,
+        "$\\alpha < 4/3$ shot-noise floor",
+        fontsize=6.1,
+        color=AMBER,
+        bbox=dict(facecolor="white", edgecolor="none", alpha=0.88, pad=1.2),
+        zorder=5,
     )
     ax_a.text(3.2e4, 1.55, "$\\alpha=2$", fontsize=6.7, color=SLATE, rotation=-20)
 
@@ -459,7 +465,8 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         linewidth=1.35,
         label=(
             f"OLS $s={g6['slope']:+.3f}"
-            f"\\,[{g6['ci95_lo']:+.2f},{g6['ci95_hi']:+.2f}]$"
+            f"\\,[{g6['ci95_lo']:+.2f},\\,"
+            f"{{{g6['ci95_hi']:+.2f}}}]$"
         ),
         zorder=4,
     )
@@ -474,7 +481,7 @@ def make_fig2(preview_dir: Path | None = None) -> None:
     y_hi = z8_geom * (n_ref / 8192.0) ** s_hi
     ax_a.fill_between(n_ref, y_lo, y_hi, color=AMBER, alpha=0.12, zorder=2)
     heur_lbl = (
-        f"post-hoc $[{s_lo:+.3f}, {s_hi:+.3f}]$ "
+        f"post-hoc $[{s_lo:+.3f},\\,{{{s_hi:+.3f}}}]$ "
         "($\\gamma_{\\mathrm{val}}\u20131$)"
     )
     ax_a.plot(
@@ -871,11 +878,15 @@ def make_fig4(preview_dir: Path | None = None) -> None:
     for key, lbl, col, ls, lw in curves:
         s_vals = np.sort(np.array([r["z_scan"] for r in by_arm[key]], dtype=float))
         n_s = len(s_vals)
-        xs = np.concatenate(([1.9], s_vals, [7.6]))
-        # Exact left-continuous P(Z >= z): drops by 1/n right after each sample
-        ys_step = np.concatenate(([1.0], np.arange(n_s - 1, -1, -1) / n_s, [0.0]))
+        uniq, first_idx = np.unique(s_vals, return_index=True)
+        # Exact left-continuous P(Z >= z): flat on (u_{k-1}, u_k] at count(Z >= u_k)/n
+        p_ge = (n_s - first_idx) / n_s
+        x_lo = min(1.9, float(uniq[0]) - 0.1)
+        x_hi = max(7.6, float(uniq[-1]) + 0.2)
+        xs = np.concatenate(([x_lo], uniq, [x_hi]))
+        ys_step = np.concatenate(([1.0], p_ge, [0.0]))
         ax_b.step(
-            xs, ys_step, where="post", color=col, linestyle=ls, linewidth=lw, label=lbl
+            xs, ys_step, where="pre", color=col, linestyle=ls, linewidth=lw, label=lbl
         )
 
     null_arms = ("N8_q4", "N16_q4", "M_warp_q4", "M_shear_q4", "N16_q1")

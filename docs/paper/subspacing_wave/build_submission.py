@@ -3,7 +3,7 @@
 Usage: build_submission.py OUTDIR [TECTONIC]
 Validates the ASCII-only single-file TeX contract, referenced Fig*.pdf assets,
 and abstract word count (150-250 words, failing on any unhandled TeX macro)
-inside an isolated temporary staging directory before atomically replacing
+inside an isolated temporary staging directory before staged replacement of
 OUTDIR with manuscript.pdf, manuscript_source.zip, abstract.txt, and
 cover_letter.md / cover_letter.pdf.
 """
@@ -67,11 +67,18 @@ PLAIN = (
 
 def _resolve_tectonic(tectonic: str | Path | None) -> Path:
     if tectonic is not None:
-        return Path(tectonic)
+        p = Path(tectonic)
+        if not p.exists():
+            raise FileNotFoundError(f"Specified tectonic binary not found: {p}")
+        return p
     found = shutil.which("tectonic")
     if found:
         return Path(found)
-    return DEFAULT_TECTONIC
+    if DEFAULT_TECTONIC.exists():
+        return DEFAULT_TECTONIC
+    raise FileNotFoundError(
+        "tectonic executable not found on PATH; pass its path as the 2nd CLI arg."
+    )
 
 
 def _unwrap_exponents(text: str) -> str:
@@ -196,9 +203,9 @@ def main(out: str, tectonic: str | Path | None = None) -> None:
                         "-V",
                         "papersize=a4",
                         "-V",
-                        "geometry:margin=22mm",
+                        "geometry:margin=19mm",
                         "-V",
-                        "fontsize=11pt",
+                        "fontsize=10.5pt",
                         "-V",
                         "pagestyle=empty",
                     ],
