@@ -1,8 +1,9 @@
 """Generate publication-quality vector figures Fig1.pdf--Fig4.pdf.
 
 Reads strictly from frozen confirmatory JSON archives (S3 baseline and primary S4d
-57M results). Uses 152 mm two-panel vector layouts, >= 7.0 pt typography, panel labels
-a/b, and colorblind-safe Okabe-Ito-derived encodings.
+57M results), computing every plotted curve and annotation directly from the
+archives. Uses 152 mm two-panel vector layouts, >= 6.0 pt annotation / 7.5--9 pt
+axis typography, panel labels a/b, and colorblind-safe Okabe-Ito-derived encodings.
 """
 
 from __future__ import annotations
@@ -100,7 +101,9 @@ def make_fig1(preview_dir: Path | None = None) -> None:
     """Fig. 1: Sub-discreteness landscape and Brinkmann curved-valley scaling."""
     s4d, by_arm = _load_s4d()
     s3 = json.loads(S3_RES.read_text(encoding="utf-8"))
-    s3_arms = s3["summary"]["arm_summaries"]
+    s3_by_arm: dict[str, list[dict]] = {}
+    for row in s3["runs"]:
+        s3_by_arm.setdefault(row["arm"], []).append(row)
 
     _setup_rc()
     fig, (ax_a, ax_b) = plt.subplots(
@@ -116,8 +119,21 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         xlog=True,
         ylog=True,
     )
+    s3_ns, s3_lams, s3_vphys = [], [], []
+    for key in ("W1", "W2", "W3", "W4"):
+        if key not in s3_by_arm or not s3_by_arm[key]:
+            raise KeyError(f"Expected S3 arm {key!r} missing from {S3_RES}")
+        row0 = s3_by_arm[key][0]
+        nv = float(row0["n"])
+        rv = float(row0["r"])
+        vp = float(row0["physical_volume"])
+        s3_ns.append(nv)
+        s3_vphys.append(vp)
+        l_p = (vp / nv) ** 0.25
+        s3_lams.append((math.sqrt(2.0) * 2.0 * math.pi / rv) / l_p)
+
+    v_q4 = float(np.mean(s3_vphys))
     n_grid = np.geomspace(1200.0, 2.0e7, 200)
-    v_q4 = 0.7521
     lphys_grid = (v_q4 / n_grid) ** 0.25
     lam_43 = (math.sqrt(2.0) * 2.0 * math.pi / (n_grid ** 0.75)) / lphys_grid
     lam_20 = (math.sqrt(2.0) * 2.0 * math.pi / (n_grid ** 0.5)) / lphys_grid
@@ -134,18 +150,6 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         n_grid, lam_185, color=BLUE, linestyle="-", linewidth=1.0, alpha=0.7, zorder=2
     )
 
-    s3_meta = [
-        ("W1", 64.0, 2**22),
-        ("W2", 96.0, 2**23),
-        ("W3", 128.0, 2**23),
-        ("W4", 160.0, 2**23),
-    ]
-    s3_ns, s3_lams = [], []
-    for key, rv, nv in s3_meta:
-        if key in s3_arms:
-            s3_ns.append(nv)
-            l_p = (v_q4 / nv) ** 0.25
-            s3_lams.append((math.sqrt(2.0) * 2.0 * math.pi / rv) / l_p)
     ax_a.plot(
         s3_ns,
         s3_lams,
@@ -175,22 +179,28 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         zorder=5,
     )
     w16q1 = by_arm["W16_q1"]
+    w16q1_lam = float(np.mean([r["lam_rest_full_over_lphys"] for r in w16q1]))
     ax_a.plot(
         [w16q1[0]["n"]],
-        [float(np.mean([r["lam_rest_full_over_lphys"] for r in w16q1]))],
+        [w16q1_lam],
         marker="^",
         linestyle="none",
         color=TEAL,
         markersize=6.0,
-        label="S4d cone ($q{=}1, 0.61\\,\\ell_{\\mathrm{phys}}$)",
+        label=f"S4d cone ($q{{=}}1, {w16q1_lam:.2f}\\,\\ell_{{\\mathrm{{phys}}}}$)",
         zorder=5,
     )
 
+    n_ratio = int(round(max(s3_ns) / s4_ns[-1]))
+    ann_txt = (
+        f"${n_ratio}\\times$ fewer events\n"
+        f"(${s4_lams[-1]:.2f}\\,\\ell_{{\\mathrm{{phys}}}}$)"
+    )
     ax_a.annotate(
-        "$512\\times$ fewer events\n($0.57\\,\\ell_{\\mathrm{phys}}$)",
-        xy=(16384, 0.568),
+        ann_txt,
+        xy=(s4_ns[-1], s4_lams[-1]),
         xytext=(6.0e4, 0.30),
-        fontsize=6.7,
+        fontsize=6.6,
         color=BLUE,
         fontweight="bold",
         arrowprops={"arrowstyle": "->", "color": BLUE, "lw": 0.9},
@@ -202,14 +212,20 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         fontsize=6.9,
         color=BLUE,
     )
+    s3_rng_txt = (
+        f"S3 (${min(s3_lams):.2f}\u2013{max(s3_lams):.2f}"
+        "\\,\\ell_{\\mathrm{phys}}$)"
+    )
     ax_a.text(
-        3.0e5,
+        2.7e5,
         2.15,
-        "S3 ($3.21\u20136.74\\,\\ell_{\\mathrm{phys}}$)",
+        s3_rng_txt,
         fontsize=6.5,
         color=SLATE,
     )
-    ax_a.text(1.6e3, 0.13, "$\\alpha < 4/3$ forbidden", fontsize=6.5, color=AMBER)
+    ax_a.text(
+        1.5e3, 0.125, "$\\alpha < 4/3$ shot-noise floor", fontsize=6.1, color=AMBER
+    )
     ax_a.text(3.2e4, 1.55, "$\\alpha=2$", fontsize=6.7, color=SLATE, rotation=-20)
 
     ax_a.set_xlim(1.3e3, 1.8e7)
@@ -221,7 +237,7 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         ax_b,
         "b",
         "sprinkled events $N$ ($q=4$ background)",
-        "interior $u$-residual RMS ($G_7$-aligned)",
+        "interior conformal $a$-residual RMS ($G_7$-aligned)",
         xlog=True,
         ylog=True,
     )
@@ -256,7 +272,7 @@ def make_fig1(preview_dir: Path | None = None) -> None:
             capsize=2.5,
             linewidth=1.3,
             zorder=5,
-            label="Brinkmann valley $u_{\\mathrm{rms}}$" if nv == 2048 else None,
+            label="Brinkmann valley $a_{\\mathrm{rms}}$" if nv == 2048 else None,
         )
         ax_b.errorbar(
             [nv],
@@ -306,10 +322,17 @@ def make_fig1(preview_dir: Path | None = None) -> None:
         zorder=4,
     )
 
+    n_vproj = sum(int(r["viols"]) == 0 for r in vruns)
+    n_ch = sum(int(r["v_mid_chord"]) >= 20 for r in vruns)
+    ch_min = min(int(r["v_mid_chord"]) for r in vruns)
+    ch_max = max(int(r["v_mid_chord"]) for r in vruns)
     ax_b.text(
         0.04,
         0.05,
-        "18/18 exact $v_{\\mathrm{proj}}=0$\n18/18 chord viols: 120\u2013300",
+        (
+            f"{n_vproj}/{len(vruns)} exact $v_{{\\mathrm{{proj}}}}=0$\n"
+            f"{n_ch}/{len(vruns)} chord viols: {ch_min}\u2013{ch_max}"
+        ),
         transform=ax_b.transAxes,
         fontsize=6.5,
         color=INK,
@@ -388,7 +411,7 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         capsize=2.4,
         linewidth=1.2,
         zorder=5,
-        label="wave Poisson-$N$ ($\\phi$ rand.)",
+        label="wave Poisson-$N$",
     )
 
     for arm, nv, mk, lbl in (
@@ -425,15 +448,30 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         ),
         zorder=4,
     )
+    gval = float(s4d["summary"]["gates"]["G8"]["gamma_valley"]["slope"])
+    s_lo = 1.0 + 0.5 * gval - 2.0 / 1.85
+    s_hi = 1.5 - 2.0 / 1.85
+    z8_geom = float(
+        np.exp(np.mean(np.log([r["z_scan"] for r in by_arm["W8_q4"]])))
+    )
+    n_ref = n_line[n_line >= 3800]
+    y_lo = z8_geom * (n_ref / 8192.0) ** s_lo
+    y_hi = z8_geom * (n_ref / 8192.0) ** s_hi
+    ax_a.fill_between(n_ref, y_lo, y_hi, color=AMBER, alpha=0.12, zorder=2)
+    heur_lbl = (
+        f"heuristic $[{s_lo:+.2f}, {s_hi:+.2f}]$ "
+        "($\\gamma_{\\mathrm{val}}\u20131$)"
+    )
     ax_a.plot(
-        n_line[n_line >= 3800],
-        3.10 * (n_line[n_line >= 3800] / 4096.0) ** 0.419,
+        n_ref,
+        y_hi,
         color=AMBER,
         linestyle="--",
-        linewidth=1.0,
-        label="theory $+0.419$ ($3/2 - 2/\\alpha$)",
+        linewidth=0.95,
+        label=heur_lbl,
         zorder=3,
     )
+    ax_a.plot(n_ref, y_lo, color=AMBER, linestyle=":", linewidth=0.95, zorder=3)
     ax_a.axhline(3.75, color=SLATE, linestyle=":", linewidth=1.0, zorder=2)
     ax_a.text(1820, 3.88, "$Z_{\\mathrm{th}}=3.75$", fontsize=6.7, color=SLATE)
     ax_a.set_xticks([2048, 4096, 8192, 16384])
@@ -454,22 +492,30 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         xlog=False,
         ylog=False,
     )
+
+    def _lam(arm_key: str) -> float:
+        return float(
+            np.mean([r["lam_rest_full_over_lphys"] for r in by_arm[arm_key]])
+        )
+
     arm_order = [
         ("N8_q4", "N8 ($q{=}4$)", True),
         ("N16_q4", "N16 ($q{=}4$)", True),
         ("M_warp_q4", "Warp ($q{=}4$)", True),
         ("M_shear_q4", "Shear ($q{=}4$)", True),
         ("N16_q1", "N16 ($q{=}1$)", True),
-        ("W2_q4", "W2 ($1.04\\,\\ell$)", False),
-        ("W4_q4", "W4 ($0.85\\,\\ell$)", False),
-        ("W8_q4", "W8 ($0.70\\,\\ell$)", False),
+        ("W2_q4", f"W2 (${_lam('W2_q4'):.2f}\\,\\ell$)", False),
+        ("W4_q4", f"W4 (${_lam('W4_q4'):.2f}\\,\\ell$)", False),
+        ("W8_q4", f"W8 (${_lam('W8_q4'):.2f}\\,\\ell$)", False),
         ("W8p_q4", "W8p (Pois.)", False),
-        ("W16_q4", "W16 ($0.57\\,\\ell$)", False),
-        ("W16_q1", "W16 ($q{=}1, 0.61\\,\\ell$)", False),
+        ("W16_q4", f"W16 (${_lam('W16_q4'):.2f}\\,\\ell$)", False),
+        ("W16_q1", f"W16 ($q{{=}}1, {_lam('W16_q1'):.2f}\\,\\ell$)", False),
     ]
+    null_keys = [k for k, _, is_null in arm_order if is_null]
+    max_null = max(r["z_scan"] for k in null_keys for r in by_arm[k])
     ys = np.arange(len(arm_order))[::-1]
-    ax_b.axvspan(1.8, 3.259, color="#ECFDF5", alpha=0.85, zorder=0)
-    ax_b.axvline(3.259, color=TEAL, linestyle=":", linewidth=0.85, zorder=1)
+    ax_b.axvspan(1.8, max_null, color="#ECFDF5", alpha=0.85, zorder=0)
+    ax_b.axvline(max_null, color=TEAL, linestyle=":", linewidth=0.85, zorder=1)
     ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=1.0, zorder=2)
     ax_b.axhline(5.5, color=AXIS, linestyle="-", linewidth=0.6, zorder=1)
 
@@ -497,7 +543,13 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         ax_b.text(7.35, y_pos, tag, va="center", ha="left", fontsize=6.4, color=INK)
 
     ax_b.text(
-        3.18, 10.95, "max null 3.26", ha="right", va="bottom", fontsize=6.1, color=TEAL
+        max_null - 0.08,
+        10.95,
+        f"max null {max_null:.2f}",
+        ha="right",
+        va="bottom",
+        fontsize=6.1,
+        color=TEAL,
     )
     ax_b.text(
         3.83,
@@ -666,10 +718,16 @@ def make_fig3(preview_dir: Path | None = None) -> None:
             color=INK,
         )
 
+    warp_dq = arms["M_warp_q4"]["q_signed_err"]["mean"]
+    warp_fp = arms["M_warp_q4"]["detected_k"]
+    warp_n = arms["M_warp_q4"]["n"]
     ax_b.text(
         -0.85,
         -1.15,
-        "Warp control ($a_w \\neq \\cos$): $\\hat{q}-q=+0.362$ (FP 0/14)",
+        (
+            f"Warp control ($a_w \\neq \\cos$): $\\hat{{q}}-q={warp_dq:+.3f}$ "
+            f"(FP {warp_fp}/{warp_n})"
+        ),
         fontsize=6.1,
         color=TEAL,
     )
@@ -706,6 +764,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
 
     n1 = by_arm["N16_q1"]
     w1 = by_arm["W16_q1"]
+    n1_fp = sum(bool(r["detected"]) for r in n1)
     ax_a.scatter(
         [r["z_mle"] for r in n1],
         [r["z_scan"] for r in n1],
@@ -714,10 +773,12 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         color=TEAL,
         facecolors="white",
         linewidths=1.0,
-        label="N16 ($q{=}1$, 0/22 FP)",
+        label=f"N16 ($q{{=}}1$, {n1_fp}/{len(n1)} FP)",
         zorder=3,
     )
-    w_hit = [r for r in w1 if r["detected"]]
+    if any(r["detected"] and not r["freq_locked"] for r in w1):
+        raise AssertionError("W16_q1 detected run is not freq_locked")
+    w_hit = [r for r in w1 if r["detected"] and r["freq_locked"]]
     w_lk_sub = [r for r in w1 if (not r["detected"]) and r["freq_locked"]]
     w_miss = [r for r in w1 if (not r["detected"]) and (not r["freq_locked"])]
 
@@ -727,7 +788,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         marker="o",
         s=26,
         color=BLUE,
-        label=f"W16 ($q{{=}}1$) det. & lock ({len(w_hit)}/22)",
+        label=f"W16 ($q{{=}}1$) det. & lock ({len(w_hit)}/{len(w1)})",
         zorder=5,
     )
     ax_a.scatter(
@@ -738,7 +799,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         color=GOLD,
         edgecolors=INK,
         linewidths=0.7,
-        label=f"W16 locked, $Z<3.75$ ({len(w_lk_sub)}/22)",
+        label=f"W16 locked, $Z<3.75$ ({len(w_lk_sub)}/{len(w1)})",
         zorder=4,
     )
     ax_a.scatter(
@@ -749,7 +810,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         facecolors="white",
         edgecolors=SLATE,
         linewidths=1.0,
-        label=f"W16 axis-tail miss ({len(w_miss)}/22)",
+        label=f"W16 unlocked subthreshold ({len(w_miss)}/{len(w1)})",
         zorder=4,
     )
     ax_a.text(
@@ -768,6 +829,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         xlog=False,
         ylog=False,
     )
+    w16_lam = float(np.mean([r["lam_rest_full_over_lphys"] for r in by_arm["W16_q4"]]))
     curves = [
         ("N8_q4", "N8 ($q{=}4$)", TEAL, "-", 1.1),
         ("N16_q4", "N16 ($q{=}4$)", TEAL, "--", 1.1),
@@ -776,7 +838,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         ("N16_q1", "N16 ($q{=}1$)", SLATE, "-.", 1.1),
         ("W8_q4", "W8 fixed-$N$", BLUE, "-", 1.5),
         ("W8p_q4", "W8p Poisson-$N$", PURPLE, "--", 1.5),
-        ("W16_q4", "W16 ($0.57\\,\\ell$)", INK, "-", 1.6),
+        ("W16_q4", f"W16 (${w16_lam:.2f}\\,\\ell$)", INK, "-", 1.6),
     ]
     z_grid = np.linspace(1.9, 7.6, 300)
     for key, lbl, col, ls, lw in curves:
@@ -784,13 +846,20 @@ def make_fig4(preview_dir: Path | None = None) -> None:
         surv = np.mean(arr[:, None] >= z_grid[None, :], axis=0)
         ax_b.plot(z_grid, surv, color=col, linestyle=ls, linewidth=lw, label=lbl)
 
+    null_arms = ("N8_q4", "N16_q4", "M_warp_q4", "M_shear_q4", "N16_q1")
+    null_fp = sum(int(r["detected"]) for k in null_arms for r in by_arm[k])
+    null_tot = sum(len(by_arm[k]) for k in null_arms)
     ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
     ax_b.text(
-        3.83, 0.08, "$Z_{\\mathrm{th}}=3.75$\n(0/82 nulls)", fontsize=6.5, color=AMBER
+        3.83,
+        0.08,
+        f"$Z_{{\\mathrm{{th}}}}=3.75$\n({null_fp}/{null_tot} nulls)",
+        fontsize=6.5,
+        color=AMBER,
     )
-    ax_b.set_xlim(1.95, 8.25)
+    ax_b.set_xlim(1.95, 8.35)
     ax_b.set_ylim(-0.04, 1.06)
-    ax_b.legend(fontsize=5.8, frameon=False, loc="upper right", ncol=1)
+    ax_b.legend(fontsize=6.0, frameon=False, loc="upper right", ncol=1)
 
     _save(fig, "Fig4", preview_dir)
 

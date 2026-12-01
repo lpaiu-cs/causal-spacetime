@@ -1,10 +1,10 @@
 """Assemble the submission package for the subspacing gravitational-wave manuscript.
 
 Usage: build_submission.py OUTDIR [TECTONIC]
-Compiles manuscript.pdf inside an isolated source/ directory from note.tex and
-committed Fig*.pdf files, packages manuscript_source.zip, verifies the ASCII-only
-single-file TeX contract and abstract word count, writes abstract.txt, and builds
-cover_letter.pdf via pandoc if available.
+Validates the ASCII-only single-file TeX contract, required figure list, and
+abstract word count (150-250 words) before compiling manuscript.pdf inside a clean
+isolated source/ directory, packaging manuscript_source.zip, writing abstract.txt,
+and building cover_letter.pdf via pandoc if available.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TECTONIC = Path.home() / "AppData/Local/Programs/tectonic/tectonic.exe"
+DEFAULT_TECTONIC = Path.home() / "AppData/Local/Programs/tectonic/tectonic.exe"
 PLAIN = (
     (r"\\hat\{([a-zA-Z])\}", r"\1_hat"),
     (r"\\hat\s+([a-zA-Z])", r"\1_hat"),
@@ -42,8 +42,8 @@ PLAIN = (
     (r"\\pm(?![a-zA-Z])", " +/- "),
     (r"\\times(?![a-zA-Z])", " x "),
     (r"\\to(?![a-zA-Z])", " -> "),
-    (r"\\gtrsim(?![a-zA-Z])", " >= "),
-    (r"\\lesssim(?![a-zA-Z])", " <= "),
+    (r"\\gtrsim(?![a-zA-Z])", " approx. >= "),
+    (r"\\lesssim(?![a-zA-Z])", " approx. <= "),
     (r"\\leq(?![a-zA-Z])", " <= "),
     (r"\\geq(?![a-zA-Z])", " >= "),
     (r"\\le(?![a-zA-Z])", " <= "),
@@ -55,17 +55,33 @@ PLAIN = (
     (r"\\_", "_"),
     (r"\\%", "%"),
     (r"--", "-"),
+    (r"\\\{", "LBRACE"),
+    (r"\\\}", "RBRACE"),
+    (r"\^\{([^}]+)\}", r"^(\1)"),
     (r"\$", ""),
     (r"[{}]", ""),
+    (r"LBRACE", "{"),
+    (r"RBRACE", "}"),
     (r"~", " "),
     (r"\\sim", " ~ "),
     (r"\\[a-zA-Z]+", " "),
     (r"([(/|])\s+", r"\1"),
+    (r"\^\(\s*-\s+", r"^(-"),
+    (r"\^\(\s+", r"^("),
     (r"_\s+", "_"),
     (r"\s+/", "/"),
     (r"\s+", " "),
     (r"\s+([,.;:)\]])", r"\1"),
 )
+
+
+def _resolve_tectonic(tectonic: str | Path | None) -> Path:
+    if tectonic is not None:
+        return Path(tectonic)
+    found = shutil.which("tectonic")
+    if found:
+        return Path(found)
+    return DEFAULT_TECTONIC
 
 
 def abstract_text(tex: str) -> str:
@@ -75,27 +91,47 @@ def abstract_text(tex: str) -> str:
     return text.strip()
 
 
-def main(out: str, tectonic: str | Path = TECTONIC) -> None:
-    out_path = Path(out).resolve()
-    source = out_path / "source"
-    source.mkdir(parents=True, exist_ok=True)
+def _required_figures(tex: str) -> list[str]:
+    return sorted(set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", tex)))
+
+
+def main(out: str, tectonic: str | Path | None = None) -> None:
     tex = (HERE / "note.tex").read_text(encoding="utf-8")
     if "\\input{" in tex or "\\include{" in tex:
         raise ValueError("note.tex must be a single source file")
     if any(ord(c) > 127 for c in tex):
         raise ValueError("note.tex must be pure ASCII for pdfLaTeX compatibility")
-    (source / "main.tex").write_text(tex, encoding="utf-8", newline="\n")
 
-    figs = sorted(HERE.glob("Fig*.pdf"))
-    if not figs:
-        raise FileNotFoundError(
-            "No compiled Fig*.pdf assets found in manuscript directory"
-        )
+    abstract = abstract_text(tex)
+    words = len(abstract.split())
+    if not 150 <= words <= 250:
+        raise ValueError(f"Abstract has {words} words; must stay within 150-250")
+
+    req_figs = _required_figures(tex)
+    if not req_figs:
+        raise FileNotFoundError("No \\includegraphics figure references in note.tex")
+    figs: list[Path] = []
+    for name in req_figs:
+        fig_path = HERE / name
+        if not fig_path.exists():
+            raise FileNotFoundError(f"Referenced figure missing: {fig_path}")
+        figs.append(fig_path)
+
+    tectonic_bin = _resolve_tectonic(tectonic)
+    out_path = Path(out).resolve()
+    out_path.mkdir(parents=True, exist_ok=True)
+    source = out_path / "source"
+    if source.exists():
+        shutil.rmtree(source)
+    source.mkdir(parents=True, exist_ok=True)
+    (source / "main.tex").write_text(tex, encoding="utf-8", newline="\n")
     for fig in figs:
         shutil.copyfile(fig, source / fig.name)
 
     subprocess.run(
-        [str(tectonic), "--outdir", str(out_path), "main.tex"], cwd=source, check=True
+        [str(tectonic_bin), "--outdir", str(out_path), "main.tex"],
+        cwd=source,
+        check=True,
     )
     (out_path / "main.pdf").replace(out_path / "manuscript.pdf")
     with zipfile.ZipFile(
@@ -105,23 +141,21 @@ def main(out: str, tectonic: str | Path = TECTONIC) -> None:
         for fig in figs:
             bundle.write(source / fig.name, fig.name)
 
-    abstract = abstract_text(tex)
-    words = len(abstract.split())
-    if not 150 <= words <= 250:
-        raise ValueError(f"Abstract has {words} words; must stay within 150-250")
     (out_path / "abstract.txt").write_text(
         abstract + "\n", encoding="utf-8", newline="\n"
     )
+    cover_pdf = out_path / "cover_letter.pdf"
     if (HERE / "cover_letter.md").exists():
         shutil.copyfile(HERE / "cover_letter.md", out_path / "cover_letter.md")
-        if shutil.which("pandoc"):
+        pandoc_bin = shutil.which("pandoc")
+        if pandoc_bin:
             subprocess.run(
                 [
-                    "pandoc",
+                    pandoc_bin,
                     str(HERE / "cover_letter.md"),
                     "-o",
-                    str(out_path / "cover_letter.pdf"),
-                    f"--pdf-engine={tectonic}",
+                    str(cover_pdf),
+                    f"--pdf-engine={tectonic_bin}",
                     "-V",
                     "papersize=a4",
                     "-V",
@@ -133,10 +167,14 @@ def main(out: str, tectonic: str | Path = TECTONIC) -> None:
                 ],
                 check=True,
             )
+        elif cover_pdf.exists():
+            cover_pdf.unlink()
     print(
         f"abstract words: {words}; figures: {len(figs)}; package written to {out_path}"
     )
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or len(sys.argv) > 3:
+        raise SystemExit("Usage: build_submission.py OUTDIR [TECTONIC]")
     main(*sys.argv[1:3])
