@@ -581,7 +581,7 @@ From the repository root, without adding dependencies:
 
 ```powershell
 rtk proxy .venv/Scripts/python.exe experiments/positive_control/intrinsic_weyl_development.py
-rtk proxy C:/Users/lpaiu/AppData/Local/Programs/Python/Python311/python.exe docs/paper/paper_a/intrinsic_weyl/check_identifiability.py
+python docs/paper/paper_a/intrinsic_weyl/check_identifiability.py
 rtk proxy .venv/Scripts/python.exe experiments/positive_control/intrinsic_weyl_noise.py
 rtk proxy .venv/Scripts/python.exe experiments/positive_control/intrinsic_weyl_weighting.py
 ```

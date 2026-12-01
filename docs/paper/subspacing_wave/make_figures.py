@@ -494,8 +494,10 @@ def make_fig2(preview_dir: Path | None = None) -> None:
         zorder=3,
     )
     ax_a.plot(n_ref, y_lo, color=AMBER, linestyle=":", linewidth=0.95, zorder=3)
-    ax_a.axhline(3.75, color=SLATE, linestyle=":", linewidth=1.0, zorder=2)
-    ax_a.text(1820, 3.88, "$Z_{\\mathrm{th}}=3.75$", fontsize=6.7, color=SLATE)
+    ax_a.axhline(Z_TH, color=SLATE, linestyle=":", linewidth=1.0, zorder=2)
+    ax_a.text(
+        1820, 3.88, f"$Z_{{\\mathrm{{th}}}}={Z_TH:.2f}$", fontsize=6.7, color=SLATE
+    )
     ax_a.set_xticks([2048, 4096, 8192, 16384])
     ax_a.set_xticklabels(["2048", "4096", "8192", "16384"], fontsize=7.6)
     ax_a.set_yticks([2.0, 3.0, 4.0, 5.0, 6.0, 8.0])
@@ -538,7 +540,7 @@ def make_fig2(preview_dir: Path | None = None) -> None:
     ys = np.arange(len(arm_order))[::-1]
     ax_b.axvspan(1.8, max_null, color="#ECFDF5", alpha=0.85, zorder=0)
     ax_b.axvline(max_null, color=TEAL, linestyle=":", linewidth=0.85, zorder=1)
-    ax_b.axvline(3.75, color=AMBER, linestyle="--", linewidth=1.0, zorder=2)
+    ax_b.axvline(Z_TH, color=AMBER, linestyle="--", linewidth=1.0, zorder=2)
     ax_b.axhline(5.5, color=AXIS, linestyle="-", linewidth=0.6, zorder=1)
 
     for y_pos, (key, _lbl, is_null) in zip(ys, arm_order, strict=True):
@@ -576,7 +578,7 @@ def make_fig2(preview_dir: Path | None = None) -> None:
     ax_b.text(
         3.83,
         10.95,
-        "$Z_{\\mathrm{th}}{=}3.75$",
+        f"$Z_{{\\mathrm{{th}}}}{{=}}{Z_TH:.2f}$",
         ha="left",
         va="bottom",
         fontsize=6.3,
@@ -790,7 +792,7 @@ def make_fig4(preview_dir: Path | None = None) -> None:
     ax_a.plot(
         [1.7, 5.6], [1.7, 5.6], color=AXIS, linestyle=":", linewidth=0.9, zorder=1
     )
-    ax_a.axhline(3.75, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
+    ax_a.axhline(Z_TH, color=AMBER, linestyle="--", linewidth=0.95, zorder=2)
 
     n1 = by_arm["N16_q1"]
     w1 = by_arm["W16_q1"]
