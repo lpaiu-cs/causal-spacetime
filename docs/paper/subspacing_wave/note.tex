@@ -56,7 +56,8 @@ gates (composite verdict \texttt{MIXED\_OR\_FAIL}).
 In causal set theory, discrete causal order plus event counts encode continuum
 Lorentzian geometry above the discreteness length $\lphys = \rho^{-1/4}$
 \cite{zeeman,hkm,malament,blms,surya}. Operational estimators recover flat
-coordinates ($1{+}1\mathrm{D}$ \cite{henson06}) and local scalar or Riemann
+coordinates ($1{+}1\mathrm{D}$ \cite{henson06} and general-dimension SVD
+embeddings \cite{johnston22}) and local scalar or Riemann
 curvature \cite{myrheim,gs07,bd10,madsen}, while geodesic-deviation Weyl probes
 have been studied \cite{ib}, when curvature varies slowly across an Alexandrov
 diamond $I(p_-, p_+)$ of proper duration $\Tdiam$. For a rapidly oscillating
@@ -99,7 +100,7 @@ $I = (-\pi/(2\sqrt{q}),\,\pi/(2\sqrt{q})) \supset [-\tfrac12,\tfrac12]$
 \end{equation}
 With wavenumber $r = 1/\lbar > 0$, phase $\phi \in [0, 2\pi)$,
 $a(u) = \cos(\sqrt{q}\,u)$, $\theta(u) = \tfrac12(r u + \phi)$, and planar
-rotation $R(\theta)$, the circularly polarized family is
+rotation $R(\theta)$, the circularly polarized family \cite{cropp10} is
 \begin{align}
  \gamma_{\lbar}(u) &= a(u)^2\,R(\theta)\,\operatorname{diag}\!\bigl(e^{2\beta},
  e^{-2\beta}\bigr) R(\theta)^T, \notag\\
@@ -132,9 +133,10 @@ with broken $u$-parity and $R_{uu} = -2a_w''/a_w > 2.44$. Meanwhile,
 $\sqrt{|\det g_s|} = a(u)^2$, has $R_{uu} = 2(q - \beta_s'^2) \in [7.976, 7.995]$,
 and carries trace-free Weyl curvature
 $C_{uAuB} = R_{uAuB} - \tfrac12 R_{uu}\delta_{AB}$ of amplitude
-$|B(u)| = |\beta_s'' - 2\sqrt{q}\tan(\sqrt{q}\,u)\beta_s'| \in [0, 0.625]$
-(zero at $u \approx 0.087$, where total Riemann eigenvalues remain $\approx 4$;
-rest-frame $|E^{\mathrm{Weyl}}_{AB}| = \tfrac12|C_{uAuB}| \le 0.313$).
+$|B(u)| = |\beta_s'' - 2\sqrt{q}\tan(\sqrt{q}\,u)\beta_s'| \in [0, 0.626]$
+(max $0.6253$, zero at $u \approx 0.087$, where total Riemann eigenvalues remain
+$\approx 4$; low-curvature rest-frame $|E^{\mathrm{Weyl}}_{AB}| = \tfrac12|C_{uAuB}| \le 0.313$,
+vs.\ $260.1$ on $q=4, N=8192$ waves).
 
 \begin{proposition}[Exact causal relation on Rosen slabs]\label{prop:order}
 On~\eqref{eq:rosen} with future orientation $\partial_u + \partial_v$, let
@@ -241,7 +243,8 @@ As a model-specific sensitivity guide (motivated by Rao's score test
 \cite{rao48}), suppose coordinates localize to $\sigma \sim N^{-\gamma}$
 ($\gamma \in [\tfrac12, 1]$) and pairs are averaged in a shell of width
 $\delta \sim \sigma$ under an independent-pair approximation as $N = r^\alpha \to \infty$.
-Phase coherence requires $\sigma r \lesssim 1$ ($\alpha > 1/\gamma$), while
+Asymptotic phase coherence requires $\sigma r \ll 1$ ($\alpha > 1/\gamma$, with
+finite coherence remaining at $\alpha = 1/\gamma$), while
 $M(\delta) \sim N^2\delta$ pairs each carry excess $\sim \lbar^2/\delta$
 against $\sqrt{M(\delta)} = N\delta^{1/2}$ shot noise, giving
 \begin{align}
@@ -268,8 +271,8 @@ partially absorb endpoint wave kicks.
 \section{Non-convex Brinkmann soft valley and shell matching}\label{sec:rigidity}
 Fixing the diamond tips $p_\pm$ reduces the $3{+}1\mathrm{D}$ conformal group
 to a $7$-parameter subgroup $G_7$ (dilation, $\mathrm{SO}(3)$ rotations, three
-special conformal boosts). Whereas typical global straight-ray perturbations
-orthogonal to $G_7$ break order at $\varepsilon_{\max} \sim N^{-2}$, the
+special conformal boosts). Whereas typical per-event $O(1)$ global straight-ray
+perturbations orthogonal to $G_7$ break order at $\varepsilon_{\max} \sim N^{-2}$, the
 nonlinear feasible set $\{X : v(X) = 0\}$ is non-convex and admits a collective
 soft mode along $\tilde{a} = f(a)$ fixing $a = 0, 1$ paired with the Brinkmann
 triple displacement \cite{brinkmann25}
@@ -288,7 +291,8 @@ First-derivative cross terms cancel identically, yielding
  \label{eq:schwarzian}
 \end{align}
 M\"obius maps ($\{f, a\} = 0$) lie in $G_7$; the lowest non-M\"obius cubic mode
-$f(a) = a + A\,u_0(1 - 4u_0^2)$ ($u_0 = a - \tfrac12$, $\{f, a\} = -24A + O(A^2)$)
+$f(a) = a + A\,u_0(1 - 4u_0^2)$ ($u_0 = a - \tfrac12$, $\{f, a\} = -24A + O(A^2)$,
+equal to $-4.8$ exactly at $u_0 = 0, A = 0.25$)
 leaves only third-derivative Schwarzian shear, enabling proximal projection to
 locate distant $v = 0$ embeddings.
 
@@ -413,7 +417,8 @@ use $12$-point Gauss--Legendre quadrature (relative error $< 2\times 10^{-5}$
 at $q = 4$, $< 10^{-12}$ at $q = 1$; ratio error $< 9\times 10^{-5}$ over
 realized $\hat{q}_0, \hat{q} \in [0.83, 4.54]$). Verified $v = 0$ coordinates
 (\texttt{pts\_safe}) are checkpointed and reverted (with $\hat{q}$ in the lock
-loop) if re-snapping fails.
+loop; the final post-polish fallback restores coordinates only) if re-snapping
+fails.
 
 \item \emph{Zero-evacuation polish and oriented spin-2 score:} A gentle hinge
 polish at \texttt{margin} $= 0.25/N$ followed by final $G_7$ alignment separates
@@ -477,7 +482,7 @@ is evaluated in a fixed transverse frame rather than being $\mathrm{SO}(2)$
 invariant, applied identically to all null and wave runs. Thresholds
 $Z_{\mathrm{th}} = 3.75$ and $|\hat{\omega}_{\mathrm{scan}} - r| \le 4$ were
 locked pre-data from a disjoint $64$-run pilot ($0/34$ pilot nulls $\ge 3.75$,
-max $3.69$).
+max $3.69$; $0/33$ feasible, as one sheared pilot run had $v = 1484$).
 \end{enumerate}
 
 \section{Confirmatory sub-2 results}\label{sec:results}
@@ -531,8 +536,9 @@ blind runs attained $v = 0$ (observed min $\text{tip\_min} = 2.007\times 10^{-4}
 code enforces $\ge 1.0\times 10^{-4}$) and all $18/18$ valley probes attained
 $v_{\mathrm{proj}} = 0$ (logging truth lower-tip margins
 $2.32\times 10^{-6}\text{--}5.50\times 10^{-4}$ as a proxy). Across all $82$
-null runs in five arms, false positives were \textbf{$0/82$} (pooled $95\%$
-Wilson upper bound $0.045$; per-gate-pool bounds $0.107\text{--}0.149$;
+null runs in five arms (four distinct geometries), false positives were
+\textbf{$0/82$} (pooled $95\%$ Wilson upper bound $0.045$; per-gate-pool bounds
+$0.107\text{--}0.149$; per-arm bounds $0.149\text{--}0.215$;
 $\max Z_{\mathrm{scan}} = 3.259$, $95$th percentile $3.042$, median $2.510$),
 including $0/14$ on \texttt{M\_shear\_q4} ($\max 3.043$) and $0/14$ on
 \texttt{M\_warp\_q4} ($\max 3.088$ despite $\Delta\hat{q} = +0.362$). Focusing
@@ -640,7 +646,9 @@ waves with known diamond tips $p_\pm$ and focusing prior
 $a(u) = \cos(\sqrt{q}\,u)$; the $\hat{q}_0 > 2.2$ switch leaves intermediate
 $q \approx 2$ and warped and sheared $q = 1$ controls untested, and $Z_{\mathrm{scan}}$
 recovers oscillatory spin-2 carrier presence and wavenumber $r$ rather than all
-ten pointwise Weyl components. Probing deeper into the sub-2 bracket (e.g.\
+ten pointwise Weyl components. Moreover, on the fixed-$N$ ladder each $N$ pairs
+with a single carrier wavenumber $r(N)$, leaving multi-$r$ discrimination at
+fixed $N$ to future runs. Probing deeper into the sub-2 bracket (e.g.\
 $\alpha = 1.65$, where $N = 16{,}384$ gives $r \simeq 358$, outside $\Omega$)
 requires an expanded band with recalibrated threshold and replacing dense
 $O(N^2)$ bit-packed loops with cone-pruned $O(N\log N)$ or multi-GPU solvers
@@ -665,8 +673,7 @@ and text.
 All code, unit tests, frozen manifests, incident logs, held-out results, and
 automated self-verification receipts are publicly archived at
 \href{https://github.com/lpaiu-cs/causal-spacetime}{\texttt{https://github.com/\allowbreak lpaiu-cs/\allowbreak causal-spacetime}}
-on branch \texttt{codex/\allowbreak subspacing-\allowbreak order-\allowbreak detector},
-with frozen \texttt{S4d} code and results at commit \texttt{46d5cb5}
+on branch \texttt{main}, with frozen \texttt{S4d} code and results at commit \texttt{46d5cb5}
 (\texttt{4961db6} $\to$ \texttt{6673113} $\to$ \texttt{46d5cb5}), and this
 manuscript bundle on the subsequent release tip; a versioned release tag and
 Zenodo DOI will be minted upon acceptance.
@@ -790,6 +797,7 @@ $G_7$-aligned endpoints).}
 \bibitem{blms} L. Bombelli, J. Lee, D. Meyer, and R. D. Sorkin, Space-time as a causal set, Phys. Rev. Lett. \textbf{59}, 521 (1987), \doi{10.1103/PhysRevLett.59.521}.
 \bibitem{surya} S. Surya, The causal set approach to quantum gravity, Living Rev. Relativ. \textbf{22}, 5 (2019), \doi{10.1007/s41114-019-0023-1}.
 \bibitem{henson06} J. Henson, Constructing an interval of Minkowski space from a causal set, Classical Quantum Gravity \textbf{23}, L29 (2006), \doi{10.1088/0264-9381/23/4/L02}.
+\bibitem{johnston22} S. Johnston, Embedding causal sets into Minkowski spacetime, Classical Quantum Gravity \textbf{39}, 095006 (2022), \doi{10.1088/1361-6382/ac5922}.
 \bibitem{myrheim} J. Myrheim, Statistical geometry, CERN Report No. TH-2538, 1978.
 \bibitem{gs07} G. W. Gibbons and S. N. Solodukhin, The geometry of small causal diamonds, Phys. Lett. B \textbf{649}, 317 (2007), \doi{10.1016/j.physletb.2007.03.068}.
 \bibitem{bd10} D. M. T. Benincasa and F. Dowker, Scalar curvature of a causal set, Phys. Rev. Lett. \textbf{104}, 181301 (2010), \doi{10.1103/PhysRevLett.104.181301}.
@@ -800,6 +808,7 @@ $G_7$-aligned endpoints).}
 \bibitem{ek62} J. Ehlers and W. Kundt, Exact solutions of the gravitational field equations, in \textit{Gravitation: An Introduction to Current Research}, edited by L. Witten (Wiley, New York, 1962), pp. 49--101.
 \bibitem{penrose} R. Penrose, A remarkable property of plane waves in general relativity, Rev. Mod. Phys. \textbf{37}, 215 (1965), \doi{10.1103/RevModPhys.37.215}.
 \bibitem{gibbons75} G. W. Gibbons, Quantized fields propagating in plane-wave spacetimes, Commun. Math. Phys. \textbf{45}, 191 (1975), \doi{10.1007/BF01629249}.
+\bibitem{cropp10} B. Cropp and M. Visser, General polarization modes for the Rosen gravitational wave, Classical Quantum Gravity \textbf{27}, 165022 (2010), \doi{10.1088/0264-9381/27/16/165022}.
 \bibitem{rao48} C. R. Rao, Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation, Proc. Cambridge Philos. Soc. \textbf{44}, 50 (1948), \doi{10.1017/S0305004100023987}.
 \bibitem{wilson27} E. B. Wilson, Probable inference, the law of succession, and statistical inference, J. Am. Stat. Assoc. \textbf{22}, 209 (1927), \doi{10.1080/01621459.1927.10502953}.
 \bibitem{welch47} B. L. Welch, The generalization of ``Student's'' problem when several different population variances are involved, Biometrika \textbf{34}, 28 (1947), \doi{10.1093/biomet/34.1-2.28}.
